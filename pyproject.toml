@@ -1,0 +1,10 @@
+[project]
+name = "creditrisk-e2e"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+# shap 库内部调用 matplotlib 即将弃用的接口（第三方，非本项目代码）
+filterwarnings = ["ignore::PendingDeprecationWarning:shap.plots.colors._colors"]

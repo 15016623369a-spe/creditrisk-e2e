@@ -1,0 +1,380 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "V0": {
+    "model": "LR scorecard",
+    "feature_set": "Depth=0 static",
+    "n_input_features": 163,
+    "train_seconds": 36.290123542014044,
+    "selection_log": {
+      "n_dropped_high_missing": 7,
+      "n_candidates": 156,
+      "n_binned": 141,
+      "n_iv_pass": 94,
+      "n_corr_pass": 58,
+      "dropped_vif": [
+        {
+          "feature": "numinstpaidlate1d_3546852L",
+          "vif": 5.902475080943576
+        }
+      ],
+      "dropped_sign_reversal": [
+        {
+          "feature": "datelastunpaid_3546854_DAYS",
+          "coef": -0.16199716981202428
+        },
+        {
+          "feature": "numinstpaidearly5dest_4493211L",
+          "coef": -0.10040704452766012
+        },
+        {
+          "feature": "pctinstlsallpaidearl3d_427L",
+          "coef": -0.10107915040959145
+        },
+        {
+          "feature": "avgdbdtollast24m_4525197P",
+          "coef": -0.056279157119495285
+        },
+        {
+          "feature": "days360_512L",
+          "coef": -0.07095397453780812
+        },
+        {
+          "feature": "numinstpaidearly5d_1087L",
+          "coef": -0.03452581943256003
+        },
+        {
+          "feature": "maxdpdlast9m_1059P",
+          "coef": -0.032642184294588504
+        }
+      ],
+      "n_final": 22,
+      "max_vif": 3.474838059919061,
+      "all_coef_positive": true
+    },
+    "features": [
+      "avgdpdtolclosure24_3658938P",
+      "pctinstlsallpaidlate1d_3546856L",
+      "maxdbddpdtollast12m_3658940P",
+      "avgdbddpdlast24m_3658932P",
+      "maxdpdlast24m_143P",
+      "daysoverduetolerancedd_3976961L",
+      "maxdbddpdtollast6m_4187119P",
+      "lastrejectreason_759M",
+      "lastst_736L",
+      "avgmaxdpdlast9m_3716943P",
+      "numrejects9m_859L",
+      "maxdpdlast3m_392P",
+      "numinstlallpaidearly3d_817L",
+      "avgdbddpdlast3m_4187120P",
+      "days120_123L",
+      "mobilephncnt_593L",
+      "maxdbddpdlast1m_3658939P",
+      "numinstpaidearly3dest_4493216L",
+      "mindbddpdlast24m_3658935P",
+      "birthdate_574_DAYS",
+      "days30_165L",
+      "firstclxcampaign_1125_DAYS"
+    ],
+    "coef": {
+      "avgdpdtolclosure24_3658938P": 0.305318441775239,
+      "pctinstlsallpaidlate1d_3546856L": 0.010197830390702408,
+      "maxdbddpdtollast12m_3658940P": 0.23581577075264376,
+      "avgdbddpdlast24m_3658932P": 0.054276824810120014,
+      "maxdpdlast24m_143P": 0.11645119181919514,
+      "daysoverduetolerancedd_3976961L": 0.1471514969831286,
+      "maxdbddpdtollast6m_4187119P": 0.07934928671581812,
+      "lastrejectreason_759M": 0.25875269917623744,
+      "lastst_736L": 0.24341391687574282,
+      "avgmaxdpdlast9m_3716943P": 0.10477323173112502,
+      "numrejects9m_859L": 0.2407960467080512,
+      "maxdpdlast3m_392P": 0.02978595627486391,
+      "numinstlallpaidearly3d_817L": 0.39540361241996036,
+      "avgdbddpdlast3m_4187120P": 0.09314464012764741,
+      "days120_123L": 0.3605014551768058,
+      "mobilephncnt_593L": 0.6307582554238821,
+      "maxdbddpdlast1m_3658939P": 0.13488910538536675,
+      "numinstpaidearly3dest_4493216L": 0.10685103528636195,
+      "mindbddpdlast24m_3658935P": 0.09854152257550707,
+      "birthdate_574_DAYS": 0.9249302359963205,
+      "days30_165L": 0.3834503834583985,
+      "firstclxcampaign_1125_DAYS": 0.8046571422588641
+    },
+    "intercept": -3.365501326990071,
+    "train": {
+      "auc": 0.7395031054566709,
+      "ks": 0.3563765719462157,
+      "ks_threshold": 0.028754751578778753,
+      "gini": 0.4790062109133417,
+      "lift_top10": 3.315518771728165,
+      "bad_rate": 0.033167925296509894,
+      "n": 1282082
+    },
+    "valid": {
+      "auc": 0.7514135391379766,
+      "ks": 0.3782632979714832,
+      "ks_threshold": 0.03630231167046983,
+      "gini": 0.5028270782759532,
+      "lift_top10": 3.546966450382516,
+      "bad_rate": 0.024178767799238686,
+      "n": 85116,
+      "stability": {
+        "stability_score": 0.4700347123879554,
+        "mean_gini": 0.49953798049422315,
+        "slope_a": 0.003026839916177384,
+        "intercept_b": 0.2876591863618063,
+        "falling_rate": 0.0,
+        "residual_std": 0.059006536212535536,
+        "n_weeks": 13,
+        "skipped_weeks": [],
+        "weekly_gini": {
+          "64.0": 0.44414496667095493,
+          "65.0": 0.5443721968604838,
+          "66.0": 0.40131488008846494,
+          "67.0": 0.5774928774928776,
+          "68.0": 0.39368633025349453,
+          "69.0": 0.4872841444270015,
+          "70.0": 0.5776579867247948,
+          "71.0": 0.5690548154234403,
+          "72.0": 0.5194853349728634,
+          "73.0": 0.4668835866764791,
+          "74.0": 0.4965007842680962,
+          "75.0": 0.5413638310277751,
+          "76.0": 0.47475201153817514
+        }
+      },
+      "psi_vs_train": 0.054097172778011904
+    },
+    "oot": {
+      "auc": 0.7632370384427827,
+      "ks": 0.4042946215296234,
+      "ks_threshold": 0.03663635252453325,
+      "gini": 0.5264740768855654,
+      "lift_top10": 3.71608569153198,
+      "bad_rate": 0.02139708141802698,
+      "n": 159461,
+      "stability": {
+        "stability_score": 0.4910574192955891,
+        "mean_gini": 0.51735600035805,
+        "slope_a": 0.00321729490102319,
+        "intercept_b": 0.247103228672102,
+        "falling_rate": 0.0,
+        "residual_std": 0.05259716212492168,
+        "n_weeks": 15,
+        "skipped_weeks": [],
+        "weekly_gini": {
+          "77.0": 0.47011914189889503,
+          "78.0": 0.571334172058471,
+          "79.0": 0.5409818951361758,
+          "80.0": 0.42397159647404514,
+          "81.0": 0.4996242919973384,
+          "82.0": 0.46832332903473217,
+          "83.0": 0.4410999888657825,
+          "84.0": 0.5155235061468624,
+          "85.0": 0.577255852552444,
+          "86.0": 0.6189756773273771,
+          "87.0": 0.5435771251709369,
+          "88.0": 0.5590654238428219,
+          "89.0": 0.5213397196292404,
+          "90.0": 0.4558398904529881,
+          "91.0": 0.5533083947826398
+        }
+      },
+      "psi_vs_train": 0.05445830670823078
+    }
+  },
+  "V1": {
+    "model": "LR scorecard",
+    "feature_set": "Depth=0 + Depth=1 SQL",
+    "n_input_features": 384,
+    "train_seconds": 87.99640695899143,
+    "selection_log": {
+      "n_dropped_high_missing": 13,
+      "n_candidates": 371,
+      "n_binned": 354,
+      "n_iv_pass": 220,
+      "n_corr_pass": 111,
+      "dropped_vif": [
+        {
+          "feature": "numinstpaidlate1d_3546852L",
+          "vif": 5.800229916129809
+        }
+      ],
+      "dropped_sign_reversal": [
+        {
+          "feature": "CBA_overdueamountmax_35A_sum",
+          "coef": -0.3615955410523856
+        },
+        {
+          "feature": "lastrejectcredamount_222A",
+          "coef": -0.2886640027845786
+        },
+        {
+          "feature": "datelastunpaid_3546854_DAYS",
+          "coef": -0.23650354141059104
+        },
+        {
+          "feature": "pctinstlsallpaidlate1d_3546856L",
+          "coef": -0.15490956504389003
+        },
+        {
+          "feature": "pctinstlsallpaidearl3d_427L",
+          "coef": -0.1519751920692457
+        },
+        {
+          "feature": "maxdpdlast9m_1059P",
+          "coef": -0.12734896501674275
+        },
+        {
+          "feature": "daysoverduetolerancedd_3976961L",
+          "coef": -0.09670148844576874
+        },
+        {
+          "feature": "maxdpdlast24m_143P",
+          "coef": -0.08779189229815361
+        },
+        {
+          "feature": "CBA_numberofoverdueinstlmaxdat_641_DAYS_min",
+          "coef": -0.06865065385995592
+        },
+        {
+          "feature": "avgdbddpdlast24m_3658932P",
+          "coef": -0.05981171085770805
+        },
+        {
+          "feature": "maxdpdlast3m_392P",
+          "coef": -0.03347339767565666
+        }
+      ],
+      "n_final": 18,
+      "max_vif": 3.0925121024560127,
+      "all_coef_positive": true
+    },
+    "features": [
+      "avgdpdtolclosure24_3658938P",
+      "APP_maxdpdtolerance_577P_mean",
+      "CBA_dpdmax_757P_mean",
+      "CBA_dpdmax_139P_max",
+      "maxdbddpdtollast12m_3658940P",
+      "CBA_overdueamountmax2_14A_mean",
+      "APP_STATUS_D_RATE",
+      "CBA_numberofoverdueinstlmaxdat_148_DAYS_min",
+      "APP_REJECT_REASON_RATE",
+      "maxdbddpdtollast6m_4187119P",
+      "lastst_736L",
+      "avgmaxdpdlast9m_3716943P",
+      "APP_STATUS_D_CNT_W365",
+      "avgdbdtollast24m_4525197P",
+      "numinstlallpaidearly3d_817L",
+      "avgdbddpdlast3m_4187120P",
+      "days120_123L",
+      "mobilephncnt_593L"
+    ],
+    "coef": {
+      "avgdpdtolclosure24_3658938P": 0.1019897872423816,
+      "APP_maxdpdtolerance_577P_mean": 0.24466802478855726,
+      "CBA_dpdmax_757P_mean": 0.4612582426099833,
+      "CBA_dpdmax_139P_max": 0.5108845172301338,
+      "maxdbddpdtollast12m_3658940P": 0.21391661761863026,
+      "CBA_overdueamountmax2_14A_mean": 0.10833330081424235,
+      "APP_STATUS_D_RATE": 0.1379711749104115,
+      "CBA_numberofoverdueinstlmaxdat_148_DAYS_min": 0.15921876393699874,
+      "APP_REJECT_REASON_RATE": 0.27052849188714784,
+      "maxdbddpdtollast6m_4187119P": 0.07073199039141699,
+      "lastst_736L": 0.13586498153152984,
+      "avgmaxdpdlast9m_3716943P": 0.05961388880527728,
+      "APP_STATUS_D_CNT_W365": 0.04486113830784524,
+      "avgdbdtollast24m_4525197P": 0.06503893002018242,
+      "numinstlallpaidearly3d_817L": 0.6690055315915908,
+      "avgdbddpdlast3m_4187120P": 0.10389152869275323,
+      "days120_123L": 0.6035309946456734,
+      "mobilephncnt_593L": 0.31577519067999166
+    },
+    "intercept": -3.362475774398595,
+    "train": {
+      "auc": 0.7541104678884016,
+      "ks": 0.3823976376546656,
+      "ks_threshold": 0.029927624792838222,
+      "gini": 0.5082209357768033,
+      "lift_top10": 3.43309869837999,
+      "bad_rate": 0.033167925296509894,
+      "n": 1282082
+    },
+    "valid": {
+      "auc": 0.773878676488225,
+      "ks": 0.42285660510372913,
+      "ks_threshold": 0.028579125810955282,
+      "gini": 0.5477573529764499,
+      "lift_top10": 3.751038492733291,
+      "bad_rate": 0.024178767799238686,
+      "n": 85116,
+      "stability": {
+        "stability_score": 0.5106054211694454,
+        "mean_gini": 0.5381083048040533,
+        "slope_a": 0.005978085742892233,
+        "intercept_b": 0.11964230280159693,
+        "falling_rate": 0.0,
+        "residual_std": 0.05500576726921575,
+        "n_weeks": 13,
+        "skipped_weeks": [],
+        "weekly_gini": {
+          "64.0": 0.5058514737345641,
+          "65.0": 0.5513575204228736,
+          "66.0": 0.38661966963853756,
+          "67.0": 0.5390788224121557,
+          "68.0": 0.4892797915185976,
+          "69.0": 0.5679379444085326,
+          "70.0": 0.6279702289776521,
+          "71.0": 0.6122674452726098,
+          "72.0": 0.541692144718686,
+          "73.0": 0.4860241002862795,
+          "74.0": 0.5552551975612976,
+          "75.0": 0.5770658438549692,
+          "76.0": 0.5550077796459378
+        }
+      },
+      "psi_vs_train": 0.04783496716726446
+    },
+    "oot": {
+      "auc": 0.7842168221472083,
+      "ks": 0.43262210819839203,
+      "ks_threshold": 0.03287773057808393,
+      "gini": 0.5684336442944167,
+      "lift_top10": 4.017944387295225,
+      "bad_rate": 0.02139708141802698,
+      "n": 159461,
+      "stability": {
+        "stability_score": 0.5277446804496886,
+        "mean_gini": 0.5538059346964777,
+        "slope_a": 0.005498683990591524,
+        "intercept_b": 0.09191647948678966,
+        "falling_rate": 0.0,
+        "residual_std": 0.052122508493578176,
+        "n_weeks": 15,
+        "skipped_weeks": [],
+        "weekly_gini": {
+          "77.0": 0.5135917954174332,
+          "78.0": 0.6124454828660437,
+          "79.0": 0.5477694496347885,
+          "80.0": 0.4542238001958865,
+          "81.0": 0.5105255043251051,
+          "82.0": 0.4847894458515405,
+          "83.0": 0.48397121625164763,
+          "84.0": 0.5259799910378553,
+          "85.0": 0.6235172460456497,
+          "86.0": 0.6540689492358058,
+          "87.0": 0.6129586082881064,
+          "88.0": 0.5694768875015701,
+          "89.0": 0.580625281384902,
+          "90.0": 0.5332664108167378,
+          "91.0": 0.5998789515940937
+        }
+      },
+      "psi_vs_train": 0.05119111765740874
+    }
+  }
+}

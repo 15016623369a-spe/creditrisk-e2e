@@ -1,0 +1,21 @@
+name: creditrisk
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas=2.*
+  - pyarrow
+  - python-duckdb
+  - scikit-learn
+  - scipy
+  - statsmodels
+  - lightgbm
+  - xgboost
+  - catboost
+  - optuna
+  - shap
+  - matplotlib
+  - seaborn
+  - pyyaml
+  - pytest
+  - joblib

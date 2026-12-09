@@ -1,0 +1,122 @@
+# CreditRisk-E2E 全局配置（Home Credit - Credit Risk Model Stability 2024）
+seed: 42
+
+dataset:
+  name: home_credit_2024             # home_credit_2024 | ieee_cis
+  raw_subdirs: [parquet_files/train, train, "."]   # 在 data/raw 下按顺序查找
+  full_min_rows: {home_credit_2024: 1500000, ieee_cis: 590000}
+  full_n_weeks: {home_credit_2024: 92}
+  masked_null_token: a55475b1        # M 后缀掩码列中代表缺失的编码
+
+schema:
+  home_credit_2024: {id: case_id, target: target, week: WEEK_NUM, date: date_decision, amount: credamount_770A}
+  ieee_cis: {id: TransactionID, target: isFraud, week: WEEK_NUM, date: null, amount: TransactionAmt}
+
+split:                               # 按 WEEK_NUM 严格升序的三段时间窗
+  train_max_week: 63
+  valid_max_week: 76
+  ieee_ratio: {train: 0.70, valid: 0.15}   # ieee_cis 按周序号比例换算边界
+
+modes:                               # 三档运行规模
+  smoke: {n_rows: 30000, optuna_trials: 3, num_boost_round: 300, shap_rows: 1000, leakage_rows: 30000}
+  dev:   {n_rows: 300000, optuna_trials: 30, num_boost_round: 3000, shap_rows: 5000, leakage_rows: 300000}
+  full:  {n_rows: null, optuna_trials: 15, num_boost_round: 3000, shap_rows: 5000, leakage_rows: 400000}
+
+runtime:
+  sql_threads: 8
+  sql_memory_limit: 8GB
+  model_threads: 8
+
+leakage:
+  forbidden_columns: [case_id, WEEK_NUM, MONTH, date_decision, TransactionID, TransactionDT]
+  raw_date_pattern: '_\d+D$'         # 未转换为相对天数的原始日期列
+  iv_suspect_threshold: 0.50
+  missing_rate_jump: 0.10
+  iv_review_whitelist: {}            # {特征名: 人工核查理由}；未列入的 IV>0.50 特征一律剔除
+  # 未来日期白名单（经用户确认）：审批时已知的存量合同计划到期日。这些列保留为带符号天数
+  # date_diff('day', 日期, date_decision)，负值 = 距计划到期的剩余天数；不在此列表的 D 列晚于审批日一律置空。
+  future_date_whitelist:
+    dateofcredend_289D: "征信 A 表：在贷（active）合同的计划到期日，审批时已知，负天数=存量合同剩余期限"
+    dateofcredend_353D: "征信 A 表：已结清（closed）合同的原定到期日，提前结清时晚于审批日，负天数=原定剩余期限"
+    contractmaturitydate_151D: "征信 B 表：在贷合同的到期日，审批时已知，负天数=存量合同剩余期限"
+  sentinel_future_years: 50          # 极端脏值：晚于 date_decision 超过该年数的日期视为哨兵占位值，白名单列内也置空；所有 D 列均计数审计
+
+prescreen:                           # 02 阶段特征初筛（仅用 Train）
+  max_missing: 0.95
+  max_corr: 0.98
+  corr_sample_rows: 200000
+
+binning: {max_bins: 6, min_bin_size: 0.05, rare_level: 0.01, smooth_eps: 1.0e-6}
+
+scorecard:
+  iv_min: 0.02
+  max_missing: 0.90
+  corr_max: 0.75
+  vif_max: 5.0
+  max_features: 30
+  C: 1.0
+  base_score: 600
+  base_odds: 0.0666666666666667      # bad:good = 1/15
+  pdo: 20
+
+gbdt:
+  learning_rate: 0.05
+  early_stopping_rounds: 100
+  gain_keep: 0.99
+  max_cat_levels: 200                # 超过该基数的类别改用 Train 频率编码
+
+stability: {w_fallingrate: 88.0, w_resstd: -0.5}
+
+# 受保护属性合规治理（经用户确认）。列名为原始字段名；其全部聚合/衍生特征按“名称_编号”词干自动识别
+# （如 PER0_sex_738L、APP_familystate_726L_mode、birth_259_DAYS），业务衍生特征按 domain_features.DOM_SOURCES 追溯来源。
+compliance:
+  protected_attributes_dropped:      # Tier 1 主流程：02 阶段在构建业务特征与初筛之前剔除，leakage_guard 训练前硬拦截
+    - sex_738L                       # person_1：申请人性别
+    - gender_992L                    # person_1：人员性别
+    - maritalst_703L                 # person_1：婚姻状况
+    - familystate_447L               # person_1：家庭状况
+    - familystate_726L               # applprev_1：历史申请中的家庭状况
+    - maritalst_385M                 # static_cb_0：婚姻状况
+    - maritalst_893M                 # static_cb_0：婚姻状况
+  protected_attributes_age:          # Tier 2 严格合规消融：出生日期/年龄（主流程保留，仅在 05 对照 E 中剔除）
+    - birth_259D                     # person_1：出生日期
+    - birthdate_87D                  # person_1：出生日期
+    - birthdate_574D                 # static_cb_0：出生日期（征信）
+    - dateofbirth_337D               # static_cb_0：出生日期
+    - dateofbirth_342D               # static_cb_0：出生日期
+  protected_attributes_review:       # 相关/代理变量：不直接记录性别或婚姻状况，未剔除，列入人工复核
+    childnum_185L: "子女数量（家庭构成，非婚姻状况本身）"
+    childnum_21L: "历史申请中的子女数量"
+    lastdependentsnum_448L: "上次申请的受抚养人数"
+    equalitydataagreement_891L: "社会人口信息（含家庭状况）是否突变的标志，非状况本身"
+    relatedpersons_role_762T: "关联人关系类型，可能间接反映婚姻关系"
+    relationshiptoclient_415T: "与客户的关系，可能间接反映婚姻关系"
+    relationshiptoclient_642T: "与客户的关系，可能间接反映婚姻关系"
+    language1_981M: "首选语言，可能是民族/籍贯的代理变量"
+  fairness_audit_column: sex_738L    # person_1 申请人行（num_group1 = 0）；只在 05 对照 E 中事后读取，绝不入模
+  fairness_approval_rate: 0.80       # 公平性审计的固定 OOT 通过率
+  disparate_impact_reference: 0.80   # 四五规则参考线（Disparate Impact Ratio 低于此值需关注）
+  proxy_auc_flag: 0.60               # 07 代理检测：单变量预测性别的 OOT AUC ≥ 此值记为强代理
+  proxy_top_k: 20                    # 07 代理检测：与冠军风险模型 SHAP 交叉比对时取前 K 名
+  income_type_audit_feature: PER0_incometype_1044T   # 07 收入类型审计：申请人收入类型（性别代理排名第 1、风险 SHAP 排名第 1）
+  # 待上线治理项（07 合规审计发现，经用户确认）：本版模型未应用、未重跑 02–06，报告指标均为整改前结果。
+  # 生产上线前在特征清洗层执行：保留其余收入类型的合法风险信号，将残障枚举值统一合并归入 OTHER，然后重跑 02–06 并复核 AUC 与性别 DIR。
+  pending_production_remediation:
+    - feature: incometype_1044T
+      merge_values_prefix: HANDICAPPED   # HANDICAPPED、HANDICAPPED_2、HANDICAPPED_3
+      merge_into: OTHER
+      reason: "残障状态在多数司法辖区属于受保护属性；其余收入类型是合法风险信号，予以保留"
+      status: pending
+
+ablation:
+  csi_threshold: 0.25                # Train -> Valid 整体 CSI
+  weekly_psi_threshold: 0.25         # Valid 任一周相对 Train 的 PSI
+  weekly_psi_min_rows: 1000          # 单周样本少于此数时不计周度 PSI（小样本空箱会虚高 PSI）
+
+policy:
+  approval_rates: [0.70, 0.80, 0.85]
+  interest_rate: 0.12                # 假设：单笔好客净利息收益 / 放款额
+  interest_grid: [0.08, 0.12, 0.16]
+  lgd: 0.75                          # 假设：违约损失率
+  lgd_grid: [0.65, 0.70, 0.75, 0.80, 0.85]
+  ead: 1.0

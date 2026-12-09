@@ -1,0 +1,175 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "note": "由本次运行已落盘产物派生，未训练任何模型",
+  "scorecard_oot_score_distribution": {
+    "V0": {
+      "n": 159461,
+      "min": 522.0122562528948,
+      "max": 675.0246678513838,
+      "p5": 581.6378287900603,
+      "p25": 611.7645399505329,
+      "p50": 629.0901871817756,
+      "p75": 638.0479069533897,
+      "p95": 655.5893266760094,
+      "oot_auc_recomputed": 0.7632370384427827,
+      "score_pd_rank_corr": -0.9999999999999999
+    },
+    "V1": {
+      "n": 159461,
+      "min": 515.3187851890325,
+      "max": 680.3152646484401,
+      "p5": 580.0289651657903,
+      "p25": 613.2325951104424,
+      "p50": 633.2250481467445,
+      "p75": 648.1026468304736,
+      "p95": 662.5320458380457,
+      "oot_auc_recomputed": 0.7842168221472083,
+      "score_pd_rank_corr": -1.0
+    }
+  },
+  "feature_group": {
+    "avgdpdtolclosure24_3658938P": "static",
+    "APP_maxdpdtolerance_577P_mean": "depth1",
+    "CBA_dpdmax_757P_mean": "depth1",
+    "CBA_dpdmax_139P_max": "depth1",
+    "maxdbddpdtollast12m_3658940P": "static",
+    "CBA_overdueamountmax2_14A_mean": "depth1",
+    "APP_STATUS_D_RATE": "depth1",
+    "CBA_numberofoverdueinstlmaxdat_148_DAYS_min": "depth1",
+    "APP_REJECT_REASON_RATE": "depth1",
+    "maxdbddpdtollast6m_4187119P": "static",
+    "lastst_736L": "static",
+    "avgmaxdpdlast9m_3716943P": "static",
+    "APP_STATUS_D_CNT_W365": "depth1",
+    "avgdbdtollast24m_4525197P": "static",
+    "numinstlallpaidearly3d_817L": "static",
+    "avgdbddpdlast3m_4187120P": "static",
+    "days120_123L": "static",
+    "mobilephncnt_593L": "static",
+    "PER0_incometype_1044T": "depth1",
+    "D2CBA_pmts_dpd_303P_mean": "depth2",
+    "pmtnum_254L": "static",
+    "CBA_dateofcredstart_739_DAYS_max": "depth1",
+    "DOM_CREDIT_ANNUITY_RATIO": "static",
+    "D2CBA_pmts_overdue_1140A_mean": "depth2",
+    "CBA_residualamount_856A_mean": "depth1",
+    "D2CBA_pmts_dpd_1073P_mean": "depth2",
+    "PER0_birth_259_DAYS": "depth1",
+    "isbidproduct_1095L": "static",
+    "TAXA_amount_4527230A_sum": "depth1",
+    "CBA_numberofoverdueinstlmax_1039L_mean": "depth1",
+    "annuity_780A": "static",
+    "D2CBA_pmts_overdue_1152A_mean": "depth2",
+    "D2CBA_pmts_year_507T_nuniq": "depth2",
+    "PER0_language1_981M": "depth1"
+  },
+  "high_iv_blocked_review": {
+    "PER0_registaddr_zipcode_184M": {
+      "source": "person_1.registaddr_zipcode_184M（num_group1 = 0，掩码缺失置空）",
+      "train_rows": 1282082,
+      "train_nunique": 3509,
+      "train_missing_rate": 0.0008322400595281737,
+      "rare_level_threshold": 0.01,
+      "n_rare_levels": 3493,
+      "rare_levels_row_share": 0.5894498167823898,
+      "sample_rows": 200000,
+      "sample_bads": 6566,
+      "sample_nunique": 3241,
+      "audit_iv": 0.674097859464944,
+      "iv_recomputed": 0.6714689417983198,
+      "iv_shuffled_labels_mean": 0.6166972031533062,
+      "iv_shuffled_labels_max": 0.6248555016075992,
+      "n_permutations": 5,
+      "iv_rare_merged": 0.025230112233290282
+    },
+    "PER0_contaddr_zipcode_807M": {
+      "source": "person_1.contaddr_zipcode_807M（num_group1 = 0，掩码缺失置空）",
+      "train_rows": 1282082,
+      "train_nunique": 3503,
+      "train_missing_rate": 0.0005615865443863965,
+      "rare_level_threshold": 0.01,
+      "n_rare_levels": 3487,
+      "rare_levels_row_share": 0.5827216979881161,
+      "sample_rows": 200000,
+      "sample_bads": 6577,
+      "sample_nunique": 3239,
+      "audit_iv": 0.6710547371952374,
+      "iv_recomputed": 0.6508051202129168,
+      "iv_shuffled_labels_mean": 0.6233704833202254,
+      "iv_shuffled_labels_max": 0.6452218773057552,
+      "n_permutations": 5,
+      "iv_rare_merged": 0.018507950016493625
+    }
+  },
+  "champion_fairness": {
+    "approval_rate": 0.8,
+    "audit_column": "sex_738L",
+    "tier0": {
+      "champion": "V4_xgb",
+      "model": "xgb",
+      "oot_auc": 0.8713413474366579,
+      "groups": {
+        "F": {
+          "n": 103321,
+          "approval_rate": 0.8369547333068785,
+          "bad_rate": 0.01757629136380794,
+          "approved_bad_rate": 0.00593235039028621
+        },
+        "M": {
+          "n": 56140,
+          "approval_rate": 0.7319914499465622,
+          "bad_rate": 0.028428927680798004,
+          "approved_bad_rate": 0.006983987930111452
+        }
+      },
+      "high_group": "F",
+      "low_group": "M",
+      "gap_pp": 10.496328336031635,
+      "disparate_impact_ratio": 0.874589055795649,
+      "n_group_missing": 0
+    },
+    "tier1": {
+      "champion": "V3",
+      "model": "lgb_tuned",
+      "oot_auc": 0.8689532765946597,
+      "groups": {
+        "F": {
+          "n": 103321,
+          "approval_rate": 0.813455154324871,
+          "bad_rate": 0.01757629136380794,
+          "approved_bad_rate": 0.005342248979737528
+        },
+        "M": {
+          "n": 56140,
+          "approval_rate": 0.7752404702529391,
+          "bad_rate": 0.028428927680798004,
+          "approved_bad_rate": 0.008409540002757227
+        }
+      },
+      "high_group": "F",
+      "low_group": "M",
+      "gap_pp": 3.821468407193196,
+      "disparate_impact_ratio": 0.95302176909353,
+      "n_group_missing": 0
+    }
+  },
+  "scorecard_protected_check": {
+    "V0": {
+      "n_final": 22,
+      "protected_in_features": [],
+      "age_in_features": [
+        "birthdate_574_DAYS"
+      ]
+    },
+    "V1": {
+      "n_final": 18,
+      "protected_in_features": [],
+      "age_in_features": []
+    }
+  }
+}

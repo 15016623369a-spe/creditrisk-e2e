@@ -1,0 +1,749 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "reference_model": "LightGBM 默认参数（同 V2 特征集）",
+  "A_leakage": {
+    "raw_calendar_dates": {
+      "wrong": {
+        "valid": {
+          "auc": 0.8571960094344133,
+          "ks": 0.5554088902152537,
+          "stability": 0.679735128425432,
+          "slope_a": 0.006671617365618147,
+          "mean_gini": 0.698760976306189,
+          "residual_std": 0.03805169576151404,
+          "psi_vs_train": 0.03433331651935637
+        },
+        "oot": {
+          "auc": 0.8686293109589822,
+          "ks": 0.5779653055890394,
+          "stability": 0.7122731104318952,
+          "slope_a": 0.0023178032787830433,
+          "mean_gini": 0.7294522556824176,
+          "residual_std": 0.03435829050104472,
+          "psi_vs_train": 0.061334445030981004
+        }
+      },
+      "right": {
+        "valid": {
+          "auc": 0.8583413475674649,
+          "ks": 0.5577426417466399,
+          "stability": 0.6791245437484745,
+          "slope_a": 0.006590136150681038,
+          "mean_gini": 0.7001592702825641,
+          "residual_std": 0.04206945306817905,
+          "psi_vs_train": 0.02997168406049501
+        },
+        "oot": {
+          "auc": 0.8682984468829142,
+          "ks": 0.5824646438308368,
+          "stability": 0.7131804421163983,
+          "slope_a": 0.0021091007336887227,
+          "mean_gini": 0.7296557417220223,
+          "residual_std": 0.03295059921124803,
+          "psi_vs_train": 0.04535094456599404
+        }
+      },
+      "inflation": {
+        "valid": {
+          "auc": -0.001145338133051621,
+          "ks": -0.0023337515313861523,
+          "stability": 0.0006105846769575152,
+          "slope_a": 8.148121493710934e-05,
+          "mean_gini": -0.0013982939763750313,
+          "residual_std": -0.00401775730666501,
+          "psi_vs_train": 0.004361632458861363
+        },
+        "oot": {
+          "auc": 0.0003308640760679715,
+          "ks": -0.00449933824179749,
+          "stability": -0.0009073316845030766,
+          "slope_a": 0.00020870254509432066,
+          "mean_gini": -0.00020348603960473888,
+          "residual_std": 0.0014076912897966892,
+          "psi_vs_train": 0.015983500464986963
+        }
+      },
+      "raw_columns_added": [
+        "RAW_WEEK_NUM",
+        "RAW_date_decision",
+        "RAW_datefirstoffer_1144_DAYS",
+        "RAW_datelastinstal40dpd_247_DAYS",
+        "RAW_datelastunpaid_3546854_DAYS",
+        "RAW_dtlastpmtallstes_4499206_DAYS",
+        "RAW_firstclxcampaign_1125_DAYS",
+        "RAW_firstdatedue_489_DAYS",
+        "RAW_lastapplicationdate_877_DAYS",
+        "RAW_lastdelinqdate_224_DAYS",
+        "RAW_lastrejectdate_50_DAYS",
+        "RAW_maxdpdinstldate_3546855_DAYS",
+        "RAW_validfrom_1069_DAYS",
+        "RAW_assignmentdate_238_DAYS",
+        "RAW_birthdate_574_DAYS",
+        "RAW_dateofbirth_337_DAYS"
+      ],
+      "note": "错误做法：额外加入 WEEK_NUM、审批日与静态表日期的绝对日历值（epoch 天数）"
+    },
+    "woe_fit_on_all_rows": {
+      "wrong": {
+        "valid": {
+          "auc": 0.7791186173954505,
+          "ks": 0.43412893390378815,
+          "stability": 0.5242857351074586,
+          "slope_a": 0.0013008998016655051,
+          "mean_gini": 0.5711046710794263,
+          "residual_std": 0.09363787194393546,
+          "psi_vs_train": 0.061357039608938055
+        },
+        "oot": {
+          "auc": 0.794334704279893,
+          "ks": 0.44633115235443105,
+          "stability": 0.5532538318996972,
+          "slope_a": 0.005937638682463335,
+          "mean_gini": 0.5799722864685383,
+          "residual_std": 0.05343690913768198,
+          "psi_vs_train": 0.06821895642291956
+        },
+        "n_selected": 60
+      },
+      "right": {
+        "valid": {
+          "auc": 0.775822936644879,
+          "ks": 0.4207980808087287,
+          "stability": 0.5213137930498948,
+          "slope_a": 0.0005325347815351408,
+          "mean_gini": 0.5675220431180219,
+          "residual_std": 0.09241650013625413,
+          "psi_vs_train": 0.05624878468543572
+        },
+        "oot": {
+          "auc": 0.7926226260720546,
+          "ks": 0.4474624081450633,
+          "stability": 0.5488404232669029,
+          "slope_a": 0.005679634407628125,
+          "mean_gini": 0.5752107032343106,
+          "residual_std": 0.052740559934815336,
+          "psi_vs_train": 0.061533204001255636
+        },
+        "n_selected": 60
+      },
+      "inflation": {
+        "valid": {
+          "auc": 0.003295680750571517,
+          "ks": 0.013330853095059436,
+          "stability": 0.0029719420575637923,
+          "slope_a": 0.0007683650201303643,
+          "mean_gini": 0.0035826279614044054,
+          "residual_std": 0.0012213718076813235,
+          "psi_vs_train": 0.005108254923502337
+        },
+        "oot": {
+          "auc": 0.0017120782078383634,
+          "ks": -0.001131255790632224,
+          "stability": 0.00441340863279438,
+          "slope_a": 0.0002580042748352102,
+          "mean_gini": 0.0047615832342277065,
+          "residual_std": 0.000696349202866646,
+          "psi_vs_train": 0.006685752421663922
+        }
+      },
+      "rows": 400000,
+      "note": "错误做法：分箱/WOE/IV 筛选在 Train+Valid+OOT 全部行上拟合；LR 均只在 Train 上训练"
+    }
+  },
+  "B_random_vs_oot": {
+    "stratified_random": {
+      "valid": {
+        "auc": 0.8580002300940756,
+        "ks": 0.557103202641485,
+        "stability": 0.6812353218095979,
+        "slope_a": 0.0005662583711394479,
+        "mean_gini": 0.7079827159532232,
+        "residual_std": 0.05349478828725054,
+        "psi_vs_train": 3.483049912900819e-05
+      },
+      "oot": {
+        "auc": 0.8596743032138894,
+        "ks": 0.5612548819837841,
+        "stability": 0.6885544484404554,
+        "slope_a": 0.0010744632141869482,
+        "mean_gini": 0.7164424842964946,
+        "residual_std": 0.05577607171207827,
+        "psi_vs_train": 4.887068490625763e-05
+      }
+    },
+    "week_num_oot": {
+      "valid": {
+        "auc": 0.8583413475674649,
+        "ks": 0.5577426417466399,
+        "stability": 0.6791245437484745,
+        "slope_a": 0.006590136150681038,
+        "mean_gini": 0.7001592702825641,
+        "residual_std": 0.04206945306817905,
+        "psi_vs_train": 0.02997168406049501
+      },
+      "oot": {
+        "auc": 0.8682984468829142,
+        "ks": 0.5824646438308368,
+        "stability": 0.7131804421163983,
+        "slope_a": 0.0021091007336887227,
+        "mean_gini": 0.7296557417220223,
+        "residual_std": 0.03295059921124803,
+        "psi_vs_train": 0.04535094456599404
+      }
+    },
+    "random_minus_time": {
+      "valid": {
+        "auc": -0.00034111747338938514,
+        "ks": -0.0006394391051548487,
+        "stability": 0.002110778061123364,
+        "slope_a": -0.00602387777954159,
+        "mean_gini": 0.007823445670659068,
+        "residual_std": 0.011425335219071485,
+        "psi_vs_train": -0.029936853561366
+      },
+      "oot": {
+        "auc": -0.008624143669024864,
+        "ks": -0.0212097618470527,
+        "stability": -0.02462599367594287,
+        "slope_a": -0.0010346375195017744,
+        "mean_gini": -0.013213257425527702,
+        "residual_std": 0.022825472500830238,
+        "psi_vs_train": -0.045302073881087784
+      }
+    },
+    "note": "随机切分的“OOT”为随机 15% 留出集（横跨全部周次）；差值为正即随机切分高估了上线表现"
+  },
+  "C_ladder": {
+    "rows": [
+      {
+        "version": "V0",
+        "model": "LR scorecard",
+        "n_input_features": 163,
+        "train_seconds": 36.290123542014044,
+        "train_auc": 0.7395031054566709,
+        "train_ks": 0.3563765719462157,
+        "train_lift_top10": 3.315518771728165,
+        "valid_auc": 0.7514135391379766,
+        "valid_ks": 0.3782632979714832,
+        "valid_lift_top10": 3.546966450382516,
+        "oot_auc": 0.7632370384427827,
+        "oot_ks": 0.4042946215296234,
+        "oot_lift_top10": 3.71608569153198,
+        "valid_stability": 0.4700347123879554,
+        "valid_slope_a": 0.003026839916177384,
+        "valid_psi_vs_train": 0.054097172778011904,
+        "oot_stability": 0.4910574192955891,
+        "oot_slope_a": 0.00321729490102319,
+        "oot_psi_vs_train": 0.05445830670823078
+      },
+      {
+        "version": "V1",
+        "model": "LR scorecard",
+        "n_input_features": 384,
+        "train_seconds": 87.99640695899143,
+        "train_auc": 0.7541104678884016,
+        "train_ks": 0.3823976376546656,
+        "train_lift_top10": 3.43309869837999,
+        "valid_auc": 0.773878676488225,
+        "valid_ks": 0.42285660510372913,
+        "valid_lift_top10": 3.751038492733291,
+        "oot_auc": 0.7842168221472083,
+        "oot_ks": 0.43262210819839203,
+        "oot_lift_top10": 4.017944387295225,
+        "valid_stability": 0.5106054211694454,
+        "valid_slope_a": 0.005978085742892233,
+        "valid_psi_vs_train": 0.04783496716726446,
+        "oot_stability": 0.5277446804496886,
+        "oot_slope_a": 0.005498683990591524,
+        "oot_psi_vs_train": 0.05119111765740874
+      },
+      {
+        "version": "V2",
+        "model": "lgb_default",
+        "n_input_features": 412,
+        "train_seconds": 90.2334387919982,
+        "train_auc": 0.9103754897393417,
+        "train_ks": 0.655839401398748,
+        "train_lift_top10": 6.753790986880835,
+        "valid_auc": 0.8583413475674649,
+        "valid_ks": 0.5577426417466399,
+        "valid_lift_top10": 5.344743966329818,
+        "oot_auc": 0.8682984468829142,
+        "oot_ks": 0.5824646438308368,
+        "oot_lift_top10": 5.679632547467648,
+        "valid_stability": 0.6791245437484745,
+        "valid_slope_a": 0.006590136150681038,
+        "valid_psi_vs_train": 0.02997168406049501,
+        "oot_stability": 0.7131804421163983,
+        "oot_slope_a": 0.0021091007336887227,
+        "oot_psi_vs_train": 0.04535094456599404
+      },
+      {
+        "version": "V3",
+        "model": "lgb_tuned",
+        "n_input_features": 323,
+        "train_seconds": 188.96939966699574,
+        "train_auc": 0.916010736683241,
+        "train_ks": 0.6851127568722856,
+        "train_lift_top10": 6.523804650349866,
+        "valid_auc": 0.862271750528469,
+        "valid_ks": 0.5672894848076587,
+        "valid_lift_top10": 5.56339258313422,
+        "oot_auc": 0.8732552082548815,
+        "oot_ks": 0.5870797286243327,
+        "oot_lift_top10": 5.820304561027219,
+        "valid_stability": 0.6897836934719831,
+        "valid_slope_a": 0.006684015864975114,
+        "valid_psi_vs_train": 0.016724663163480008,
+        "oot_stability": 0.7213746713786473,
+        "oot_slope_a": 0.002933293799095078,
+        "oot_psi_vs_train": 0.033241145522807325
+      },
+      {
+        "version": "V4_xgb",
+        "model": "xgb",
+        "n_input_features": 412,
+        "train_seconds": 206.7646864999988,
+        "train_auc": 0.8954105910963618,
+        "train_ks": 0.6242577670044311,
+        "train_lift_top10": 6.241612826385485,
+        "valid_auc": 0.8607559873448697,
+        "valid_ks": 0.5666480067636182,
+        "valid_lift_top10": 5.446779987505207,
+        "oot_auc": 0.8713413474366579,
+        "oot_ks": 0.5828726998208854,
+        "oot_lift_top10": 5.799789892383114,
+        "valid_stability": 0.692393113854962,
+        "valid_slope_a": 0.005568259757709809,
+        "valid_psi_vs_train": 0.03447235629104855,
+        "oot_stability": 0.7183612653370764,
+        "oot_slope_a": 0.0022224120211740907,
+        "oot_psi_vs_train": 0.0609735219274383
+      },
+      {
+        "version": "V4_cat",
+        "model": "cat",
+        "n_input_features": 412,
+        "train_seconds": 2395.7477537919985,
+        "train_auc": 0.8709907499618414,
+        "train_ks": 0.5733789277546785,
+        "train_lift_top10": 5.616322776451079,
+        "valid_auc": 0.8596349276786012,
+        "valid_ks": 0.563701911348331,
+        "valid_lift_top10": 5.4224856967491615,
+        "oot_auc": 0.8695828339367087,
+        "oot_ks": 0.5846129192128511,
+        "oot_lift_top10": 5.752899221196591,
+        "valid_stability": 0.6896149886136066,
+        "valid_slope_a": 0.006714989812441455,
+        "valid_psi_vs_train": 0.035327533753967216,
+        "oot_stability": 0.7147531994184307,
+        "oot_slope_a": 0.0025048770576243996,
+        "oot_psi_vs_train": 0.05886527130108137
+      },
+      {
+        "version": "V4_rank_avg",
+        "model": "rank average (V3 + XGB + CatBoost)",
+        "n_input_features": null,
+        "train_seconds": 2791.481839958993,
+        "train_auc": 0.8972675409478591,
+        "train_ks": 0.6298869197513505,
+        "train_lift_top10": 6.162834275528763,
+        "valid_auc": 0.8642122932770456,
+        "valid_ks": 0.5702482167261389,
+        "valid_lift_top10": 5.553674866831803,
+        "oot_auc": 0.8751566263375791,
+        "oot_ks": 0.5933767782697468,
+        "oot_lift_top10": 5.887709900857845,
+        "valid_stability": 0.6976308657099782,
+        "valid_slope_a": 0.006385114526214519,
+        "valid_psi_vs_train": 7.215384768439906e-05,
+        "oot_stability": 0.7258285558055977,
+        "oot_slope_a": 0.0026015904866046294,
+        "oot_psi_vs_train": 0.0001026432822987703
+      }
+    ],
+    "champion": "V4_xgb",
+    "depth2_decision": {
+      "n_features": 28,
+      "used": true,
+      "valid_stability_without": 0.6789882981592313,
+      "valid_stability_with": 0.6791245437484745,
+      "valid_auc_without": 0.8577883893983389,
+      "valid_auc_with": 0.8583413475674649,
+      "rule": "Valid Gini Stability 提升才采用"
+    },
+    "rank_avg_gain": {
+      "valid": {
+        "auc": 0.0034563059321759404,
+        "stability": 0.005237751855016182
+      },
+      "oot": {
+        "auc": 0.0038152789009211485,
+        "stability": 0.007467290468521237
+      }
+    }
+  },
+  "D_drift_governance": {
+    "csi_threshold": 0.25,
+    "weekly_psi_threshold": 0.25,
+    "weekly_psi_weeks_used": 12,
+    "weekly_psi_min_rows": 1000,
+    "n_dropped": 124,
+    "dropped": [
+      "CBA_refreshdate_3813885_DAYS_max",
+      "APP_postype_4733339M_nuniq",
+      "birthdate_574_DAYS",
+      "pmtscount_423L",
+      "pmtssum_45A",
+      "TAXC_employername_160M_nuniq",
+      "TAXC_CNT",
+      "TAXC_pmtamount_36A_max",
+      "TAXC_pmtamount_36A_mean",
+      "TAXC_pmtamount_36A_sum",
+      "TAXC_processingdate_168_DAYS_min",
+      "TAXC_processingdate_168_DAYS_max",
+      "CBA_refreshdate_3813885_DAYS_min",
+      "PER0_contaddr_district_15M",
+      "PER0_registaddr_district_1083M",
+      "PER0_empladdr_district_926M",
+      "pmtcount_693L",
+      "datefirstoffer_1144_DAYS",
+      "pmtaverage_3A",
+      "PER0_empladdr_zipcode_114M",
+      "assignmentdate_238_DAYS",
+      "numinstpaidearly5dobd_4499205L",
+      "PER0_empl_employedtotal_800L",
+      "PER0_empl_industry_691L",
+      "numinstpaidearly3dest_4493216L",
+      "numinstregularpaidest_4493210L",
+      "numinstpaidearly5dest_4493211L",
+      "numinstunpaidmaxest_4493212L",
+      "numinsttopaygrest_4493213L",
+      "sumoutstandtotalest_4493215A",
+      "CBA_dateofcredstart_181_DAYS_max",
+      "CBA_lastupdate_388_DAYS_max",
+      "CBA_monthlyinstlamount_674A_sum",
+      "D2CBA_pmts_year_507T_nuniq",
+      "CBA_dpdmaxdatemonth_442T_nuniq",
+      "CBA_dpdmaxdateyear_896T_nuniq",
+      "CBA_monthlyinstlamount_674A_max",
+      "CBA_dateofrealrepmt_138_DAYS_max",
+      "CBA_purposeofcred_874M_nuniq",
+      "D2CBA_collater_typofvalofguarant_407M_nuniq",
+      "CBA_dateofcredend_353_DAYS_max",
+      "CBA_financialinstitution_382M_nuniq",
+      "CBA_monthlyinstlamount_674A_mean",
+      "CBA_classificationofcontr_400M_nuniq",
+      "mindbdtollast24m_4525191P",
+      "avgdbdtollast24m_4525197P",
+      "CBA_dateofrealrepmt_138_DAYS_min",
+      "D2CBA_collaterals_typeofguarante_359M_nuniq",
+      "CBA_contractst_964M_nuniq",
+      "D2CBA_subjectroles_name_541M_nuniq",
+      "D2CBA_pmts_month_706T_nuniq",
+      "CBA_dateofcredstart_181_DAYS_min",
+      "CBA_dateofcredend_353_DAYS_min",
+      "CBA_lastupdate_388_DAYS_min",
+      "CBA_overdueamountmax2_398A_max",
+      "CBA_dpdmax_757P_max",
+      "CBA_overdueamountmax_35A_sum",
+      "D2CBA_pmts_overdue_1152A_sum",
+      "CBA_numberofoverdueinstlmax_1151L_mean",
+      "D2CBA_pmts_dpd_303P_mean",
+      "D2CBA_pmts_overdue_1152A_mean",
+      "CBA_dpdmax_757P_mean",
+      "firstclxcampaign_1125_DAYS",
+      "D2CBA_collater_valueofguarantee_876L_mean",
+      "CBA_overdueamount_31A_max",
+      "CBA_overdueamount_31A_mean",
+      "CBA_numberofoverdueinstls_834L_mean",
+      "requesttype_4525192L",
+      "CBA_totalamount_6A_sum",
+      "CBA_totalamount_6A_max",
+      "DOM_STATIC_N_MISSING",
+      "CBA_totalamount_6A_mean",
+      "CBA_numberofinstls_229L_mean",
+      "CBA_outstandingamount_354A_max",
+      "CBA_outstandingamount_354A_mean",
+      "CBA_numberofoutstandinstls_520L_mean",
+      "CBA_periodicityofpmts_1102L_mean",
+      "avgpmtlast12m_4525200A",
+      "maxlnamtstart6m_4525199A",
+      "pmtcount_4527229L",
+      "CBA_nominalrate_498L_mean",
+      "CBA_CNT",
+      "PER0_empl_employedfrom_271_DAYS",
+      "DOM_EMPLOYED_AGE_RATIO",
+      "D2PER_CNT",
+      "maxpmtlast3m_4525190A",
+      "D2CBA_CNT",
+      "PER0_language1_981M",
+      "PER_CNT",
+      "numinstpaidlastcontr_4325080L",
+      "CBA_numberofoverdueinstlmaxdat_148_DAYS_max",
+      "DOM_DEPTH1_N_MISSING",
+      "CBA_overdueamountmax2date_1002_DAYS_max",
+      "PER0_role_1084L",
+      "PER0_education_927M",
+      "TAXA_amount_4527230A_sum",
+      "TAXA_amount_4527230A_max",
+      "TAXA_amount_4527230A_mean",
+      "totinstallast1m_4525188A",
+      "TAXA_CNT",
+      "DOM_TAX_INCOME_RATIO",
+      "TAXA_name_4527232M_nuniq",
+      "CBA_numberofoverdueinstlmaxdat_148_DAYS_min",
+      "CBA_overdueamountmax2date_1002_DAYS_min",
+      "dtlastpmtallstes_4499206_DAYS",
+      "clientscnt_887L",
+      "D2PER_relatedpersons_role_762T_nuniq",
+      "D2PER_addres_district_368M_nuniq",
+      "D2PER_addres_zip_823M_nuniq",
+      "D2PER_conts_role_79M_nuniq",
+      "D2PER_empls_economicalst_849M_nuniq",
+      "D2PER_empls_employer_name_740M_nuniq",
+      "posfpd10lastmonth_333P",
+      "applicationscnt_464L",
+      "DOM_CREDIT_ANNUITY_RATIO",
+      "pmtaverage_4527227A",
+      "previouscontdistrict_112M",
+      "CBA_lastupdate_1112_DAYS_max",
+      "CBA_lastupdate_1112_DAYS_min",
+      "posfpd30lastmonth_3976960P",
+      "posfstqpd30lastmonth_3976962P",
+      "validfrom_1069_DAYS",
+      "maxannuity_4075009A",
+      "inittransactionamount_650A"
+    ],
+    "top_drift_valid": [
+      {
+        "feature": "CBA_refreshdate_3813885_DAYS_max",
+        "csi": 11.379491449731228,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 11.467599343296207,
+        "dropped": true
+      },
+      {
+        "feature": "APP_postype_4733339M_nuniq",
+        "csi": 6.17346767249905,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 8.97586334296219,
+        "dropped": true
+      },
+      {
+        "feature": "birthdate_574_DAYS",
+        "csi": 5.409382546702948,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 5.409382546702948,
+        "dropped": true
+      },
+      {
+        "feature": "pmtscount_423L",
+        "csi": 5.227718846214681,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 5.227718846214681,
+        "dropped": true
+      },
+      {
+        "feature": "pmtssum_45A",
+        "csi": 5.062322091870144,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 5.062322091870144,
+        "dropped": true
+      },
+      {
+        "feature": "TAXC_employername_160M_nuniq",
+        "csi": 4.713075553702977,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 4.713075553702977,
+        "dropped": true
+      },
+      {
+        "feature": "TAXC_CNT",
+        "csi": 4.341892492747244,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 4.341892492747244,
+        "dropped": true
+      },
+      {
+        "feature": "TAXC_pmtamount_36A_max",
+        "csi": 4.14794873172751,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 4.14794873172751,
+        "dropped": true
+      },
+      {
+        "feature": "TAXC_pmtamount_36A_mean",
+        "csi": 4.143355370325005,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 4.143355370325005,
+        "dropped": true
+      },
+      {
+        "feature": "TAXC_pmtamount_36A_sum",
+        "csi": 4.1402762832657185,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 4.1402762832657185,
+        "dropped": true
+      },
+      {
+        "feature": "TAXC_processingdate_168_DAYS_min",
+        "csi": 3.3755917271287035,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 3.3755917271287035,
+        "dropped": true
+      },
+      {
+        "feature": "TAXC_processingdate_168_DAYS_max",
+        "csi": 3.3747727348110432,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 3.3747727348110432,
+        "dropped": true
+      },
+      {
+        "feature": "CBA_refreshdate_3813885_DAYS_min",
+        "csi": 3.1639622224182675,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 11.242701398055889,
+        "dropped": true
+      },
+      {
+        "feature": "PER0_contaddr_district_15M",
+        "csi": 2.7527005612245548,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 4.264806690891847,
+        "dropped": true
+      },
+      {
+        "feature": "PER0_registaddr_district_1083M",
+        "csi": 2.6695541988729987,
+        "level": "significant_drift",
+        "max_weekly_psi_valid": 4.17992910567714,
+        "dropped": true
+      }
+    ],
+    "oot_monitor": {
+      "max_csi": 11.395570772693706,
+      "n_gt_threshold": 117,
+      "top10": [
+        {
+          "feature": "CBA_refreshdate_3813885_DAYS_max",
+          "csi": 11.395570772693706,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "APP_postype_4733339M_nuniq",
+          "csi": 6.887499871845107,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "birthdate_574_DAYS",
+          "csi": 5.409382546702948,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "pmtscount_423L",
+          "csi": 5.227718846214681,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "pmtssum_45A",
+          "csi": 5.062322091870144,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "TAXC_employername_160M_nuniq",
+          "csi": 4.713075553702977,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "PER0_contaddr_district_15M",
+          "csi": 4.378299783812991,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "TAXC_CNT",
+          "csi": 4.341892492747244,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "PER0_registaddr_district_1083M",
+          "csi": 4.226536179745253,
+          "level": "significant_drift"
+        },
+        {
+          "feature": "TAXC_pmtamount_36A_max",
+          "csi": 4.14794873172751,
+          "level": "significant_drift"
+        }
+      ],
+      "note": "仅监控，不参与任何特征决策"
+    },
+    "before": {
+      "valid": {
+        "auc": 0.8583413475674649,
+        "ks": 0.5577426417466399,
+        "stability": 0.6791245437484745,
+        "slope_a": 0.006590136150681038,
+        "mean_gini": 0.7001592702825641,
+        "residual_std": 0.04206945306817905,
+        "psi_vs_train": 0.02997168406049501
+      },
+      "oot": {
+        "auc": 0.8682984468829142,
+        "ks": 0.5824646438308368,
+        "stability": 0.7131804421163983,
+        "slope_a": 0.0021091007336887227,
+        "mean_gini": 0.7296557417220223,
+        "residual_std": 0.03295059921124803,
+        "psi_vs_train": 0.04535094456599404
+      }
+    },
+    "after": {
+      "valid": {
+        "auc": 0.8525216411232626,
+        "ks": 0.554270025364972,
+        "stability": 0.6617590976216062,
+        "slope_a": 0.008506428589829917,
+        "mean_gini": 0.6851962047009171,
+        "residual_std": 0.04687421415862172,
+        "psi_vs_train": 0.007579483623964804
+      },
+      "oot": {
+        "auc": 0.8642015339411869,
+        "ks": 0.5721492611096086,
+        "stability": 0.7057066593245461,
+        "slope_a": 0.0013142493704601085,
+        "mean_gini": 0.7218017548250057,
+        "residual_std": 0.032190191000919195,
+        "psi_vs_train": 0.004127676899732664
+      }
+    },
+    "delta": {
+      "valid": {
+        "auc": -0.005819706444202377,
+        "ks": -0.003472616381667848,
+        "stability": -0.0173654461268683,
+        "slope_a": 0.0019162924391488796,
+        "mean_gini": -0.01496306558164695,
+        "residual_std": 0.004804761090442665,
+        "psi_vs_train": -0.022392200436530205
+      },
+      "oot": {
+        "auc": -0.004096912941727315,
+        "ks": -0.010315382721228228,
+        "stability": -0.007473782791852179,
+        "slope_a": -0.0007948513632286141,
+        "mean_gini": -0.007853986897016552,
+        "residual_std": -0.0007604082103288348,
+        "psi_vs_train": -0.04122326766626137
+      }
+    }
+  }
+}

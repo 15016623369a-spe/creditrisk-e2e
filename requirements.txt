@@ -1,0 +1,18 @@
+# conda 环境 creditrisk（Python 3.11）实际安装版本；推荐用 environment.yml 创建
+numpy==1.26.4
+pandas==2.3.3
+pyarrow==25.0.1
+duckdb==2.0.1
+scikit-learn==1.9.1
+scipy==1.17.1
+statsmodels==0.15.0
+lightgbm==4.7.0
+xgboost==3.4.2
+catboost==1.2.7
+optuna==5.1.0
+shap==0.48.0
+matplotlib==3.11.2
+seaborn==0.13.2
+PyYAML==6.0.3
+pytest==9.2.0
+joblib==1.6.0

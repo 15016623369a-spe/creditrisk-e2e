@@ -1,0 +1,729 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "split_protocol": {
+    "type": "WEEK_NUM 严格升序（真时间 OOT）",
+    "train_max_week": 63,
+    "valid_max_week": 76,
+    "week_ranges": {
+      "train": [
+        0,
+        63
+      ],
+      "valid": [
+        64,
+        76
+      ],
+      "oot": [
+        77,
+        91
+      ]
+    },
+    "index_overlap": {
+      "train&valid": 0,
+      "train&oot": 0,
+      "valid&oot": 0
+    }
+  },
+  "sample": {
+    "mode": "full",
+    "rows": 1526659,
+    "weeks": 92,
+    "sampling": "全量"
+  },
+  "base": {
+    "bad_rate": 0.03143727577671242,
+    "duplicate_ids": 0,
+    "weekly_bad_rate_min": 0.017722328854766475,
+    "weekly_bad_rate_max": 0.05214402237240737
+  },
+  "splits": {
+    "train": {
+      "n": 1282082,
+      "bad_rate": 0.033167925296509894,
+      "weeks": [
+        0,
+        63
+      ]
+    },
+    "valid": {
+      "n": 85116,
+      "bad_rate": 0.024178767799238686,
+      "weeks": [
+        64,
+        76
+      ]
+    },
+    "oot": {
+      "n": 159461,
+      "bad_rate": 0.02139708141802698,
+      "weeks": [
+        77,
+        91
+      ]
+    }
+  },
+  "table_coverage": {
+    "static_0": {
+      "files": [
+        "train_static_0_0.parquet",
+        "train_static_0_1.parquet"
+      ],
+      "depth": 0,
+      "rows_in_cohort": 1526659,
+      "customers": 1526659
+    },
+    "static_cb_0": {
+      "files": [
+        "train_static_cb_0.parquet"
+      ],
+      "depth": 0,
+      "rows_in_cohort": 1500476,
+      "customers": 1500476
+    },
+    "applprev_1": {
+      "files": [
+        "train_applprev_1_0.parquet",
+        "train_applprev_1_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 6525979,
+      "customers": 1221522
+    },
+    "credit_bureau_a_1": {
+      "files": [
+        "train_credit_bureau_a_1_0.parquet",
+        "train_credit_bureau_a_1_1.parquet",
+        "train_credit_bureau_a_1_2.parquet",
+        "train_credit_bureau_a_1_3.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 15940537,
+      "customers": 1386273
+    },
+    "credit_bureau_b_1": {
+      "files": [
+        "train_credit_bureau_b_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 85791,
+      "customers": 36500
+    },
+    "person_1": {
+      "files": [
+        "train_person_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 2973991,
+      "customers": 1526659
+    },
+    "tax_registry_a_1": {
+      "files": [
+        "train_tax_registry_a_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 3275770,
+      "customers": 457934
+    },
+    "tax_registry_b_1": {
+      "files": [
+        "train_tax_registry_b_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 1107933,
+      "customers": 150732
+    },
+    "tax_registry_c_1": {
+      "files": [
+        "train_tax_registry_c_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 3343800,
+      "customers": 482265
+    },
+    "debitcard_1": {
+      "files": [
+        "train_debitcard_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 157302,
+      "customers": 111772
+    },
+    "deposit_1": {
+      "files": [
+        "train_deposit_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 145086,
+      "customers": 105111
+    },
+    "other_1": {
+      "files": [
+        "train_other_1.parquet"
+      ],
+      "depth": 1,
+      "rows_in_cohort": 51109,
+      "customers": 51109
+    },
+    "applprev_2": {
+      "files": [
+        "train_applprev_2.parquet"
+      ],
+      "depth": 2,
+      "rows_in_cohort": 14075487,
+      "customers": 1221522
+    },
+    "person_2": {
+      "files": [
+        "train_person_2.parquet"
+      ],
+      "depth": 2,
+      "rows_in_cohort": 1643410,
+      "customers": 1435105
+    },
+    "credit_bureau_a_2": {
+      "files": [
+        "train_credit_bureau_a_2_0.parquet",
+        "train_credit_bureau_a_2_1.parquet",
+        "train_credit_bureau_a_2_10.parquet",
+        "train_credit_bureau_a_2_2.parquet",
+        "train_credit_bureau_a_2_3.parquet",
+        "train_credit_bureau_a_2_4.parquet",
+        "train_credit_bureau_a_2_5.parquet",
+        "train_credit_bureau_a_2_6.parquet",
+        "train_credit_bureau_a_2_7.parquet",
+        "train_credit_bureau_a_2_8.parquet",
+        "train_credit_bureau_a_2_9.parquet"
+      ],
+      "depth": 2,
+      "rows_in_cohort": 188298452,
+      "customers": 1385288
+    },
+    "credit_bureau_b_2": {
+      "files": [
+        "train_credit_bureau_b_2.parquet"
+      ],
+      "depth": 2,
+      "rows_in_cohort": 1286755,
+      "customers": 36447
+    }
+  },
+  "future_date_audit": {
+    "static_0": {
+      "rows_in_cohort": 1526659,
+      "date_columns": 15,
+      "future_values_nulled": 502038,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "datefirstoffer_1144D": {
+          "non_null": 692924,
+          "future": 1942,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "datelastunpaid_3546854D": {
+          "non_null": 639000,
+          "future": 28221,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "dtlastpmtallstes_4499206D": {
+          "non_null": 549540,
+          "future": 126627,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "firstclxcampaign_1125D": {
+          "non_null": 667445,
+          "future": 37006,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "firstdatedue_489D": {
+          "non_null": 1044556,
+          "future": 6912,
+          "sentinel": 0,
+          "max_days_after_decision": 47,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastactivateddate_801D": {
+          "non_null": 1073072,
+          "future": 15219,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastapplicationdate_877D": {
+          "non_null": 1221522,
+          "future": 114236,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastapprdate_640D": {
+          "non_null": 1084618,
+          "future": 34241,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastdelinqdate_224D": {
+          "non_null": 548684,
+          "future": 29245,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastrejectdate_50D": {
+          "non_null": 757613,
+          "future": 38799,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastrepayingdate_696D": {
+          "non_null": 2377,
+          "future": 1979,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "maxdpdinstldate_3546855D": {
+          "non_null": 700659,
+          "future": 12710,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "payvacationpostpone_4187118D": {
+          "non_null": 9329,
+          "future": 212,
+          "sentinel": 0,
+          "max_days_after_decision": 12,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "validfrom_1069D": {
+          "non_null": 151773,
+          "future": 54689,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "static_cb_0": {
+      "rows_in_cohort": 1500476,
+      "date_columns": 9,
+      "future_values_nulled": 1737856,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "assignmentdate_238D": {
+          "non_null": 136996,
+          "future": 20489,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "assignmentdate_4527235D": {
+          "non_null": 114978,
+          "future": 114978,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "assignmentdate_4955616D": {
+          "non_null": 71633,
+          "future": 2,
+          "sentinel": 0,
+          "max_days_after_decision": 4,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "responsedate_1012D": {
+          "non_null": 720000,
+          "future": 718048,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "responsedate_4527233D": {
+          "non_null": 660327,
+          "future": 660327,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "responsedate_4917613D": {
+          "non_null": 224912,
+          "future": 224012,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "applprev_1": {
+      "rows_in_cohort": 6525979,
+      "date_columns": 7,
+      "future_values_nulled": 804430,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "approvaldate_319D": {
+          "non_null": 3515685,
+          "future": 37383,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "creationdate_885D": {
+          "non_null": 6525913,
+          "future": 140040,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "dateactivated_425D": {
+          "non_null": 3384226,
+          "future": 16669,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "dtlastpmt_581D": {
+          "non_null": 1775595,
+          "future": 42009,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "dtlastpmtallstes_3545839D": {
+          "non_null": 2482358,
+          "future": 355368,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "employedfrom_700D": {
+          "non_null": 2639501,
+          "future": 4,
+          "sentinel": 0,
+          "max_days_after_decision": 12,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "firstnonzeroinstldate_307D": {
+          "non_null": 5873497,
+          "future": 212957,
+          "sentinel": 0,
+          "max_days_after_decision": 47,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "credit_bureau_a_1": {
+      "rows_in_cohort": 15940537,
+      "date_columns": 12,
+      "future_values_nulled": 7635187,
+      "whitelist_future_kept": 3091753,
+      "sentinel_values": 815,
+      "columns_with_future": {
+        "dateofcredend_289D": {
+          "non_null": 2659276,
+          "future": 2630412,
+          "sentinel": 6,
+          "max_days_after_decision": 28697,
+          "whitelisted": true,
+          "action": "白名单：保留为负天数（剩余期限），哨兵值置空"
+        },
+        "dateofcredend_353D": {
+          "non_null": 6752483,
+          "future": 462148,
+          "sentinel": 801,
+          "max_days_after_decision": 28796,
+          "whitelisted": true,
+          "action": "白名单：保留为负天数（剩余期限），哨兵值置空"
+        },
+        "dateofcredstart_181D": {
+          "non_null": 6752497,
+          "future": 2472,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "dateofcredstart_739D": {
+          "non_null": 2659276,
+          "future": 22501,
+          "sentinel": 0,
+          "max_days_after_decision": 316,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "dateofrealrepmt_138D": {
+          "non_null": 6714591,
+          "future": 32224,
+          "sentinel": 8,
+          "max_days_after_decision": 28658,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastupdate_1112D": {
+          "non_null": 2659276,
+          "future": 1769226,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "lastupdate_388D": {
+          "non_null": 6752296,
+          "future": 69482,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "numberofoverdueinstlmaxdat_148D": {
+          "non_null": 2024456,
+          "future": 1024,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "numberofoverdueinstlmaxdat_641D": {
+          "non_null": 679882,
+          "future": 33376,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "overdueamountmax2date_1002D": {
+          "non_null": 2004700,
+          "future": 806,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "overdueamountmax2date_1142D": {
+          "non_null": 685761,
+          "future": 24203,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "refreshdate_3813885D": {
+          "non_null": 11084697,
+          "future": 5679066,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "credit_bureau_b_1": {
+      "rows_in_cohort": 85791,
+      "date_columns": 3,
+      "future_values_nulled": 73494,
+      "whitelist_future_kept": 79359,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "contractdate_551D": {
+          "non_null": 81899,
+          "future": 741,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        },
+        "contractmaturitydate_151D": {
+          "non_null": 81712,
+          "future": 79359,
+          "sentinel": 0,
+          "max_days_after_decision": 9138,
+          "whitelisted": true,
+          "action": "白名单：保留为负天数（剩余期限），哨兵值置空"
+        },
+        "lastupdate_260D": {
+          "non_null": 81899,
+          "future": 72753,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "person_1": {
+      "rows_in_cohort": 2973991,
+      "date_columns": 3,
+      "future_values_nulled": 316,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "empl_employedfrom_271D": {
+          "non_null": 566701,
+          "future": 316,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "tax_registry_a_1": {
+      "rows_in_cohort": 3275770,
+      "date_columns": 1,
+      "future_values_nulled": 3275770,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "recorddate_4527225D": {
+          "non_null": 3275770,
+          "future": 3275770,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "tax_registry_b_1": {
+      "rows_in_cohort": 1107933,
+      "date_columns": 1,
+      "future_values_nulled": 80672,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "deductiondate_4917603D": {
+          "non_null": 1107933,
+          "future": 80672,
+          "sentinel": 0,
+          "max_days_after_decision": 13,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "tax_registry_c_1": {
+      "rows_in_cohort": 3343800,
+      "date_columns": 1,
+      "future_values_nulled": 726355,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "processingdate_168D": {
+          "non_null": 3343800,
+          "future": 726355,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "debitcard_1": {
+      "rows_in_cohort": 157302,
+      "date_columns": 1,
+      "future_values_nulled": 0,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {}
+    },
+    "deposit_1": {
+      "rows_in_cohort": 145086,
+      "date_columns": 2,
+      "future_values_nulled": 509,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "contractenddate_991D": {
+          "non_null": 65404,
+          "future": 509,
+          "sentinel": 0,
+          "max_days_after_decision": 424,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    },
+    "person_2": {
+      "rows_in_cohort": 1643410,
+      "date_columns": 1,
+      "future_values_nulled": 0,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {}
+    },
+    "credit_bureau_b_2": {
+      "rows_in_cohort": 1286755,
+      "date_columns": 1,
+      "future_values_nulled": 8318,
+      "whitelist_future_kept": 0,
+      "sentinel_values": 0,
+      "columns_with_future": {
+        "pmts_date_1107D": {
+          "non_null": 1286755,
+          "future": 8318,
+          "sentinel": 0,
+          "max_days_after_decision": 14,
+          "whitelisted": false,
+          "action": "晚于审批日一律置空"
+        }
+      }
+    }
+  },
+  "future_date_total_nulled": 14844945,
+  "future_date_whitelist": {
+    "policy": "非白名单 D 列晚于 date_decision 一律置空；白名单列为审批时已知的合同计划到期日，保留为带符号天数（负值 = 距计划到期剩余天数），晚于 date_decision 超过 sentinel_future_years 年的哨兵占位值置空",
+    "approved_by": "用户确认（对 AGENTS.md 2.2 未来日期拦截规则的显式例外）",
+    "sentinel_future_years": 50,
+    "columns": {
+      "dateofcredend_289D": "征信 A 表：在贷（active）合同的计划到期日，审批时已知，负天数=存量合同剩余期限",
+      "dateofcredend_353D": "征信 A 表：已结清（closed）合同的原定到期日，提前结清时晚于审批日，负天数=原定剩余期限",
+      "contractmaturitydate_151D": "征信 B 表：在贷合同的到期日，审批时已知，负天数=存量合同剩余期限"
+    },
+    "future_values_kept": 3171112
+  },
+  "sentinel_values_total": 815
+}
