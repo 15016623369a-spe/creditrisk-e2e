@@ -9,7 +9,7 @@
     "model": "LR scorecard",
     "feature_set": "Depth=0 static",
     "n_input_features": 162,
-    "train_seconds": 69.04485712499445,
+    "train_seconds": 35.91469700000016,
     "selection_log": {
       "n_dropped_high_missing": 7,
       "n_candidates": 155,
@@ -193,7 +193,7 @@
     "model": "LR scorecard",
     "feature_set": "Depth=0 + Depth=1 SQL",
     "n_input_features": 381,
-    "train_seconds": 151.24617358400428,
+    "train_seconds": 81.76675245899241,
     "selection_log": {
       "n_dropped_high_missing": 13,
       "n_candidates": 368,

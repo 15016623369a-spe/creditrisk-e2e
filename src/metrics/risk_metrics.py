@@ -248,3 +248,28 @@ def univariate_proxy_auc(train_x: pd.Series, train_z: Any, eval_x: pd.Series, ev
     rate = pd.Series(tz).groupby(code(train_x)).mean()
     score = pd.Series(code(eval_x)).map(rate).fillna(tz.mean()).to_numpy(dtype=float)
     return compute_auc(ez, score)
+
+
+def brier_score(y_true: Any, y_prob: Any) -> float:
+    """Brier Score = mean((p_i - y_i)^2)，越小越好；同时反映区分度与校准。"""
+    y, p = np.asarray(y_true, dtype=float), np.asarray(y_prob, dtype=float)
+    return float(np.mean((p - y) ** 2))
+
+
+def expected_calibration_error(y_true: Any, y_prob: Any, bins: int = 10, strategy: str = "quantile") -> tuple[float, pd.DataFrame]:
+    """ECE = Σ_b (n_b / N) · |mean(y)_b − mean(p)_b|。
+
+    strategy = "quantile"：按预测概率等频分 bins 箱（违约率低、概率集中在 0 附近时更稳定）；
+    strategy = "uniform"：[0, 1] 等宽分 bins 箱。返回 (ECE, 每箱 n / 平均预测 / 实际违约率 表)。
+    """
+    y, p = np.asarray(y_true, dtype=float), np.asarray(y_prob, dtype=float)
+    if strategy == "quantile":
+        edges = np.unique(np.quantile(p, np.linspace(0, 1, bins + 1)[1:-1]))
+    elif strategy == "uniform":
+        edges = np.linspace(0, 1, bins + 1)[1:-1]
+    else:
+        raise ValueError(strategy)
+    b = np.searchsorted(edges, p, side="right")
+    t = pd.DataFrame({"b": b, "y": y, "p": p}).groupby("b").agg(n=("y", "size"), mean_pred=("p", "mean"), actual=("y", "mean")).reset_index(drop=True)
+    ece = float((t["n"] / len(y) * (t["actual"] - t["mean_pred"]).abs()).sum())
+    return ece, t

@@ -104,7 +104,11 @@ def champion_fairness(ctx: Any, split: pd.DataFrame) -> dict[str, Any]:
     oot = split[split["split"] == "oot"]
     grp = load_audit_group(ctx, oot[sc["id"]])
     y = oot[sc["target"]].to_numpy()
-    for tier, (art, proc) in {"tier0": (t0a, t0p), "tier1": (ctx.artifacts, ctx.processed)}.items():
+    dirs = {"tier0": (t0a, t0p), "tier1": (ctx.artifacts, ctx.processed)}
+    pre_a, pre_p = ctx.artifacts / "tier1_pre_merge", ctx.processed / "tier1_pre_merge"
+    if (pre_a / "gbdt_metrics.json").exists() and (pre_p / "preds_gbdt.parquet").exists():
+        dirs["tier1_pre_merge"] = (pre_a, pre_p)                                   # 残障枚举值归并前的 Tier 1 基准
+    for tier, (art, proc) in dirs.items():
         g4 = load_json(art / "gbdt_metrics.json")
         champ = g4["champion"]
         pr = pd.read_parquet(proc / "preds_gbdt.parquet")[["id", champ]].set_index("id").reindex(oot[sc["id"]])[champ].to_numpy()
@@ -114,6 +118,28 @@ def champion_fairness(ctx: Any, split: pd.DataFrame) -> dict[str, Any]:
         out[tier] = {"champion": champ, "model": g4["models"][champ]["model"], "oot_auc": auc,
                      **approval_parity(approve_top(pr, cp["fairness_approval_rate"]), grp, y)}
     return {"approval_rate": cp["fairness_approval_rate"], "audit_column": cp["fairness_audit_column"], **out}
+
+
+def remediation_effect(ctx: Any, cf_after: dict[str, Any]) -> dict[str, Any]:
+    """残障枚举值归并前后对比：归并前基准来自 artifacts/tier1_pre_merge（归并前的 Tier 1 全量结果备份），归并后来自本次运行。"""
+    pre = ctx.artifacts / "tier1_pre_merge"
+    if not (pre / "gbdt_metrics.json").exists() or "tier1_pre_merge" not in cf_after:
+        return {"skipped": "缺少归并前基准 artifacts/tier1_pre_merge"}
+    out: dict[str, Any] = {}
+    for tag, a in (("before", pre), ("after", ctx.artifacts)):
+        g4 = load_json(a / "gbdt_metrics.json")
+        if g4["_meta"]["mode"] != ctx.mode or g4["_meta"]["data_source"] != ctx.data_source:
+            raise SystemExit(f"{a} 与本次运行模式/数据源不一致")
+        ch = g4["champion"]
+        m = g4["models"][ch]["oot"]
+        E = load_json(a / "ablation_summary.json")["E_compliance_fairness"]
+        cf = cf_after["tier1_pre_merge"] if tag == "before" else cf_after["tier1"]
+        x, fx = E["tiers"]["tier1"]["models"]["V4_xgb"], E["fairness"]["results"]["tier1/V4_xgb"]
+        out[tag] = {"champion": ch, "champion_oot_auc": m["auc"], "champion_oot_stability": m["stability"]["stability_score"],
+                    "champion_dir": cf["disparate_impact_ratio"], "champion_gap_pp": cf["gap_pp"],
+                    "xgb_oot_auc": x["oot_auc"], "xgb_oot_stability": x["oot_stability"],
+                    "xgb_dir": fx["disparate_impact_ratio"], "xgb_gap_pp": fx["gap_pp"]}
+    return out
 
 
 def scorecard_protected_check(sc: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
@@ -142,7 +168,8 @@ def main() -> None:
         "scorecard_oot_score_distribution": score_distribution(pd.read_parquet(proc / "preds_scorecard.parquet"), sc),
         "feature_group": {f: gmap.get(f, "unknown") for f in need},
         "high_iv_blocked_review": blocked_feature_review(ctx, split, fa),
-        "champion_fairness": champion_fairness(ctx, split),
+        "champion_fairness": (cf := champion_fairness(ctx, split)),
+        "remediation_effect": remediation_effect(ctx, cf),
         "scorecard_protected_check": scorecard_protected_check(sc, ctx.cfg),
     }, "report_supplement.json")
     print("written", art / "report_supplement.json")

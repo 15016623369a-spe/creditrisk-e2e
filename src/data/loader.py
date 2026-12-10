@@ -39,13 +39,13 @@ def load_base(ctx: RunContext) -> pd.DataFrame:
     return week_stratified_sample(df, sc["week"], sc["target"], ctx.mcfg["n_rows"], ctx.cfg["seed"])
 
 
-def load_audit_group(ctx: RunContext, ids: pd.Series) -> np.ndarray:
-    """仅供事后公平性审计：从原始 person_1 读取申请人行（num_group1 = 0）的受保护属性（默认性别）。
+def load_audit_group(ctx: RunContext, ids: pd.Series, column: str | None = None) -> np.ndarray:
+    """仅供事后审计：从原始 person_1 读取申请人行（num_group1 = 0）的某一列（默认性别），读取的是归并前的原始取值。
     读取结果不进入任何特征表或模型；该列本身在 compliance.protected_attributes_dropped 中，被 leakage_guard 硬拦截。"""
     import duckdb
 
     from src.features.duckdb_feature_engine import TABLES
-    col = ctx.cfg["compliance"]["fairness_audit_column"]
+    col = column or ctx.cfg["compliance"]["fairness_audit_column"]
     files = sorted(ctx.raw_dir.glob(TABLES["person_1"][0]))
     lst = "[" + ", ".join("'" + str(f).replace("'", "''") + "'" for f in files) + "]"
     g = duckdb.sql(f"SELECT case_id, CAST({col} AS VARCHAR) AS g FROM read_parquet({lst}, union_by_name = true) "

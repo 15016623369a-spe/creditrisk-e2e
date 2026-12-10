@@ -162,3 +162,34 @@ def test_univariate_proxy_auc():
     assert f(cat) == pytest.approx(1.0)
     # 缺失箱不含信息（得分居中）：AUC = 0.7 + 0.3×0.7 + 0.5×0.3×0.3 = 0.955（抽样误差内）
     assert f(cat_na) == pytest.approx(0.955, abs=0.01)
+
+
+def test_brier_matches_sklearn_and_ece_hand_computed():
+    from sklearn.metrics import brier_score_loss
+
+    from src.metrics.risk_metrics import brier_score, expected_calibration_error
+    rng = np.random.default_rng(7)
+    p = rng.uniform(0, 0.3, 5000)
+    y = (rng.uniform(size=5000) < p).astype(int)
+    assert abs(brier_score(y, p) - brier_score_loss(y, p)) < 1e-12
+    # 手算：两箱，箱内平均预测 0.1 / 0.6，实际 0.0 / 1.0 → ECE = 0.5×0.1 + 0.5×0.4 = 0.25
+    yy, pp = np.array([0, 0, 1, 1]), np.array([0.1, 0.1, 0.6, 0.6])
+    ece, t = expected_calibration_error(yy, pp, bins=2, strategy="uniform")
+    assert ece == pytest.approx(0.25) and t["n"].tolist() == [2, 2]
+    ece_q, _ = expected_calibration_error(y, p, bins=10, strategy="quantile")   # 完美校准的模拟数据：ECE 很小
+    assert ece_q < 0.015
+
+
+def test_calibrators_fix_prior_shift():
+    from src.metrics.risk_metrics import expected_calibration_error
+    from src.models.calibration import IsotonicCalibrator, PlattCalibrator
+    rng = np.random.default_rng(11)
+    true_p = rng.uniform(0.0, 0.1, 40000)
+    y = (rng.uniform(size=40000) < true_p).astype(int)
+    over = np.clip(true_p * 1.6, 0, 1)                                   # 模拟先验漂移：系统性高估 60%
+    fit, ev = slice(0, 20000), slice(20000, 40000)
+    raw_ece = expected_calibration_error(y[ev], over[ev])[0]
+    for cal in (PlattCalibrator(), IsotonicCalibrator()):
+        c = cal.fit(over[fit], y[fit]).predict(over[ev])
+        assert expected_calibration_error(y[ev], c)[0] < raw_ece / 2
+        assert abs(c.mean() - y[ev].mean()) < 0.003

@@ -1,6 +1,32 @@
 # CreditRisk-E2E：跨周期消费信贷违约风险建模与稳定性治理
 
-基于 Kaggle 2024 **Home Credit - Credit Risk Model Stability**（约 152 万笔、92 周）：DuckDB 多层 Parquet 特征 → 按 `WEEK_NUM` 的真时间 OOT → WOE/LR 评分卡 → GBDT → 跨周 Gini Stability 与 PSI/CSI 漂移治理 → 通过率/坏账率/利润策略。规范见 [AGENTS.md](AGENTS.md)。
+基于 Kaggle 2024 **Home Credit - Credit Risk Model Stability**（约 152 万笔申请、92 周）的端到端信贷风控项目：DuckDB 多层 Parquet 特征工程 → 按 `WEEK_NUM` 的真时间 OOT → WOE/LR 评分卡与 GBDT → 跨周 Gini Stability 与 PSI/CSI 漂移治理 → 受保护属性合规与公平性审计 → 概率校准与通过率/坏账率/利润策略仿真。完整复盘见 [reports/risk_modeling_report.md](reports/risk_modeling_report.md)，其中所有数字都由 `scripts/build_report.py` 从 `artifacts/*.json` / `*.csv` 自动生成。
+
+<!-- KEY_RESULTS_START -->
+## 全链路流程
+
+```mermaid
+flowchart LR
+  A["多层级 Parquet 关系数仓<br/>152.7 万笔申请 · 92 周<br/>最大副表 credit_bureau_a_2 1.88 亿行"] --> B["DuckDB SQL 聚合<br/>Depth 0/1/2 · 日期转相对天数<br/>入模候选 409 个特征"]
+  B --> C["硬门禁<br/>时间列 / 原始日期 / 受保护属性<br/>残障枚举值归并"]
+  C --> D["真时间切分<br/>Train ≤63 · Valid ≤76 · OOT"]
+  D --> E["V0–V4 模型演进<br/>WOE 评分卡 → LightGBM / XGBoost / CatBoost"]
+  E --> F["稳定性治理<br/>Gini Stability · PSI/CSI<br/>CSI×SHAP 分级 · 时间衰减加权"]
+  E --> G["Fair Lending 与代理审计<br/>三档对照 · 性别 DIR · 代理检测"]
+  E --> H["概率校准与策略仿真<br/>Platt / Isotonic · 单笔 EV · Swap-in/out"]
+```
+
+## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）
+
+1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7842 → 冠军 V3（lgb_tuned）0.8696；OOT Gini Stability 0.5277 → 0.7163。
+2. **业务价值**：固定 80% 通过率，坏账率 1.08%（评分卡）→ 0.65%（GBDT）；坏账率持平时通过率 +11.12 个百分点。冠军原始概率 OOT 平均 4.62%、实际 2.14%，Valid 上 Platt 校准后 2.56%，再用于单笔 EV 决策。
+3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7081），模型分 PSI 由基准 0.0484 降至最低 0.0026；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7013 vs 0.6973）。
+4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后，XGBoost 的性别 DIR（80% 通过率）0.8746 → 0.9607，OOT AUC 变化 -0.0037；冠军 V3 的 DIR 0.9546；代理检测显示合规特征仍能以 AUC 0.8163 还原性别，但冠军模型分对性别的 AUC 仅 0.5357。
+
+| OOT 逐周 Gini | 冠军 SHAP | Swap-in / Swap-out |
+|---|---|---|
+| ![OOT weekly Gini](artifacts/oot_weekly_gini.png) | ![SHAP beeswarm](artifacts/shap_beeswarm.png) | ![Swap heat table](artifacts/swap_heat_table.png) |
+<!-- KEY_RESULTS_END -->
 
 ## 快速开始
 
@@ -18,7 +44,7 @@ bash scripts/run_all.sh --dev
 bash scripts/run_all.sh --full
 ```
 
-> 项目上级目录名含冒号 `:`，Python `venv` 无法在其中创建虚拟环境，`PYTHONPATH` 也会被截断；因此使用命名 conda 环境，脚本自行定位项目根目录。依赖版本见 [requirements.txt](requirements.txt)。
+依赖版本见 [requirements.txt](requirements.txt)。脚本会自行把项目根目录加入 `sys.path`，无需设置 `PYTHONPATH`。
 
 ## 三档运行规模
 
@@ -35,27 +61,28 @@ bash scripts/run_all.sh --full
 | 脚本 | 内容 | 主要产物 |
 |---|---|---|
 | `01_data_audit_and_split.py` | 92 周违约率、多层表覆盖、未来日期审计、`WEEK_NUM` 切分 | `data_audit.json`、`weekly_bad_rate.png` |
-| `02_duckdb_feature_eng.py` | 执行 `sql/*.sql`、业务特征、时间列拦截、Train 初筛、高 IV 拦截 | `feature_audit.json` |
+| `02_duckdb_feature_eng.py` | 执行 `sql/*.sql`、业务特征、时间列与受保护属性拦截、Train 初筛、高 IV 拦截 | `feature_audit.json` |
 | `03_baseline_scorecard.py` | 评分卡 V0（静态表）/ V1（+ 多表） | `scorecard_metrics.json`、`scorecard_table.csv` |
-| `04_gbdt_benchmark.py` | Depth=2 取舍、V2–V4、SHAP | `gbdt_metrics.json`、`oot_weekly_gini.png`、`shap_beeswarm.png` |
-| `05_stability_and_ablation.py` | 消融 A/B/C/D | `ablation_summary.json`、`drift_removal_before_after.png` |
-| `06_policy_simulation.py` | OOT 权衡曲线、Swap、利润敏感性 | `policy_summary.json`、`swap_heat_table.png` |
-| `07_proxy_audit.py` | 合规扩展：用合规特征预测性别，检测代理变量（审计模型不落盘、不入风控模型） | `proxy_audit.json`、`proxy_audit_features.csv` |
+| `04_gbdt_benchmark.py` | Depth=2 取舍、V2–V4、冠军 SHAP、模型落盘 | `gbdt_metrics.json`、`oot_weekly_gini.png`、`shap_beeswarm.png` |
+| `05_stability_and_ablation.py` | 消融 A–E：穿越危害、随机 vs 时间切分、模型阶梯、分级漂移治理（D1 CSI×SHAP / D2 时间衰减）、合规三档对照；跨周期数据形态审计 | `ablation_summary.json`、`split_profile_audit.json`、`drift_removal_before_after.png` |
+| `06_policy_simulation.py` | OOT 权衡曲线、Swap-in/out、利润敏感性、概率校准、单笔 EV 决策 | `policy_summary.json`、`swap_heat_table.png`、`calibration_curve.png` |
+| `07_proxy_audit.py` | 用合规特征预测性别的代理变量检测、收入类型合规审计（审计模型不落盘、不入风控模型） | `proxy_audit.json`、`proxy_audit_features.csv` |
+| `scripts/derive_report_supplement.py` | 由已落盘产物派生报告补充统计（不训练模型） | `report_supplement.json` |
+| `scripts/build_report.py` | 生成复盘报告与本 README 的结论区块，并自检未渲染占位符 | `reports/risk_modeling_report.md` |
 
-## 防穿越设计
+## 防穿越与合规设计
 
-- **切分**：Train `WEEK_NUM ≤ 63`，Valid `64–76`（早停、调参、冠军选择），OOT `≥ 77`（只做最终评估）。
-- **日期**：`sql/00_macros.sql` 的 `norm()` 把所有 `*D` 日期列转为 `date_diff('day', 日期, date_decision)`，列名改为 `*_DAYS`；晚于审批日的值置为缺失，并在 `01` 中按列计数（含晚于审批日超过 50 年的哨兵值）。
+- **切分**：Train `WEEK_NUM ≤ 63`，Valid `64–76`（早停、调参、冠军选择、校准器拟合），OOT `≥ 77`（只做最终评估）。
+- **日期**：`sql/00_macros.sql` 的 `norm()` 把所有 `*D` 日期列转为 `date_diff('day', 日期, date_decision)`，列名改为 `*_DAYS`；晚于审批日的值置为缺失并在 `01` 中按列计数（含晚于审批日超过 50 年的哨兵值）。审批时已知的合同计划到期日经业务语义核查登记为白名单，保留为负天数（剩余期限）。
 - **硬拦截**：`case_id`、`WEEK_NUM`、`MONTH`、`date_decision`、未转换的 `*_数字D` 列和 DATE/TIMESTAMP 类型列，一旦进入特征集合，直接 `LeakageError`。
-- **受保护属性**：`config.yaml` 的 `compliance.protected_attributes_dropped`（性别、婚姻/家庭状况）在 02 阶段、构建业务特征与初筛之前剔除，`leakage_guard` 训练前对其及全部聚合/衍生特征做硬拦截（`ComplianceError`）。年龄类特征（`protected_attributes_age`）保留在主流程，仅在 05 对照 E 的 Tier 2 中剔除；性别列只在对照 E 中事后读取，用于公平性审计。对照 E 的 Tier 0 指标复用 `artifacts/tier0/` 与 `data/processed/tier0/` 中剔除前的备份，缺少备份时对照 E 跳过。
-- **拟合边界**：分箱、WOE、IV 筛选、类别编码、初筛全部只用 Train；对照 D 的漂移特征只在 Train→Valid 上识别。
+- **受保护属性**：`configs/config.yaml` 的 `compliance.protected_attributes_dropped`（性别、婚姻/家庭状况）在 02 阶段、构建业务特征与初筛之前剔除，`leakage_guard` 训练前对其及全部聚合/衍生特征做硬拦截（`ComplianceError`）。收入类型中的残障枚举值在原始视图层归并为 `OTHER`，并断言入模数据中不再出现。年龄类特征保留在主流程，仅在对照 E 的 Tier 2 中剔除；性别列只在事后公平性审计中读取。
+- **拟合边界**：分箱、WOE、IV 筛选、类别编码、初筛全部只用 Train；漂移特征识别只看 Train→Valid；校准器与决策阈值只在 Valid 上拟合。
 
-## 与 AGENTS.md 的差异和取舍
+## 关键工程设计与业务取舍
 
-- **未来日期白名单（经用户确认的例外）**：`dateofcredend_289D`、`dateofcredend_353D`、`contractmaturitydate_151D` 是审批时已知的合同计划到期日，保留为负天数（剩余期限），晚于审批日超过 50 年的哨兵值置空；见 `config.yaml` 的 `leakage.future_date_whitelist` 与 `data_audit.json`。
-- **多出 2 个 SQL**：`05_other_depth1_features.sql`（借记卡/存款/其他账户）、`06_depth2_features.sql`（Depth=2，由 04 在 Valid 上决定是否采用）；`00_macros.sql` 是公共日期标准化宏。
-- **按后缀批量写 SQL**：DuckDB 的 `COLUMNS(正则)` 让 P/A/D/M/L/T 各类列按规则批量聚合，不依赖逐列手写；少量业务特征引用了具体列名，需在真实数据上核对。
+- **按后缀批量写 SQL**：DuckDB 的 `COLUMNS(正则)` 让 P/A/D/M/L/T 各类列按规则批量聚合，少量业务特征引用具体列名；`00_macros.sql` 是公共日期标准化宏，`05_other_depth1_features.sql`、`06_depth2_features.sql` 覆盖其余 Depth=1 表与 Depth=2 表（Depth=2 由 04 在 Valid 上决定是否采用）。
 - **周度 PSI 门槛**：单周样本少于 1000 行时不计周度 PSI，避免小样本空箱造成误报。
-- **冠军选择**：按 Valid Gini Stability；Optuna 目标为 Valid AUC。
+- **冠军选择**：按 Valid Gini Stability；Optuna 目标为 Valid AUC。15 个 OOT 周下斜率的标准误与斜率本身同量级，模型间的 Stability 差距需谨慎解读（报告第 8 节）。
 - **分箱为自研**（决策树 + 单调合并），未引入 optbinning。
+- **概率与决策分离**：GBDT 原始概率不直接用于定价；EV 决策使用在 Valid 上校准后的概率。
 - **`ieee_cis`** 为可选扩展：按交易周次比例切分，没有多表 SQL，报告模板未针对它定制。

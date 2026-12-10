@@ -1,0 +1,157 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "splits": {
+    "train": {
+      "n": 1282082,
+      "weeks": [
+        0,
+        63
+      ],
+      "bad_rate": 0.033167925296509894,
+      "repeat_borrower_share": 0.7893566870137791,
+      "credamount_mean": 48996.69703883067,
+      "credamount_median": 34291.701171875,
+      "credamount_missing_rate": 0.0
+    },
+    "valid": {
+      "n": 85116,
+      "weeks": [
+        64,
+        76
+      ],
+      "bad_rate": 0.024178767799238686,
+      "repeat_borrower_share": 0.845587198646553,
+      "credamount_mean": 50855.58000906713,
+      "credamount_median": 35360.0,
+      "credamount_missing_rate": 0.0
+    },
+    "oot": {
+      "n": 159461,
+      "weeks": [
+        77,
+        91
+      ],
+      "bad_rate": 0.02139708141802698,
+      "repeat_borrower_share": 0.86246166774321,
+      "credamount_mean": 56366.89546523744,
+      "credamount_median": 40000.0,
+      "credamount_missing_rate": 0.0
+    }
+  },
+  "table_coverage": {
+    "applprev_1": {
+      "train": 0.7893566870137791,
+      "valid": 0.845587198646553,
+      "oot": 0.86246166774321
+    },
+    "credit_bureau_a_1": {
+      "train": 0.8976329127154113,
+      "valid": 0.9608769209079374,
+      "oot": 0.9635459454035783
+    },
+    "credit_bureau_a_2": {
+      "train": 0.896916109890007,
+      "valid": 0.960641947459937,
+      "oot": 0.963257473614238
+    },
+    "tax_registry_a_1": {
+      "train": 0.3461744256607612,
+      "valid": 0.14495512007143194,
+      "oot": 0.011112435015458326
+    },
+    "tax_registry_b_1": {
+      "train": 0.0007253826198324288,
+      "valid": 0.5394637905916632,
+      "oot": 0.6514759094700272
+    },
+    "tax_registry_c_1": {
+      "train": 0.3761576872618132,
+      "valid": 0.0,
+      "oot": 0.0
+    }
+  },
+  "champion": "V3",
+  "champion_auc": {
+    "train": 0.890545099457986,
+    "valid": 0.8581067005736809,
+    "oot": 0.8695765909702349
+  },
+  "champion_top5": [
+    {
+      "feature": "PER0_incometype_1044T",
+      "missing_rate": {
+        "train": 0.0,
+        "valid": 0.0,
+        "oot": 0.0
+      },
+      "univariate_auc": {
+        "train": 0.5630105068994732,
+        "valid": 0.6085058853694589,
+        "oot": 0.5804209578578202
+      }
+    },
+    {
+      "feature": "pmtnum_254L",
+      "missing_rate": {
+        "train": 0.028208024135741708,
+        "valid": 0.02111236430283378,
+        "oot": 0.043847711979731724
+      },
+      "univariate_auc": {
+        "train": 0.5594270345293743,
+        "valid": 0.566994478035312,
+        "oot": 0.5781776913460397
+      }
+    },
+    {
+      "feature": "D2CBA_pmts_dpd_303P_mean",
+      "missing_rate": {
+        "train": 0.38328827641289714,
+        "valid": 0.10009868884816016,
+        "oot": 0.08869253297044419
+      },
+      "univariate_auc": {
+        "train": 0.6449387069867291,
+        "valid": 0.6908741876746777,
+        "oot": 0.7003752821063952
+      }
+    },
+    {
+      "feature": "CBA_dateofcredstart_739_DAYS_max",
+      "missing_rate": {
+        "train": 0.1760800011231731,
+        "valid": 0.1583721039522534,
+        "oot": 0.16308689899097584
+      },
+      "univariate_auc": {
+        "train": 0.5506280418558425,
+        "valid": 0.5642069034574199,
+        "oot": 0.5758568356918161
+      }
+    },
+    {
+      "feature": "avgdpdtolclosure24_3658938P",
+      "missing_rate": {
+        "train": 0.3190217162396789,
+        "valid": 0.25028196813760045,
+        "oot": 0.2311536990235857
+      },
+      "univariate_auc": {
+        "train": 0.6385939359631362,
+        "valid": 0.6606316248476805,
+        "oot": 0.6749720871409638
+      }
+    }
+  ],
+  "amount_column": "credamount_770A",
+  "notes": {
+    "repeat_borrower_share": "有历史申请记录（applprev_1 非空）的客户占比",
+    "table_coverage": "该段客户中在副表有至少一条记录的占比",
+    "univariate_auc": "Train 上定箱、以箱内违约率为分，逐段评估；Train 为样本内"
+  }
+}

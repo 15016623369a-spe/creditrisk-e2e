@@ -1,0 +1,398 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "label": "sex_738L（1 = M，0 = F），person_1 申请人行，仅用于本审计",
+  "n": {
+    "train": 1282082,
+    "valid": 85116,
+    "oot": 159461
+  },
+  "n_label_missing": 0,
+  "oot_male_share": 0.3520610055123196,
+  "candidate_features": 409,
+  "champion": "V3",
+  "sex_audit_model": {
+    "train_auc": 0.8907042590156135,
+    "valid_auc": 0.8339609699241728,
+    "oot_auc": 0.8166847541421567,
+    "best_iter": 2991,
+    "n_features": 409,
+    "seconds": 281.7862839160007
+  },
+  "champion_score_sex_auc": 0.5366419374317429,
+  "proxy_auc_flag": 0.6,
+  "top_k": 20,
+  "n_strong_univariate": 2,
+  "strong_univariate": [
+    {
+      "feature": "PER0_incometype_1044T",
+      "group": "depth1",
+      "univariate_sex_auc": 0.64239644003685,
+      "sex_model_shap": 0.6168028095082233,
+      "sex_shap_rank": 1,
+      "risk_model_shap": 0.2032837412687196,
+      "risk_shap_rank": 1.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_totalamount_6A_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.6023574600002737,
+      "sex_model_shap": 0.09877034531881831,
+      "sex_shap_rank": 10,
+      "risk_model_shap": 0.0212636815675924,
+      "risk_shap_rank": 94.0,
+      "in_champion": true
+    }
+  ],
+  "top_by_sex_shap": [
+    {
+      "feature": "PER0_incometype_1044T",
+      "group": "depth1",
+      "univariate_sex_auc": 0.64239644003685,
+      "sex_model_shap": 0.6168028095082233,
+      "sex_shap_rank": 1,
+      "risk_model_shap": 0.2032837412687196,
+      "risk_shap_rank": 1.0,
+      "in_champion": true
+    },
+    {
+      "feature": "PER0_birth_259_DAYS",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5967429568380366,
+      "sex_model_shap": 0.502050712018992,
+      "sex_shap_rank": 2,
+      "risk_model_shap": 0.0789924947207253,
+      "risk_shap_rank": 12.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_totalamount_6A_max",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5967722644375377,
+      "sex_model_shap": 0.1307362024889043,
+      "sex_shap_rank": 3,
+      "risk_model_shap": 0.0162897556184116,
+      "risk_shap_rank": 123.0,
+      "in_champion": true
+    },
+    {
+      "feature": "dateofbirth_337_DAYS",
+      "group": "static",
+      "univariate_sex_auc": 0.5977252411262376,
+      "sex_model_shap": 0.1298611454331521,
+      "sex_shap_rank": 4,
+      "risk_model_shap": 0.0298840095627579,
+      "risk_shap_rank": 57.0,
+      "in_champion": true
+    },
+    {
+      "feature": "APP_mainoccupationinc_437A_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5486597502534005,
+      "sex_model_shap": 0.12560870354134507,
+      "sex_shap_rank": 5,
+      "risk_model_shap": 0.0105005098631189,
+      "risk_shap_rank": 179.0,
+      "in_champion": true
+    },
+    {
+      "feature": "APP_employedfrom_700_DAYS_min",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5469255252860139,
+      "sex_model_shap": 0.11361301652118623,
+      "sex_shap_rank": 6,
+      "risk_model_shap": 0.0417337649503094,
+      "risk_shap_rank": 36.0,
+      "in_champion": true
+    },
+    {
+      "feature": "APP_employedfrom_700_DAYS_max",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5483814552036452,
+      "sex_model_shap": 0.1124392193522988,
+      "sex_shap_rank": 7,
+      "risk_model_shap": 0.014587952184233,
+      "risk_shap_rank": 139.0,
+      "in_champion": true
+    },
+    {
+      "feature": "TAXC_pmtamount_36A_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5,
+      "sex_model_shap": 0.10257177015730799,
+      "sex_shap_rank": 8,
+      "risk_model_shap": 0.0053195843485012,
+      "risk_shap_rank": 272.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_refreshdate_3813885_DAYS_max",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5082125708187971,
+      "sex_model_shap": 0.09965205642886729,
+      "sex_shap_rank": 9,
+      "risk_model_shap": 0.0373529703115227,
+      "risk_shap_rank": 42.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_totalamount_6A_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.6023574600002737,
+      "sex_model_shap": 0.09877034531881831,
+      "sex_shap_rank": 10,
+      "risk_model_shap": 0.0212636815675924,
+      "risk_shap_rank": 94.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_instlamount_768A_sum",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5214507250029857,
+      "sex_model_shap": 0.09340136634639641,
+      "sex_shap_rank": 11,
+      "risk_model_shap": 0.0115498721371154,
+      "risk_shap_rank": 168.0,
+      "in_champion": true
+    },
+    {
+      "feature": "DOM_PRICE_CREDIT_RATIO",
+      "group": "static",
+      "univariate_sex_auc": 0.5343595739636994,
+      "sex_model_shap": 0.09276064364931348,
+      "sex_shap_rank": 12,
+      "risk_model_shap": 0.0165750363544204,
+      "risk_shap_rank": 121.0,
+      "in_champion": true
+    },
+    {
+      "feature": "TAXA_amount_4527230A_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.501185015168864,
+      "sex_model_shap": 0.08707800724824444,
+      "sex_shap_rank": 13,
+      "risk_model_shap": 0.0068975952893614,
+      "risk_shap_rank": 240.0,
+      "in_champion": true
+    },
+    {
+      "feature": "PER0_language1_981M",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5019894565119044,
+      "sex_model_shap": 0.07776446844936623,
+      "sex_shap_rank": 14,
+      "risk_model_shap": 0.0609875204903031,
+      "risk_shap_rank": 20.0,
+      "in_champion": true
+    },
+    {
+      "feature": "APP_childnum_21L_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5404712475186413,
+      "sex_model_shap": 0.07658919942613303,
+      "sex_shap_rank": 15,
+      "risk_model_shap": 0.031859742357866,
+      "risk_shap_rank": 47.0,
+      "in_champion": true
+    }
+  ],
+  "proxy_and_risk_topk": [
+    {
+      "feature": "PER0_incometype_1044T",
+      "group": "depth1",
+      "univariate_sex_auc": 0.64239644003685,
+      "sex_model_shap": 0.6168028095082233,
+      "sex_shap_rank": 1,
+      "risk_model_shap": 0.2032837412687196,
+      "risk_shap_rank": 1.0,
+      "in_champion": true
+    },
+    {
+      "feature": "PER0_birth_259_DAYS",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5967429568380366,
+      "sex_model_shap": 0.502050712018992,
+      "sex_shap_rank": 2,
+      "risk_model_shap": 0.0789924947207253,
+      "risk_shap_rank": 12.0,
+      "in_champion": true
+    },
+    {
+      "feature": "PER0_language1_981M",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5019894565119044,
+      "sex_model_shap": 0.07776446844936623,
+      "sex_shap_rank": 14,
+      "risk_model_shap": 0.0609875204903031,
+      "risk_shap_rank": 20.0,
+      "in_champion": true
+    }
+  ],
+  "review_columns": {
+    "childnum_185L": {
+      "reason": "子女数量（家庭构成，非婚姻状况本身）",
+      "features_in_candidate_set": [],
+      "max_univariate_sex_auc": null,
+      "best_sex_shap_rank": null,
+      "in_champion": []
+    },
+    "childnum_21L": {
+      "reason": "历史申请中的子女数量",
+      "features_in_candidate_set": [
+        "APP_childnum_21L_mean"
+      ],
+      "max_univariate_sex_auc": 0.5404712475186413,
+      "best_sex_shap_rank": 15,
+      "in_champion": [
+        "APP_childnum_21L_mean"
+      ]
+    },
+    "lastdependentsnum_448L": {
+      "reason": "上次申请的受抚养人数",
+      "features_in_candidate_set": [],
+      "max_univariate_sex_auc": null,
+      "best_sex_shap_rank": null,
+      "in_champion": []
+    },
+    "equalitydataagreement_891L": {
+      "reason": "社会人口信息（含家庭状况）是否突变的标志，非状况本身",
+      "features_in_candidate_set": [
+        "equalitydataagreement_891L"
+      ],
+      "max_univariate_sex_auc": 0.5042094138622503,
+      "best_sex_shap_rank": 388,
+      "in_champion": []
+    },
+    "relatedpersons_role_762T": {
+      "reason": "关联人关系类型，可能间接反映婚姻关系",
+      "features_in_candidate_set": [
+        "D2PER_relatedpersons_role_762T_nuniq"
+      ],
+      "max_univariate_sex_auc": 0.5091962325022829,
+      "best_sex_shap_rank": 220,
+      "in_champion": []
+    },
+    "relationshiptoclient_415T": {
+      "reason": "与客户的关系，可能间接反映婚姻关系",
+      "features_in_candidate_set": [],
+      "max_univariate_sex_auc": null,
+      "best_sex_shap_rank": null,
+      "in_champion": []
+    },
+    "relationshiptoclient_642T": {
+      "reason": "与客户的关系，可能间接反映婚姻关系",
+      "features_in_candidate_set": [],
+      "max_univariate_sex_auc": null,
+      "best_sex_shap_rank": null,
+      "in_champion": []
+    },
+    "language1_981M": {
+      "reason": "首选语言，可能是民族/籍贯的代理变量",
+      "features_in_candidate_set": [
+        "PER0_language1_981M"
+      ],
+      "max_univariate_sex_auc": 0.5019894565119044,
+      "best_sex_shap_rank": 14,
+      "in_champion": [
+        "PER0_language1_981M"
+      ]
+    }
+  },
+  "note": "审计模型不落盘、不参与风控模型；单变量 AUC 的分箱与映射只在 Train 上拟合，OOT 评估。",
+  "income_type_audit": {
+    "feature": "PER0_incometype_1044T",
+    "split": "train",
+    "by_income_type": [
+      {
+        "income_type": "PRIVATE_SECTOR_EMPLOYEE",
+        "n": 444777,
+        "share": 0.3469177478507615,
+        "female_share": 0.5197480984853083,
+        "bad_rate": 0.03979747154191876
+      },
+      {
+        "income_type": "SALARIED_GOVT",
+        "n": 301508,
+        "share": 0.23517060531229672,
+        "female_share": 0.7545371930429706,
+        "bad_rate": 0.028838372447828914
+      },
+      {
+        "income_type": "EMPLOYED",
+        "n": 253742,
+        "share": 0.1979140179801292,
+        "female_share": 0.5174153273797795,
+        "bad_rate": 0.03948892970024671
+      },
+      {
+        "income_type": "RETIRED_PENSIONER",
+        "n": 235889,
+        "share": 0.18398901162328152,
+        "female_share": 0.7747245526497633,
+        "bad_rate": 0.02007300043664605
+      },
+      {
+        "income_type": "SELFEMPLOYED",
+        "n": 25027,
+        "share": 0.019520592286608813,
+        "female_share": 0.6299596435849283,
+        "bad_rate": 0.032285132057378034
+      },
+      {
+        "income_type": "OTHER",
+        "n": 9514,
+        "share": 0.007420742199016912,
+        "female_share": 0.15156611309648937,
+        "bad_rate": 0.01681732184149674
+      },
+      {
+        "income_type": "HANDICAPPED_2",
+        "n": 6837,
+        "share": 0.005332732227735824,
+        "female_share": 0.5328360391984789,
+        "bad_rate": 0.034956852420652336
+      },
+      {
+        "income_type": "HANDICAPPED_3",
+        "n": 4787,
+        "share": 0.003733770538857889,
+        "female_share": 0.5237100480467934,
+        "bad_rate": 0.034677250887821184
+      },
+      {
+        "income_type": "HANDICAPPED",
+        "n": 1,
+        "share": 7.799813116477729e-07,
+        "female_share": 1.0,
+        "bad_rate": 0.0
+      }
+    ],
+    "train_female_share": 0.6209189427821309,
+    "train_bad_rate": 0.033167925296509894,
+    "disability_values": [
+      "HANDICAPPED",
+      "HANDICAPPED_2",
+      "HANDICAPPED_3"
+    ],
+    "disability_prefix": "HANDICAPPED",
+    "disability_train": {
+      "n": 11625,
+      "share": 0.00906728274790536,
+      "bad_rate": 0.03483870967741935
+    },
+    "disability_all": {
+      "n": 12630,
+      "share": 0.008272967309661162,
+      "by_split": {
+        "train": 11625,
+        "valid": 346,
+        "oot": 659
+      }
+    }
+  }
+}

@@ -52,20 +52,19 @@
     "days120_123L": "static",
     "mobilephncnt_593L": "static",
     "PER0_incometype_1044T": "depth1",
-    "D2CBA_pmts_dpd_303P_mean": "depth2",
     "pmtnum_254L": "static",
+    "D2CBA_pmts_dpd_303P_mean": "depth2",
     "CBA_dateofcredstart_739_DAYS_max": "depth1",
     "DOM_CREDIT_ANNUITY_RATIO": "static",
-    "D2CBA_pmts_overdue_1140A_mean": "depth2",
-    "CBA_residualamount_856A_mean": "depth1",
     "D2CBA_pmts_dpd_1073P_mean": "depth2",
-    "PER0_birth_259_DAYS": "depth1",
+    "CBA_residualamount_856A_mean": "depth1",
+    "D2CBA_pmts_overdue_1140A_mean": "depth2",
     "isbidproduct_1095L": "static",
     "TAXA_amount_4527230A_sum": "depth1",
+    "PER0_birth_259_DAYS": "depth1",
     "CBA_numberofoverdueinstlmax_1039L_mean": "depth1",
     "annuity_780A": "static",
-    "D2CBA_pmts_overdue_1152A_mean": "depth2",
-    "D2CBA_pmts_year_507T_nuniq": "depth2",
+    "applicationscnt_867L": "static",
     "PER0_language1_981M": "depth1"
   },
   "high_iv_blocked_review": {
@@ -136,6 +135,30 @@
     "tier1": {
       "champion": "V3",
       "model": "lgb_tuned",
+      "oot_auc": 0.8695765909702349,
+      "groups": {
+        "F": {
+          "n": 103321,
+          "approval_rate": 0.812990582746973,
+          "bad_rate": 0.01757629136380794,
+          "approved_bad_rate": 0.005404826247931523
+        },
+        "M": {
+          "n": 56140,
+          "approval_rate": 0.7760954755967224,
+          "bad_rate": 0.028428927680798004,
+          "approved_bad_rate": 0.00874454900160661
+        }
+      },
+      "high_group": "F",
+      "low_group": "M",
+      "gap_pp": 3.6895107150250572,
+      "disparate_impact_ratio": 0.9546180387162818,
+      "n_group_missing": 0
+    },
+    "tier1_pre_merge": {
+      "champion": "V3",
+      "model": "lgb_tuned",
       "oot_auc": 0.8689532765946597,
       "groups": {
         "F": {
@@ -156,6 +179,30 @@
       "gap_pp": 3.821468407193196,
       "disparate_impact_ratio": 0.95302176909353,
       "n_group_missing": 0
+    }
+  },
+  "remediation_effect": {
+    "before": {
+      "champion": "V3",
+      "champion_oot_auc": 0.8689532765946597,
+      "champion_oot_stability": 0.7172326650735372,
+      "champion_dir": 0.95302176909353,
+      "champion_gap_pp": 3.821468407193196,
+      "xgb_oot_auc": 0.8685526045464558,
+      "xgb_oot_stability": 0.7121063061651653,
+      "xgb_dir": 0.961422586841821,
+      "xgb_gap_pp": 3.1286905233104623
+    },
+    "after": {
+      "champion": "V3",
+      "champion_oot_auc": 0.8695765909702349,
+      "champion_oot_stability": 0.7162600103646953,
+      "champion_dir": 0.9546180387162818,
+      "champion_gap_pp": 3.6895107150250572,
+      "xgb_oot_auc": 0.8676869385504359,
+      "xgb_oot_stability": 0.7105750413035897,
+      "xgb_dir": 0.9606871696013708,
+      "xgb_gap_pp": 3.189171132220847
     }
   },
   "scorecard_protected_check": {

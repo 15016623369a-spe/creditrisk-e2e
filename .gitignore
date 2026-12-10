@@ -7,3 +7,4 @@ __pycache__/
 catboost_info/
 .DS_Store
 artifacts/dev/
+AGENTS.md

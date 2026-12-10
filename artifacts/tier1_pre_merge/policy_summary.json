@@ -1,0 +1,298 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "champion": "V3",
+  "evaluation_split": "oot",
+  "swap": [
+    {
+      "approval_rate": 0.7,
+      "matrix": {
+        "both_approve": {
+          "n": 96719,
+          "bads": 350,
+          "bad_rate": 0.0036187305493232975
+        },
+        "swap_in": {
+          "n": 14904,
+          "bads": 110,
+          "bad_rate": 0.007380568974771873
+        },
+        "swap_out": {
+          "n": 14904,
+          "bads": 600,
+          "bad_rate": 0.040257648953301126
+        },
+        "both_reject": {
+          "n": 32934,
+          "bads": 2352,
+          "bad_rate": 0.07141555838950628
+        }
+      },
+      "same_approval": {
+        "base_bad_rate": 0.008510790786845005,
+        "challenger_bad_rate": 0.004121014486261792,
+        "abs_change": -0.004389776300583213,
+        "rel_change": -0.5157894736842105
+      },
+      "same_bad_rate": {
+        "target_bad_rate": 0.008510790786845005,
+        "base_approval": 0.7000018813377565,
+        "challenger_approval": 0.8619787910523576,
+        "abs_change": 0.1619769097146011,
+        "rel_change": 0.2313949634035997
+      }
+    },
+    {
+      "approval_rate": 0.8,
+      "matrix": {
+        "both_approve": {
+          "n": 115421,
+          "bads": 649,
+          "bad_rate": 0.005622893580890825
+        },
+        "swap_in": {
+          "n": 12148,
+          "bads": 166,
+          "bad_rate": 0.01366480079025354
+        },
+        "swap_out": {
+          "n": 12148,
+          "bads": 723,
+          "bad_rate": 0.05951596970694765
+        },
+        "both_reject": {
+          "n": 19744,
+          "bads": 1874,
+          "bad_rate": 0.09491491085899514
+        }
+      },
+      "same_approval": {
+        "base_bad_rate": 0.01075496398027734,
+        "challenger_bad_rate": 0.006388699448925679,
+        "abs_change": -0.0043662645313516605,
+        "rel_change": -0.40597667638483964
+      },
+      "same_bad_rate": {
+        "target_bad_rate": 0.01075496398027734,
+        "base_approval": 0.8000012542251711,
+        "challenger_approval": 0.9081154639692464,
+        "abs_change": 0.10811420974407526,
+        "rel_change": 0.13514255030610872
+      }
+    },
+    {
+      "approval_rate": 0.85,
+      "matrix": {
+        "both_approve": {
+          "n": 125254,
+          "bads": 863,
+          "bad_rate": 0.0068899995209733824
+        },
+        "swap_in": {
+          "n": 10288,
+          "bads": 218,
+          "bad_rate": 0.021189735614307932
+        },
+        "swap_out": {
+          "n": 10288,
+          "bads": 802,
+          "bad_rate": 0.07795489891135303
+        },
+        "both_reject": {
+          "n": 13631,
+          "bads": 1529,
+          "bad_rate": 0.11217078717628934
+        }
+      },
+      "same_approval": {
+        "base_bad_rate": 0.012284015286774579,
+        "challenger_bad_rate": 0.007975387702704697,
+        "abs_change": -0.004308627584069882,
+        "rel_change": -0.3507507507507507
+      },
+      "same_bad_rate": {
+        "target_bad_rate": 0.012284015286774579,
+        "base_approval": 0.8500009406688783,
+        "challenger_approval": 0.9324411611616633,
+        "abs_change": 0.08244022049278499,
+        "rel_change": 0.09698838736332639
+      }
+    }
+  ],
+  "profit_base_case": {
+    "lr": {
+      "interest_rate": 0.12,
+      "lgd": 0.75,
+      "cutoff": 0.17648282849497868,
+      "valid_approval": 0.9819775365383712,
+      "oot_approval": 0.9814061118392585,
+      "oot_bad_rate": 0.019265668132092833,
+      "oot_profit": 881210510.6635108,
+      "approve_all_profit": 879832724.0850439,
+      "profit_per_applicant": 5526.182017317782
+    },
+    "gbdt": {
+      "interest_rate": 0.12,
+      "lgd": 0.75,
+      "cutoff": 0.22047895126290304,
+      "valid_approval": 0.9670802199351474,
+      "oot_approval": 0.9646371213023874,
+      "oot_bad_rate": 0.015036860787143582,
+      "oot_profit": 905738988.0354491,
+      "approve_all_profit": 879832724.0850439,
+      "profit_per_applicant": 5680.0031859542405
+    }
+  },
+  "profit_uplift_grid": [
+    {
+      "interest_rate": 0.08,
+      "lgd": 0.65,
+      "lr_profit": 557498879.3736621,
+      "gbdt_profit": 583228774.6554492,
+      "uplift": 25729895.281787038,
+      "uplift_pct": 0.046152371302869734
+    },
+    {
+      "interest_rate": 0.08,
+      "lgd": 0.7,
+      "lr_profit": 548321951.2594725,
+      "gbdt_profit": 577054602.7564356,
+      "uplift": 28732651.496963143,
+      "uplift_pct": 0.05240106005416243
+    },
+    {
+      "interest_rate": 0.08,
+      "lgd": 0.75,
+      "lr_profit": 539399125.6180176,
+      "gbdt_profit": 570741448.6598778,
+      "uplift": 31342323.041860223,
+      "uplift_pct": 0.05810599527010671
+    },
+    {
+      "interest_rate": 0.08,
+      "lgd": 0.8,
+      "lr_profit": 530476299.97656244,
+      "gbdt_profit": 562832133.7791797,
+      "uplift": 32355833.802617252,
+      "uplift_pct": 0.06099392904837935
+    },
+    {
+      "interest_rate": 0.08,
+      "lgd": 0.85,
+      "lr_profit": 521447604.9392675,
+      "gbdt_profit": 556740496.2776415,
+      "uplift": 35292891.33837402,
+      "uplift_pct": 0.06768252649752711
+    },
+    {
+      "interest_rate": 0.12,
+      "lgd": 0.65,
+      "lr_profit": 904270334.2881737,
+      "gbdt_profit": 921477453.2093602,
+      "uplift": 17207118.921186566,
+      "uplift_pct": 0.019028733188213808
+    },
+    {
+      "interest_rate": 0.12,
+      "lgd": 0.7,
+      "lr_profit": 893484820.5629296,
+      "gbdt_profit": 912634440.6648437,
+      "uplift": 19149620.10191405,
+      "uplift_pct": 0.021432507482162994
+    },
+    {
+      "interest_rate": 0.12,
+      "lgd": 0.75,
+      "lr_profit": 881210510.6635108,
+      "gbdt_profit": 905738988.0354491,
+      "uplift": 24528477.371938348,
+      "uplift_pct": 0.02783498049004152
+    },
+    {
+      "interest_rate": 0.12,
+      "lgd": 0.8,
+      "lr_profit": 870844710.739121,
+      "gbdt_profit": 898843535.4060545,
+      "uplift": 27998824.666933537,
+      "uplift_pct": 0.032151340326991025
+    },
+    {
+      "interest_rate": 0.12,
+      "lgd": 0.85,
+      "lr_profit": 860478910.8147316,
+      "gbdt_profit": 892052597.0566602,
+      "uplift": 31573686.241928577,
+      "uplift_pct": 0.036693155224494116
+    },
+    {
+      "interest_rate": 0.16,
+      "lgd": 0.65,
+      "lr_profit": 1253660960.6758397,
+      "gbdt_profit": 1265601201.6590185,
+      "uplift": 11940240.983178854,
+      "uplift_pct": 0.00952429832124784
+    },
+    {
+      "interest_rate": 0.16,
+      "lgd": 0.7,
+      "lr_profit": 1241880983.8390431,
+      "gbdt_profit": 1257439140.9688768,
+      "uplift": 15558157.129833698,
+      "uplift_pct": 0.012527897062839759
+    },
+    {
+      "interest_rate": 0.16,
+      "lgd": 0.75,
+      "lr_profit": 1231038083.0338185,
+      "gbdt_profit": 1249397725.8885791,
+      "uplift": 18359642.854760647,
+      "uplift_pct": 0.014913951979060163
+    },
+    {
+      "interest_rate": 0.16,
+      "lgd": 0.8,
+      "lr_profit": 1220074464.0178905,
+      "gbdt_profit": 1238277875.1184375,
+      "uplift": 18203411.100547075,
+      "uplift_pct": 0.014919918117620853
+    },
+    {
+      "interest_rate": 0.16,
+      "lgd": 0.85,
+      "lr_profit": 1209288950.2926466,
+      "gbdt_profit": 1231046921.9889698,
+      "uplift": 21757971.696323156,
+      "uplift_pct": 0.01799236790434391
+    }
+  ],
+  "assumptions": {
+    "interest_rate": 0.12,
+    "lgd": 0.75,
+    "ead": 1.0,
+    "grid": {
+      "interest": [
+        0.08,
+        0.12,
+        0.16
+      ],
+      "lgd": [
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85
+      ]
+    },
+    "amount_column": "credamount_770A",
+    "notes": [
+      "利润单位为数据集原始金额单位；利率、LGD、EAD 为人工设定假设，非数据推断",
+      "好客收益 = 放款额 × 净利率；坏客损失 = 放款额 × EAD × LGD；未计资金/获客/运营成本",
+      "利润最优阈值只在 Valid 上寻优，固定后应用到 OOT",
+      "样本均为历史已放款客户，Swap-in 客群存在拒绝推断偏差，实际效果需小流量验证"
+    ]
+  }
+}

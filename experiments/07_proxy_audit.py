@@ -27,29 +27,42 @@ from src.utils.plotting import plot_hbar
 from src.utils.reproducibility import load_json, track_stage
 
 
-def income_type_audit(income: pd.Series, sex: np.ndarray, y: pd.Series, split: pd.Series, cfg: dict) -> dict:
-    """收入类型审计（只用 Train 描述统计，不建模）：各收入类型的样本数、占比、女性占比与违约率，
-    以及残障枚举值（前缀见 pending_production_remediation）在 Train 与全样本中的数量和占比。"""
+def _income_table(t: np.ndarray, sx: np.ndarray, yy: np.ndarray, m0: np.ndarray) -> list[dict]:
+    known = np.array([isinstance(v, str) for v in sx])
+    rows = []
+    for v in pd.Series(t[m0]).value_counts().index:
+        m = m0 & (t == v)
+        rows.append({"income_type": v, "n": int(m.sum()), "share": float(m.sum() / m0.sum()),
+                     "female_share": float((sx[m & known] == "F").mean()) if (m & known).any() else None,
+                     "bad_rate": float(yy[m].mean())})
+    return rows
+
+
+def income_type_audit(raw_income: np.ndarray, model_income: pd.Series, sex: np.ndarray, y: pd.Series, split: pd.Series,
+                      cfg: dict) -> dict:
+    """收入类型审计（只用 Train 描述统计，不建模）：归并前（原始 person_1）与归并后（入模特征）的各收入类型样本数、占比、
+    女性占比与违约率；残障枚举值在全样本中的数量；归并后入模特征中残留的被归并取值（应为空）。"""
     cp = cfg["compliance"]
-    pre = next(r["merge_values_prefix"] for r in cp["pending_production_remediation"] if r["feature"] == "incometype_1044T")
-    t = income.astype(object).where(income.notna(), "__MISSING__").astype(str).to_numpy()
+    rule = next(r for r in cp["enum_value_remediation"] if r["column"] == "incometype_1044T")
+    pre = rule["merge_values_prefix"]
+    as_t = lambda a: pd.Series(a, dtype=object).where(pd.notna(pd.Series(a, dtype=object)), "__MISSING__").astype(str).to_numpy()  # noqa: E731
+    raw_t, mod_t = as_t(raw_income), as_t(model_income.to_numpy(dtype=object))
     sx, yy, sp = np.asarray(sex, dtype=object), y.to_numpy(), split.to_numpy()
     tr = sp == "train"
     known = np.array([isinstance(v, str) for v in sx])
-    rows = []
-    for v in pd.Series(t[tr]).value_counts().index:
-        m = tr & (t == v)
-        rows.append({"income_type": v, "n": int(m.sum()), "share": float(m.sum() / tr.sum()),
-                     "female_share": float((sx[m & known] == "F").mean()) if (m & known).any() else None,
-                     "bad_rate": float(yy[m].mean())})
-    hc = np.char.startswith(t.astype(str), pre)
-    return {"feature": cp["income_type_audit_feature"], "split": "train", "by_income_type": rows,
+    hc = np.char.startswith(raw_t.astype(str), pre)
+    raw_rows, mod_rows = _income_table(raw_t, sx, yy, tr), _income_table(mod_t, sx, yy, tr)
+    get = lambda rows, k: next((r for r in rows if r["income_type"] == k), None)  # noqa: E731
+    return {"feature": cp["income_type_audit_feature"], "split": "train", "rule": rule,
+            "by_income_type_before": raw_rows, "by_income_type_after": mod_rows,
+            "merge_into_before": get(raw_rows, rule["merge_into"]), "merge_into_after": get(mod_rows, rule["merge_into"]),
             "train_female_share": float((sx[tr & known] == "F").mean()), "train_bad_rate": float(yy[tr].mean()),
-            "disability_values": sorted(set(t[hc])), "disability_prefix": pre,
+            "disability_values": sorted(set(raw_t[hc])),
             "disability_train": {"n": int((hc & tr).sum()), "share": float((hc & tr).sum() / tr.sum()),
                                  "bad_rate": float(yy[hc & tr].mean()) if (hc & tr).any() else None},
-            "disability_all": {"n": int(hc.sum()), "share": float(hc.sum() / len(t)),
-                               "by_split": {s: int((hc & (sp == s)).sum()) for s in ("train", "valid", "oot")}}}
+            "disability_all": {"n": int(hc.sum()), "share": float(hc.sum() / len(raw_t)),
+                               "by_split": {s: int((hc & (sp == s)).sum()) for s in ("train", "valid", "oot")}},
+            "residual_in_model_feature": sorted({v for v in set(mod_t) if v.startswith(pre)})}
 
 
 def main() -> None:
@@ -130,7 +143,8 @@ def main() -> None:
             "top_by_sex_shap": tab.head(15)[cols].to_dict("records"),
             "proxy_and_risk_topk": both[cols].to_dict("records"),
             "review_columns": review,
-            "income_type_audit": income_type_audit(d.df[cp["income_type_audit_feature"]], sex, d.df["y"], d.df["split"], cfg),
+            "income_type_audit": income_type_audit(load_audit_group(ctx, ids, cp["enum_value_remediation"][0]["column"]),
+                                                   d.df[cp["income_type_audit_feature"]], sex, d.df["y"], d.df["split"], cfg),
             "note": "审计模型不落盘、不参与风控模型；单变量 AUC 的分箱与映射只在 Train 上拟合，OOT 评估。",
         }, "proxy_audit.json")
     print("sex audit model", {k2: round(v, 4) for k2, v in model.items() if k2.endswith("auc")}, "| champion score sex AUC", round(score_auc, 4),

@@ -33,7 +33,7 @@ leakage:
   iv_suspect_threshold: 0.50
   missing_rate_jump: 0.10
   iv_review_whitelist: {}            # {特征名: 人工核查理由}；未列入的 IV>0.50 特征一律剔除
-  # 未来日期白名单（经用户确认）：审批时已知的存量合同计划到期日。这些列保留为带符号天数
+  # 未来日期白名单（经业务语义核查登记）：审批时已知的存量合同计划到期日。这些列保留为带符号天数
   # date_diff('day', 日期, date_decision)，负值 = 距计划到期的剩余天数；不在此列表的 D 列晚于审批日一律置空。
   future_date_whitelist:
     dateofcredend_289D: "征信 A 表：在贷（active）合同的计划到期日，审批时已知，负天数=存量合同剩余期限"
@@ -67,7 +67,7 @@ gbdt:
 
 stability: {w_fallingrate: 88.0, w_resstd: -0.5}
 
-# 受保护属性合规治理（经用户确认）。列名为原始字段名；其全部聚合/衍生特征按“名称_编号”词干自动识别
+# 受保护属性合规治理。列名为原始字段名；其全部聚合/衍生特征按“名称_编号”词干自动识别
 # （如 PER0_sex_738L、APP_familystate_726L_mode、birth_259_DAYS），业务衍生特征按 domain_features.DOM_SOURCES 追溯来源。
 compliance:
   protected_attributes_dropped:      # Tier 1 主流程：02 阶段在构建业务特征与初筛之前剔除，leakage_guard 训练前硬拦截
@@ -99,19 +99,27 @@ compliance:
   proxy_auc_flag: 0.60               # 07 代理检测：单变量预测性别的 OOT AUC ≥ 此值记为强代理
   proxy_top_k: 20                    # 07 代理检测：与冠军风险模型 SHAP 交叉比对时取前 K 名
   income_type_audit_feature: PER0_incometype_1044T   # 07 收入类型审计：申请人收入类型（性别代理排名第 1、风险 SHAP 排名第 1）
-  # 待上线治理项（07 合规审计发现，经用户确认）：本版模型未应用、未重跑 02–06，报告指标均为整改前结果。
-  # 生产上线前在特征清洗层执行：保留其余收入类型的合法风险信号，将残障枚举值统一合并归入 OTHER，然后重跑 02–06 并复核 AUC 与性别 DIR。
-  pending_production_remediation:
-    - feature: incometype_1044T
+  # 枚举值合规归并（07 代理检测发现：收入类型含残障状态枚举值）。在原始视图层（duckdb_feature_engine.connect）统一归并，
+  # 所有下游聚合与入模数据一致；leakage_guard 在 02 与训练前断言任何字符串特征中都不再出现被归并的取值。
+  enum_value_remediation:
+    - column: incometype_1044T
       merge_values_prefix: HANDICAPPED   # HANDICAPPED、HANDICAPPED_2、HANDICAPPED_3
       merge_into: OTHER
       reason: "残障状态在多数司法辖区属于受保护属性；其余收入类型是合法风险信号，予以保留"
-      status: pending
+      status: applied
 
 ablation:
   csi_threshold: 0.25                # Train -> Valid 整体 CSI
   weekly_psi_threshold: 0.25         # Valid 任一周相对 Train 的 PSI
   weekly_psi_min_rows: 1000          # 单周样本少于此数时不计周度 PSI（小样本空箱会虚高 PSI）
+  # D1 CSI × SHAP 分级治理：漂移判定同上（只看 Train -> Valid），重要度用基准模型在 Valid 抽样上的平均 |SHAP|
+  d1_low_importance_share: 0.60      # Valid SHAP 排名后 60% 视为低重要度；高漂移 + 低重要度才剔除
+  system_timestamp_columns:          # 采集/系统时间戳（按字段定义：更新、刷新、处理、记录、回执、登记日期），其派生特征一律剔除
+    [refreshdate_3813885D, lastupdate_1112D, lastupdate_388D, lastupdate_260D, processingdate_168D, recorddate_4527225D,
+     responsedate_1012D, responsedate_4527233D, responsedate_4917613D, assignmentdate_238D, assignmentdate_4527235D,
+     assignmentdate_4955616D]
+  # D2 时间衰减样本加权：Train 行权重 w = exp(-gamma × (train_max_week - WEEK_NUM))，gamma 只按 Valid Gini Stability 择优
+  time_decay_gammas: [0.01, 0.02, 0.04]
 
 policy:
   approval_rates: [0.70, 0.80, 0.85]

@@ -100,11 +100,11 @@ def lgb_default_params(cfg: dict[str, Any]) -> dict[str, Any]:
 
 def train_lgb(xtr: pd.DataFrame, ytr: pd.Series, xva: pd.DataFrame, yva: pd.Series, cats: list[str],
               cfg: dict[str, Any], rounds: int, extra: dict[str, Any] | None = None, name: str = "lgb",
-              trial: optuna.Trial | None = None) -> Fitted:
+              trial: optuna.Trial | None = None, weight: np.ndarray | None = None) -> Fitted:
     p = lgb_default_params(cfg) | (extra or {})
     t0 = time.perf_counter()
     cat = [c for c in cats if c in xtr.columns]
-    dtr = lgb.Dataset(xtr, ytr, categorical_feature=cat, free_raw_data=False)
+    dtr = lgb.Dataset(xtr, ytr, weight=weight, categorical_feature=cat, free_raw_data=False)   # 样本权重只作用于 Train
     dva = lgb.Dataset(xva, yva, reference=dtr, categorical_feature=cat, free_raw_data=False)
     m = lgb.train(p, dtr, rounds, valid_sets=[dva],
                   callbacks=[lgb.early_stopping(cfg["gbdt"]["early_stopping_rounds"], verbose=False)])
@@ -173,12 +173,13 @@ def rank_average(preds: list[np.ndarray]) -> np.ndarray:
 
 
 def fit_lgb_on(df: pd.DataFrame, feats: list[str], split: pd.Series, cfg: dict[str, Any], rounds: int,
-               extra: dict[str, Any] | None = None) -> tuple[np.ndarray, Fitted]:
-    """在给定切分上训练 LightGBM（编码字典只 fit Train，早停只用 Valid），返回全部行的预测。"""
+               extra: dict[str, Any] | None = None, weight: np.ndarray | None = None) -> tuple[np.ndarray, Fitted]:
+    """在给定切分上训练 LightGBM（编码字典只 fit Train，早停只用 Valid，Valid 不加权），返回全部行的预测。
+    weight 与 Train 行一一对应（可选，用于时间衰减加权）。"""
     tr, va = (split == "train").to_numpy(), (split == "valid").to_numpy()
     enc = CategoryEncoder(cfg["gbdt"]["max_cat_levels"]).fit(df[tr], feats)
     x = enc.transform(df, feats)
-    f = train_lgb(x[tr], df["y"][tr], x[va], df["y"][va], enc.cats, cfg, rounds, extra)
+    f = train_lgb(x[tr], df["y"][tr], x[va], df["y"][va], enc.cats, cfg, rounds, extra, weight=weight)
     return f.predict(x), f
 
 

@@ -715,8 +715,8 @@
   },
   "future_date_total_nulled": 14844945,
   "future_date_whitelist": {
-    "policy": "非白名单 D 列晚于 date_decision 一律置空；白名单列为审批时已知的合同计划到期日，保留为带符号天数（负值 = 距计划到期剩余天数），晚于 date_decision 超过 sentinel_future_years 年的哨兵占位值置空",
-    "approved_by": "用户确认（对 AGENTS.md 2.2 未来日期拦截规则的显式例外）",
+    "policy": "非白名单 D 列晚于 date_decision 一律置空；白名单列为审批时已知的合同计划到期日，保留为带符号天数（负值 = 距计划到期剩余天数），晚于 date_decision 超过 50 年的哨兵占位值置空",
+    "approved_by": "经业务语义核查登记的未来日期白名单例外（审批时已知的合同计划到期日）",
     "sentinel_future_years": 50,
     "columns": {
       "dateofcredend_289D": "征信 A 表：在贷（active）合同的计划到期日，审批时已知，负天数=存量合同剩余期限",

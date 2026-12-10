@@ -8,3 +8,4 @@ for s in 01_data_audit_and_split 02_duckdb_feature_eng 03_baseline_scorecard 04_
 done
 "$PY" scripts/derive_report_supplement.py "$@"   # 由已落盘产物派生报告补充统计，不训练模型
 "$PY" scripts/build_report.py "$@"
+"$PY" scripts/verify_traceability.py "$@"           # 交付门禁：报告 / README 数字溯源与措辞检查

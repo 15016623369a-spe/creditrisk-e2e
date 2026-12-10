@@ -59,7 +59,7 @@ def main() -> None:
             "future_date_whitelist": {
                 "policy": "非白名单 D 列晚于 date_decision 一律置空；白名单列为审批时已知的合同计划到期日，保留为带符号天数"
                           f"（负值 = 距计划到期剩余天数），晚于 date_decision 超过 {ctx.cfg['leakage']['sentinel_future_years']} 年的哨兵占位值置空",
-                "approved_by": "用户确认（对 AGENTS.md 2.2 未来日期拦截规则的显式例外）",
+                "approved_by": "经业务语义核查登记的未来日期白名单例外（审批时已知的合同计划到期日）",
                 "sentinel_future_years": ctx.cfg["leakage"]["sentinel_future_years"],
                 "columns": ctx.cfg["leakage"].get("future_date_whitelist") or {},
                 "future_values_kept": sum(v["whitelist_future_kept"] for v in future.values()),

@@ -172,3 +172,25 @@ def test_compliance_config_is_consistent():
     assert not set(dropped) & set(age)
     assert cp["fairness_audit_column"] in dropped                      # 审计用的性别列本身必在拦截名单内，不可能入模
     assert not set(cp["protected_attributes_review"]) & set(dropped + age)
+
+
+# ---------- 合规枚举值归并（HANDICAPPED* -> OTHER） ----------
+def test_raw_view_merges_disability_enum_values(tmp_path):
+    pd.DataFrame({"case_id": [1, 2, 3, 4], "num_group1": [0, 0, 0, 0],
+                  "incometype_1044T": ["HANDICAPPED_2", "HANDICAPPED", "EMPLOYED", None]}).to_parquet(tmp_path / "train_person_1.parquet")
+    cohort = pd.DataFrame({"case_id": [1, 2, 3, 4], "date_decision": pd.to_datetime(["2020-01-10"] * 4)})
+    con, _ = connect(tmp_path, cohort, CFG, tmp_path / "tmp")
+    got = dict(con.execute("SELECT case_id, incometype_1044T FROM raw_person_1 ORDER BY case_id").fetchall())
+    assert got == {1: "OTHER", 2: "OTHER", 3: "EMPLOYED", 4: None}
+
+
+def test_disability_enum_value_blocked_before_training():
+    rule = CFG["compliance"]["enum_value_remediation"][0]
+    assert rule["status"] == "applied" and rule["merge_values_prefix"] == "HANDICAPPED"
+    bad = pd.DataFrame({"PER0_incometype_1044T": pd.Categorical(["EMPLOYED", "HANDICAPPED_3", "OTHER"]), "ok_1A": [1.0, 2.0, 3.0]})
+    with pytest.raises(ComplianceError):
+        assert_model_features(bad, ["PER0_incometype_1044T", "ok_1A"], CFG)
+    good = bad.assign(PER0_incometype_1044T=pd.Categorical(["EMPLOYED", "OTHER", "OTHER"], categories=["EMPLOYED", "HANDICAPPED_3", "OTHER"]))
+    assert_model_features(good, ["PER0_incometype_1044T", "ok_1A"], CFG)       # 未出现的空类别不算违规
+    nuniq = pd.DataFrame({"PER_incometype_1044T_nuniq": [1.0, 2.0]})               # 数值聚合列不做取值检查
+    assert_model_features(nuniq, ["PER_incometype_1044T_nuniq"], CFG)

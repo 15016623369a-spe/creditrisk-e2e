@@ -1,0 +1,1205 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "n_features": {
+    "static": 162,
+    "depth1": 219,
+    "depth2": 28
+  },
+  "sql_log": [
+    {
+      "sql": "01_static_and_date_norm.sql",
+      "group": "static",
+      "n_features": 219,
+      "customers": 1526659,
+      "coverage": 1.0,
+      "seconds": 18.95310554200114
+    },
+    {
+      "sql": "02_applprev_features.sql",
+      "group": "depth1",
+      "n_features": 82,
+      "customers": 1221522,
+      "coverage": 0.8001275988940556,
+      "seconds": 7.348444583003584
+    },
+    {
+      "sql": "03_credit_bureau_features.sql",
+      "group": "depth1",
+      "n_features": 229,
+      "customers": 1388889,
+      "coverage": 0.909757188736974,
+      "seconds": 38.34932100000151
+    },
+    {
+      "sql": "04_tax_person_features.sql",
+      "group": "depth1",
+      "n_features": 57,
+      "customers": 1526659,
+      "coverage": 1.0,
+      "seconds": 17.422195957995427
+    },
+    {
+      "sql": "05_other_depth1_features.sql",
+      "group": "depth1",
+      "n_features": 36,
+      "customers": 140965,
+      "coverage": 0.0923356165325721,
+      "seconds": 6.071033041000192
+    },
+    {
+      "sql": "06_depth2_features.sql",
+      "group": "depth2",
+      "n_features": 45,
+      "customers": 1523647,
+      "coverage": 0.9980270643280523,
+      "seconds": 30.4855756669931
+    }
+  ],
+  "domain_log": {
+    "DOM_CREDIT_ANNUITY_RATIO": "credamount_770A / annuity_780A",
+    "DOM_PRICE_CREDIT_RATIO": "price_1097A / credamount_770A",
+    "DOM_QUERY_DENSITY_30_360": "days30_165L / days360_512L",
+    "DOM_QUERY_DENSITY_90_360": "days90_310L / days360_512L",
+    "DOM_AGE_YEARS": "dateofbirth_337_DAYS / 365.25",
+    "DOM_ANNUITY_INCOME_RATIO": "annuity_780A / PER0_mainoccupationinc_384A",
+    "DOM_CREDIT_INCOME_RATIO": "credamount_770A / PER0_mainoccupationinc_384A",
+    "DOM_PREV_CREDIT_TO_CURRENT": "APP_credamount_590A_mean / credamount_770A",
+    "DOM_EMPLOYED_AGE_RATIO": "PER0_empl_employedfrom_271_DAYS / PER0_birth_259_DAYS",
+    "DOM_TAX_INCOME_RATIO": "TAXA_amount_4527230A_mean / PER0_mainoccupationinc_384A",
+    "DOM_CB_DEBT_INCOME_RATIO": "CBA_outstandingamount_362A_sum / PER0_mainoccupationinc_384A"
+  },
+  "prescreen": {
+    "n_in": 674,
+    "constant": [
+      "bankacctype_710L",
+      "commnoinclast6m_3546845L",
+      "deferredmnthsnum_166L",
+      "interestrategrace_34L",
+      "isdebitcard_729L",
+      "mastercontrelectronic_519L",
+      "mastercontrexist_109L",
+      "paytype1st_925L",
+      "paytype_783L",
+      "typesuite_864L",
+      "lastapprcommoditytypec_5251766M",
+      "lastrejectcommodtypec_5251769M",
+      "contractssum_5085716L",
+      "formonth_118L",
+      "forquarter_462L",
+      "forweek_601L",
+      "pmtaverage_4955615A",
+      "pmtcount_4955617L",
+      "description_5085714M",
+      "assignmentdate_4527235_DAYS",
+      "assignmentdate_4955616_DAYS",
+      "responsedate_4527233_DAYS",
+      "responsedate_4917613_DAYS",
+      "APP_credacc_status_367L_mean",
+      "APP_credtype_587L_mean",
+      "APP_inittransactioncode_279L_mean",
+      "APP_status_219L_mean",
+      "CBA_contractsum_5085717L_mean",
+      "CBB_residualamount_1093A_max",
+      "CBB_residualamount_1093A_mean",
+      "CBB_residualamount_1093A_sum",
+      "CBB_periodicityofpmts_997L_mean",
+      "TAXA_recorddate_4527225_DAYS_min",
+      "TAXA_recorddate_4527225_DAYS_max",
+      "PER0_childnum_185L",
+      "PER0_contaddr_matchlist_1032L",
+      "PER0_housetype_905L",
+      "PER0_housingtype_772L",
+      "PER0_isreference_387L",
+      "PER0_personindex_1023L",
+      "PER0_persontype_1072L",
+      "PER0_persontype_792L",
+      "PER0_relationshiptoclient_415T",
+      "PER0_relationshiptoclient_642T",
+      "PER0_remitter_829L",
+      "PER0_role_993L",
+      "PER0_safeguarantyflag_411L",
+      "OTH_CNT",
+      "D2APP_conts_type_509L_mean",
+      "D2APP_credacc_cards_status_52L_mean",
+      "D2PER_addres_role_871L_mean"
+    ],
+    "high_missing": [
+      "clientscnt_136L",
+      "equalityempfrom_62L",
+      "isbidproductrequest_292L",
+      "lastdependentsnum_448L",
+      "lastotherinc_902A",
+      "lastotherlnsexpense_631A",
+      "lastrepayingdate_696_DAYS",
+      "payvacationpostpone_4187118_DAYS",
+      "for3years_128L",
+      "for3years_504L",
+      "for3years_584L",
+      "formonth_206L",
+      "formonth_535L",
+      "forquarter_1017L",
+      "forquarter_634L",
+      "fortoday_1092L",
+      "forweek_1077L",
+      "forweek_528L",
+      "foryear_618L",
+      "foryear_818L",
+      "foryear_850L",
+      "riskassesment_302T",
+      "riskassesment_940T",
+      "education_88M",
+      "dateofbirth_342_DAYS",
+      "responsedate_1012_DAYS",
+      "CBA_interestrate_508L_mean",
+      "CBA_prolongationcount_599L_mean",
+      "CBB_CNT",
+      "CBB_dpd_550P_max",
+      "CBB_dpd_733P_max",
+      "CBB_dpdmax_851P_max",
+      "CBB_pmtdaysoverdue_1135P_max",
+      "CBB_dpd_550P_mean",
+      "CBB_dpd_733P_mean",
+      "CBB_dpdmax_851P_mean",
+      "CBB_pmtdaysoverdue_1135P_mean",
+      "CBB_amount_1115A_max",
+      "CBB_credlmt_1052A_max",
+      "CBB_credlmt_228A_max",
+      "CBB_credlmt_3940954A_max",
+      "CBB_debtpastduevalue_732A_max",
+      "CBB_debtvalue_227A_max",
+      "CBB_installmentamount_644A_max",
+      "CBB_installmentamount_833A_max",
+      "CBB_instlamount_892A_max",
+      "CBB_maxdebtpduevalodued_3940955A_max",
+      "CBB_overdueamountmax_950A_max",
+      "CBB_residualamount_127A_max",
+      "CBB_residualamount_3940956A_max",
+      "CBB_totalamount_503A_max",
+      "CBB_totalamount_881A_max",
+      "CBB_amount_1115A_mean",
+      "CBB_credlmt_1052A_mean",
+      "CBB_credlmt_228A_mean",
+      "CBB_credlmt_3940954A_mean",
+      "CBB_debtpastduevalue_732A_mean",
+      "CBB_debtvalue_227A_mean",
+      "CBB_installmentamount_644A_mean",
+      "CBB_installmentamount_833A_mean",
+      "CBB_instlamount_892A_mean",
+      "CBB_maxdebtpduevalodued_3940955A_mean",
+      "CBB_overdueamountmax_950A_mean",
+      "CBB_residualamount_127A_mean",
+      "CBB_residualamount_3940956A_mean",
+      "CBB_totalamount_503A_mean",
+      "CBB_totalamount_881A_mean",
+      "CBB_amount_1115A_sum",
+      "CBB_credlmt_1052A_sum",
+      "CBB_credlmt_228A_sum",
+      "CBB_credlmt_3940954A_sum",
+      "CBB_debtpastduevalue_732A_sum",
+      "CBB_debtvalue_227A_sum",
+      "CBB_installmentamount_644A_sum",
+      "CBB_installmentamount_833A_sum",
+      "CBB_instlamount_892A_sum",
+      "CBB_maxdebtpduevalodued_3940955A_sum",
+      "CBB_overdueamountmax_950A_sum",
+      "CBB_residualamount_127A_sum",
+      "CBB_residualamount_3940956A_sum",
+      "CBB_totalamount_503A_sum",
+      "CBB_totalamount_881A_sum",
+      "CBB_contractdate_551_DAYS_min",
+      "CBB_lastupdate_260_DAYS_min",
+      "CBB_contractmaturitydate_151_DAYS_min",
+      "CBB_contractdate_551_DAYS_max",
+      "CBB_lastupdate_260_DAYS_max",
+      "CBB_contractmaturitydate_151_DAYS_max",
+      "CBB_credquantity_1099L_mean",
+      "CBB_credquantity_984L_mean",
+      "CBB_interesteffectiverate_369L_mean",
+      "CBB_interestrateyearly_538L_mean",
+      "CBB_numberofinstls_810L_mean",
+      "CBB_pmtnumpending_403L_mean",
+      "CBB_dpdmaxdatemonth_804T_nuniq",
+      "CBB_dpdmaxdateyear_742T_nuniq",
+      "CBB_overdueamountmaxdatemonth_494T_nuniq",
+      "CBB_overdueamountmaxdateyear_432T_nuniq",
+      "CBB_classificationofcontr_1114M_nuniq",
+      "CBB_contractst_516M_nuniq",
+      "CBB_contracttype_653M_nuniq",
+      "CBB_credor_3940957M_nuniq",
+      "CBB_periodicityofpmts_997M_nuniq",
+      "CBB_pmtmethod_731M_nuniq",
+      "CBB_purposeofcred_722M_nuniq",
+      "CBB_subjectrole_326M_nuniq",
+      "CBB_subjectrole_43M_nuniq",
+      "TAXB_CNT",
+      "TAXB_amount_4917619A_max",
+      "TAXB_amount_4917619A_mean",
+      "TAXB_amount_4917619A_sum",
+      "TAXB_deductiondate_4917603_DAYS_min",
+      "TAXB_deductiondate_4917603_DAYS_max",
+      "TAXB_name_4917606M_nuniq",
+      "PER0_birthdate_87_DAYS",
+      "DEB_last180dayaveragebalance_704A_max",
+      "DEB_last180dayturnover_1134A_max",
+      "DEB_last30dayturnover_651A_max",
+      "DEB_last180dayaveragebalance_704A_mean",
+      "DEB_last180dayturnover_1134A_mean",
+      "DEB_last30dayturnover_651A_mean",
+      "DEB_last180dayaveragebalance_704A_sum",
+      "DEB_last180dayturnover_1134A_sum",
+      "DEB_last30dayturnover_651A_sum",
+      "DEP_contractenddate_991_DAYS_min",
+      "DEP_contractenddate_991_DAYS_max",
+      "OTH_amtdebitincoming_4809443A_max",
+      "OTH_amtdebitoutgoing_4809440A_max",
+      "OTH_amtdepositbalance_4809441A_max",
+      "OTH_amtdepositincoming_4809444A_max",
+      "OTH_amtdepositoutgoing_4809442A_max",
+      "OTH_amtdebitincoming_4809443A_mean",
+      "OTH_amtdebitoutgoing_4809440A_mean",
+      "OTH_amtdepositbalance_4809441A_mean",
+      "OTH_amtdepositincoming_4809444A_mean",
+      "OTH_amtdepositoutgoing_4809442A_mean",
+      "OTH_amtdebitincoming_4809443A_sum",
+      "OTH_amtdebitoutgoing_4809440A_sum",
+      "OTH_amtdepositbalance_4809441A_sum",
+      "OTH_amtdepositincoming_4809444A_sum",
+      "OTH_amtdepositoutgoing_4809442A_sum",
+      "D2PER_empls_employedfrom_796_DAYS_min",
+      "D2PER_empls_employedfrom_796_DAYS_max",
+      "D2CBB_CNT",
+      "D2CBB_pmts_dpdvalue_108P_max",
+      "D2CBB_pmts_dpdvalue_108P_mean",
+      "D2CBB_pmts_pmtsoverdue_635A_max",
+      "D2CBB_pmts_pmtsoverdue_635A_mean",
+      "D2CBB_pmts_pmtsoverdue_635A_sum",
+      "D2CBB_pmts_date_1107_DAYS_min",
+      "D2CBB_pmts_date_1107_DAYS_max"
+    ],
+    "high_corr": [
+      {
+        "feature": "totaldebt_9A",
+        "kept": "currdebt_22A",
+        "abs_r": 0.9999947916647093
+      },
+      {
+        "feature": "DOM_CREDIT_INCOME_RATIO",
+        "kept": "DOM_ANNUITY_INCOME_RATIO",
+        "abs_r": 0.9853709876360914
+      },
+      {
+        "feature": "CBA_overdueamountmaxdatemonth_284T_nuniq",
+        "kept": "CBA_dpdmaxdatemonth_442T_nuniq",
+        "abs_r": 0.9871018672981753
+      },
+      {
+        "feature": "CBA_overdueamountmaxdatemonth_365T_nuniq",
+        "kept": "CBA_dpdmaxdatemonth_89T_nuniq",
+        "abs_r": 0.9824857369723018
+      },
+      {
+        "feature": "CBA_overdueamountmaxdateyear_994T_nuniq",
+        "kept": "CBA_dpdmaxdateyear_896T_nuniq",
+        "abs_r": 0.9936707095242601
+      },
+      {
+        "feature": "numberofqueries_373L",
+        "kept": "days360_512L",
+        "abs_r": 1.0000000000000027
+      },
+      {
+        "feature": "DOM_AGE_YEARS",
+        "kept": "dateofbirth_337_DAYS",
+        "abs_r": 0.9999999999999958
+      },
+      {
+        "feature": "CBA_debtoutstand_525A_mean",
+        "kept": "CBA_debtoutstand_525A_max",
+        "abs_r": 0.9999999999999982
+      },
+      {
+        "feature": "CBA_debtoverdue_47A_mean",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 1.0000000000000044
+      },
+      {
+        "feature": "CBA_debtoutstand_525A_sum",
+        "kept": "CBA_debtoutstand_525A_max",
+        "abs_r": 0.9999864860655945
+      },
+      {
+        "feature": "CBA_debtoverdue_47A_sum",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 1.0000000000000044
+      },
+      {
+        "feature": "interestrate_311L",
+        "kept": "eir_270L",
+        "abs_r": 1.0000000000000027
+      },
+      {
+        "feature": "CBA_totaldebtoverduevalue_178A_max",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 0.9999975519635633
+      },
+      {
+        "feature": "CBA_totaloutstanddebtvalue_39A_max",
+        "kept": "CBA_debtoutstand_525A_max",
+        "abs_r": 0.9974620923151658
+      },
+      {
+        "feature": "CBA_totaldebtoverduevalue_178A_mean",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 0.9830181047025174
+      },
+      {
+        "feature": "CBA_overdueamountmax2_14A_sum",
+        "kept": "CBA_overdueamountmax2_14A_max",
+        "abs_r": 0.9845235325095775
+      },
+      {
+        "feature": "CBA_overdueamountmax_155A_sum",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 0.9829493566773192
+      },
+      {
+        "feature": "CBA_totaldebtoverduevalue_178A_sum",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 0.9999998752990664
+      },
+      {
+        "feature": "CBA_totaloutstanddebtvalue_39A_sum",
+        "kept": "CBA_debtoutstand_525A_max",
+        "abs_r": 0.9998240171044521
+      },
+      {
+        "feature": "D2CBA_pmts_overdue_1140A_max",
+        "kept": "CBA_overdueamountmax_155A_max",
+        "abs_r": 1.000000000000003
+      },
+      {
+        "feature": "CBA_dpdmax_139P_mean",
+        "kept": "CBA_numberofoverdueinstlmax_1039L_mean",
+        "abs_r": 0.9826577106297745
+      },
+      {
+        "feature": "D2CBA_pmts_dpd_1073P_max",
+        "kept": "CBA_dpdmax_139P_max",
+        "abs_r": 0.9999984419767692
+      },
+      {
+        "feature": "CBA_overdueamount_659A_max",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 0.9917621769027347
+      },
+      {
+        "feature": "CBA_overdueamount_659A_sum",
+        "kept": "CBA_debtoverdue_47A_max",
+        "abs_r": 0.9999684815751002
+      },
+      {
+        "feature": "CBA_totaldebtoverduevalue_718A_mean",
+        "kept": "CBA_totaldebtoverduevalue_718A_max",
+        "abs_r": 0.9937206945557673
+      },
+      {
+        "feature": "CBA_totaloutstanddebtvalue_668A_mean",
+        "kept": "CBA_totaloutstanddebtvalue_668A_max",
+        "abs_r": 0.9924266370819066
+      },
+      {
+        "feature": "CBA_totaldebtoverduevalue_718A_sum",
+        "kept": "CBA_totaldebtoverduevalue_718A_max",
+        "abs_r": 1.0000000000000013
+      },
+      {
+        "feature": "CBA_totaloutstanddebtvalue_668A_sum",
+        "kept": "CBA_totaloutstanddebtvalue_668A_max",
+        "abs_r": 0.999999999999983
+      },
+      {
+        "feature": "APP_creationdate_885_DAYS_min",
+        "kept": "APP_DAYS_SINCE_LAST",
+        "abs_r": 1.0000000000000002
+      },
+      {
+        "feature": "APP_tenor_203L_mean",
+        "kept": "APP_pmtnum_8L_mean",
+        "abs_r": 0.9999999999999981
+      },
+      {
+        "feature": "APP_firstnonzeroinstldate_307_DAYS_max",
+        "kept": "APP_creationdate_885_DAYS_max",
+        "abs_r": 0.9842602721423542
+      },
+      {
+        "feature": "actualdpdtolerance_344P",
+        "kept": "APP_actualdpd_943P_max",
+        "abs_r": 0.9999945726622665
+      },
+      {
+        "feature": "APP_currdebt_94A_sum",
+        "kept": "APP_currdebt_94A_max",
+        "abs_r": 0.9814485195848522
+      },
+      {
+        "feature": "APP_outstandingdebt_522A_max",
+        "kept": "currdebt_22A",
+        "abs_r": 0.985618719122273
+      },
+      {
+        "feature": "APP_outstandingdebt_522A_sum",
+        "kept": "currdebt_22A",
+        "abs_r": 0.9987321442242161
+      },
+      {
+        "feature": "sumoutstandtotal_3546847A",
+        "kept": "currdebt_22A",
+        "abs_r": 0.9930130435090292
+      },
+      {
+        "feature": "numinstpaidearly3d_3546850L",
+        "kept": "numinstlallpaidearly3d_817L",
+        "abs_r": 0.9953171966134957
+      },
+      {
+        "feature": "APP_dateactivated_425_DAYS_max",
+        "kept": "APP_approvaldate_319_DAYS_max",
+        "abs_r": 0.9922233521348717
+      },
+      {
+        "feature": "lastactivateddate_801_DAYS",
+        "kept": "APP_dateactivated_425_DAYS_min",
+        "abs_r": 0.9928985490854241
+      },
+      {
+        "feature": "lastapprdate_640_DAYS",
+        "kept": "APP_approvaldate_319_DAYS_min",
+        "abs_r": 0.9813867304261237
+      },
+      {
+        "feature": "CBA_overdueamountmax2_398A_mean",
+        "kept": "CBA_overdueamountmax2_398A_max",
+        "abs_r": 0.985046414583724
+      },
+      {
+        "feature": "CBA_overdueamountmax2_398A_sum",
+        "kept": "CBA_overdueamountmax2_398A_max",
+        "abs_r": 0.9880555001334403
+      },
+      {
+        "feature": "CBA_overdueamount_31A_sum",
+        "kept": "CBA_overdueamount_31A_max",
+        "abs_r": 0.9999865261967757
+      },
+      {
+        "feature": "CBA_overdueamountmax_35A_max",
+        "kept": "CBA_overdueamountmax2_398A_max",
+        "abs_r": 0.9867696093034212
+      },
+      {
+        "feature": "CBA_overdueamountmax_35A_mean",
+        "kept": "CBA_overdueamountmax2_398A_max",
+        "abs_r": 0.980086179637779
+      },
+      {
+        "feature": "D2CBA_pmts_overdue_1152A_max",
+        "kept": "CBA_overdueamountmax2_398A_max",
+        "abs_r": 0.9867696093034212
+      },
+      {
+        "feature": "D2CBA_pmts_dpd_303P_max",
+        "kept": "CBA_dpdmax_757P_max",
+        "abs_r": 0.9999997772605907
+      },
+      {
+        "feature": "CBA_residualamount_856A_sum",
+        "kept": "CBA_residualamount_856A_max",
+        "abs_r": 0.9997372986956206
+      },
+      {
+        "feature": "CBA_outstandingamount_354A_sum",
+        "kept": "CBA_outstandingamount_354A_max",
+        "abs_r": 1.0000000000000007
+      },
+      {
+        "feature": "CBA_outstandingamount_362A_sum",
+        "kept": "CBA_debtoutstand_525A_max",
+        "abs_r": 0.9906364383569201
+      },
+      {
+        "feature": "CBA_DPD_MAX_OLDER",
+        "kept": "CBA_dpdmax_139P_max",
+        "abs_r": 0.9989043464743587
+      },
+      {
+        "feature": "numinstpaidearlyest_4493214L",
+        "kept": "numinstpaidearly3dest_4493216L",
+        "abs_r": 0.9840280898522039
+      },
+      {
+        "feature": "numinstmatpaidtearly2d_4499204L",
+        "kept": "numinstpaidearly3dest_4493216L",
+        "abs_r": 0.9832063277003044
+      },
+      {
+        "feature": "numinstpaid_4499208L",
+        "kept": "numinstregularpaidest_4493210L",
+        "abs_r": 0.9917898316418594
+      },
+      {
+        "feature": "CBA_residualamount_488A_mean",
+        "kept": "CBA_residualamount_488A_max",
+        "abs_r": 0.9827064562677481
+      },
+      {
+        "feature": "CBA_residualamount_488A_sum",
+        "kept": "CBA_residualamount_488A_max",
+        "abs_r": 0.9999999999999978
+      },
+      {
+        "feature": "CBA_instlamount_852A_sum",
+        "kept": "CBA_instlamount_852A_max",
+        "abs_r": 0.9847392822267071
+      },
+      {
+        "feature": "DEP_CNT",
+        "kept": "DEB_CNT",
+        "abs_r": 0.9810717149544206
+      },
+      {
+        "feature": "DEP_amount_416A_sum",
+        "kept": "DEP_amount_416A_max",
+        "abs_r": 0.989290355090669
+      },
+      {
+        "feature": "DEB_openingdate_857_DAYS_min",
+        "kept": "DEP_openingdate_313_DAYS_min",
+        "abs_r": 0.9840405684264919
+      },
+      {
+        "feature": "DEB_openingdate_857_DAYS_max",
+        "kept": "DEP_openingdate_313_DAYS_max",
+        "abs_r": 0.9828877308488918
+      }
+    ],
+    "n_out": 411
+  },
+  "high_iv_audit": {
+    "threshold": 0.5,
+    "n_checked": 411,
+    "flagged": [
+      {
+        "feature": "PER0_registaddr_zipcode_184M",
+        "iv": 0.674097859464944,
+        "action": "blocked",
+        "review_reason": "未经人工核查，自动剔除"
+      },
+      {
+        "feature": "PER0_contaddr_zipcode_807M",
+        "iv": 0.6710547371952374,
+        "action": "blocked",
+        "review_reason": "未经人工核查，自动剔除"
+      }
+    ],
+    "blocked": [
+      "PER0_registaddr_zipcode_184M",
+      "PER0_contaddr_zipcode_807M"
+    ],
+    "top20_iv": {
+      "PER0_registaddr_zipcode_184M": 0.674097859464944,
+      "PER0_contaddr_zipcode_807M": 0.6710547371952374,
+      "PER0_empladdr_zipcode_114M": 0.3389892157129986,
+      "avgdpdtolclosure24_3658938P": 0.32213131454544586,
+      "D2CBA_pmts_dpd_303P_mean": 0.30868509950467077,
+      "pctinstlsallpaidlate1d_3546856L": 0.3004046958557071,
+      "CBA_dpdmax_757P_mean": 0.2979233006845396,
+      "CBA_numberofoverdueinstlmax_1151L_mean": 0.2907774818627672,
+      "D2CBA_pmts_overdue_1152A_mean": 0.2864061686824811,
+      "D2CBA_pmts_dpd_1073P_mean": 0.28261143352384105,
+      "APP_maxdpdtolerance_577P_mean": 0.2797781210824783,
+      "D2CBA_pmts_overdue_1140A_mean": 0.27959102459760027,
+      "pctinstlsallpaidlate4d_3546849L": 0.26647431451508535,
+      "CBA_dpdmax_139P_max": 0.2581620740374517,
+      "D2CBA_pmts_overdue_1140A_sum": 0.25261935407003483,
+      "CBA_dpdmax_757P_max": 0.2517003535584421,
+      "maxdbddpdtollast12m_3658940P": 0.24848320556142942,
+      "pctinstlsallpaidlate6d_3546844L": 0.24781114504868865,
+      "CBA_overdueamountmax_155A_mean": 0.2420967453096638,
+      "APP_maxdpdtolerance_577P_max": 0.2415224136997702
+    },
+    "rows_used": 200000
+  },
+  "protected_attribute_audit": {
+    "raw_columns_dropped": [
+      "sex_738L",
+      "gender_992L",
+      "maritalst_703L",
+      "familystate_447L",
+      "familystate_726L",
+      "maritalst_385M",
+      "maritalst_893M"
+    ],
+    "features_dropped": [
+      "maritalst_385M",
+      "maritalst_893M",
+      "APP_familystate_726L_mean",
+      "PER0_familystate_447L",
+      "PER0_gender_992L",
+      "PER0_maritalst_703L",
+      "PER0_sex_738L"
+    ],
+    "age_raw_columns": [
+      "birth_259D",
+      "birthdate_87D",
+      "birthdate_574D",
+      "dateofbirth_337D",
+      "dateofbirth_342D"
+    ],
+    "age_features_in_model": [
+      "DOM_EMPLOYED_AGE_RATIO",
+      "PER0_birth_259_DAYS",
+      "birthdate_574_DAYS",
+      "dateofbirth_337_DAYS"
+    ],
+    "review_not_dropped": {
+      "childnum_185L": "子女数量（家庭构成，非婚姻状况本身）",
+      "childnum_21L": "历史申请中的子女数量",
+      "lastdependentsnum_448L": "上次申请的受抚养人数",
+      "equalitydataagreement_891L": "社会人口信息（含家庭状况）是否突变的标志，非状况本身",
+      "relatedpersons_role_762T": "关联人关系类型，可能间接反映婚姻关系",
+      "relationshiptoclient_415T": "与客户的关系，可能间接反映婚姻关系",
+      "relationshiptoclient_642T": "与客户的关系，可能间接反映婚姻关系",
+      "language1_981M": "首选语言，可能是民族/籍贯的代理变量"
+    },
+    "note": "Tier 1 主流程：性别/婚姻/家庭状况在 02 阶段剔除；年龄类特征保留，仅在 05 对照 E 的 Tier 2 中剔除"
+  },
+  "missing_rate_jump_valid": [
+    {
+      "feature": "birthdate_574_DAYS",
+      "train_missing": 0.5258719801073566,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "pmtscount_423L",
+      "train_missing": 0.5533530616606426,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "pmtssum_45A",
+      "train_missing": 0.5533530616606426,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "TAXC_pmtamount_36A_mean",
+      "train_missing": 0.6238423127381868,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "TAXC_pmtamount_36A_max",
+      "train_missing": 0.6238423127381868,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "TAXC_employername_160M_nuniq",
+      "train_missing": 0.6238423127381868,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "TAXC_CNT",
+      "train_missing": 0.6238423127381868,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "TAXC_pmtamount_36A_sum",
+      "train_missing": 0.6238423127381868,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "numinstpaidearly5dobd_4499205L",
+      "train_missing": 0.6172382109724651,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "numinstregularpaidest_4493210L",
+      "train_missing": 0.6121332332877304,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "numinstpaidearly5dest_4493211L",
+      "train_missing": 0.6121332332877304,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "numinstpaidearly3dest_4493216L",
+      "train_missing": 0.6121332332877304,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "numinstunpaidmaxest_4493212L",
+      "train_missing": 0.6121332332877304,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "numinsttopaygrest_4493213L",
+      "train_missing": 0.6121332332877304,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "sumoutstandtotalest_4493215A",
+      "train_missing": 0.6121332332877304,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "mindbdtollast24m_4525191P",
+      "train_missing": 0.6949165497994668,
+      "other_missing": 0.3473729968513558
+    },
+    {
+      "feature": "avgdbdtollast24m_4525197P",
+      "train_missing": 0.6949165497994668,
+      "other_missing": 0.3473729968513558
+    },
+    {
+      "feature": "requesttype_4525192L",
+      "train_missing": 0.4892697970956616,
+      "other_missing": 0.811903754875699
+    },
+    {
+      "feature": "PER0_empl_employedtotal_800L",
+      "train_missing": 0.5966545041580804,
+      "other_missing": 0.9135062737910616
+    },
+    {
+      "feature": "PER0_empladdr_zipcode_114M",
+      "train_missing": 0.5987066349890257,
+      "other_missing": 0.9138822313078622
+    },
+    {
+      "feature": "PER0_empladdr_district_926M",
+      "train_missing": 0.5988064725969166,
+      "other_missing": 0.9139057286526623
+    },
+    {
+      "feature": "TAXC_processingdate_168_DAYS_max",
+      "train_missing": 0.6856534917423378,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "TAXC_processingdate_168_DAYS_min",
+      "train_missing": 0.6856534917423378,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "avgpmtlast12m_4525200A",
+      "train_missing": 0.724396723454506,
+      "other_missing": 0.41122703134545796
+    },
+    {
+      "feature": "PER0_empl_industry_691L",
+      "train_missing": 0.6013265922148505,
+      "other_missing": 0.9143169321866629
+    },
+    {
+      "feature": "maxlnamtstart6m_4525199A",
+      "train_missing": 0.725937966526322,
+      "other_missing": 0.4239978382442784
+    },
+    {
+      "feature": "CBA_outstandingamount_354A_max",
+      "train_missing": 0.4044242099959285,
+      "other_missing": 0.12029465670379247
+    },
+    {
+      "feature": "CBA_outstandingamount_354A_mean",
+      "train_missing": 0.4044242099959285,
+      "other_missing": 0.12029465670379247
+    },
+    {
+      "feature": "CBA_numberofinstls_229L_mean",
+      "train_missing": 0.40443278979035663,
+      "other_missing": 0.12030640537619249
+    },
+    {
+      "feature": "CBA_numberofoutstandinstls_520L_mean",
+      "train_missing": 0.4044304498464217,
+      "other_missing": 0.12030640537619249
+    },
+    {
+      "feature": "CBA_totalamount_6A_max",
+      "train_missing": 0.404403150500514,
+      "other_missing": 0.12028290803139245
+    },
+    {
+      "feature": "CBA_totalamount_6A_sum",
+      "train_missing": 0.404403150500514,
+      "other_missing": 0.12028290803139245
+    },
+    {
+      "feature": "CBA_totalamount_6A_mean",
+      "train_missing": 0.404403150500514,
+      "other_missing": 0.12028290803139245
+    },
+    {
+      "feature": "CBA_monthlyinstlamount_674A_mean",
+      "train_missing": 0.38565785963768306,
+      "other_missing": 0.10174350298416279
+    },
+    {
+      "feature": "CBA_monthlyinstlamount_674A_max",
+      "train_missing": 0.38565785963768306,
+      "other_missing": 0.10174350298416279
+    },
+    {
+      "feature": "CBA_monthlyinstlamount_674A_sum",
+      "train_missing": 0.38565785963768306,
+      "other_missing": 0.10174350298416279
+    },
+    {
+      "feature": "CBA_dateofrealrepmt_138_DAYS_min",
+      "train_missing": 0.3835714096290253,
+      "other_missing": 0.1003101649513605
+    },
+    {
+      "feature": "CBA_dateofrealrepmt_138_DAYS_max",
+      "train_missing": 0.3835714096290253,
+      "other_missing": 0.1003101649513605
+    },
+    {
+      "feature": "CBA_dpdmax_757P_max",
+      "train_missing": 0.38328827641289714,
+      "other_missing": 0.10009868884816016
+    },
+    {
+      "feature": "D2CBA_pmts_dpd_303P_mean",
+      "train_missing": 0.38328827641289714,
+      "other_missing": 0.10009868884816016
+    },
+    {
+      "feature": "CBA_dpdmax_757P_mean",
+      "train_missing": 0.38328827641289714,
+      "other_missing": 0.10009868884816016
+    },
+    {
+      "feature": "D2CBA_collater_valueofguarantee_876L_mean",
+      "train_missing": 0.38248333569927667,
+      "other_missing": 0.09932327646975891
+    },
+    {
+      "feature": "CBA_overdueamountmax_35A_sum",
+      "train_missing": 0.3832289978332119,
+      "other_missing": 0.10007519150336013
+    },
+    {
+      "feature": "D2CBA_pmts_overdue_1152A_mean",
+      "train_missing": 0.3832289978332119,
+      "other_missing": 0.10007519150336013
+    },
+    {
+      "feature": "D2CBA_pmts_overdue_1152A_sum",
+      "train_missing": 0.3832289978332119,
+      "other_missing": 0.10007519150336013
+    },
+    {
+      "feature": "CBA_lastupdate_388_DAYS_max",
+      "train_missing": 0.3844028697072418,
+      "other_missing": 0.10128530476056205
+    },
+    {
+      "feature": "CBA_lastupdate_388_DAYS_min",
+      "train_missing": 0.3844028697072418,
+      "other_missing": 0.10128530476056205
+    },
+    {
+      "feature": "CBA_dateofcredstart_181_DAYS_min",
+      "train_missing": 0.38231329977333744,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_dateofcredstart_181_DAYS_max",
+      "train_missing": 0.38231329977333744,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_numberofoverdueinstls_834L_mean",
+      "train_missing": 0.3823312393435053,
+      "other_missing": 0.09924103576295878
+    },
+    {
+      "feature": "CBA_overdueamount_31A_max",
+      "train_missing": 0.38232655945563543,
+      "other_missing": 0.09924103576295878
+    },
+    {
+      "feature": "CBA_overdueamount_31A_mean",
+      "train_missing": 0.38232655945563543,
+      "other_missing": 0.09924103576295878
+    },
+    {
+      "feature": "CBA_dateofcredend_353_DAYS_max",
+      "train_missing": 0.3822867804087414,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_dateofcredend_353_DAYS_min",
+      "train_missing": 0.3822867804087414,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_overdueamountmax2_398A_max",
+      "train_missing": 0.3822844404648065,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_numberofoverdueinstlmax_1151L_mean",
+      "train_missing": 0.3822844404648065,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_periodicityofpmts_1102L_mean",
+      "train_missing": 0.4140733588023231,
+      "other_missing": 0.13404060341181445
+    },
+    {
+      "feature": "CBA_nominalrate_498L_mean",
+      "train_missing": 0.5344065356194065,
+      "other_missing": 0.26321725645002114
+    },
+    {
+      "feature": "maxpmtlast3m_4525190A",
+      "train_missing": 0.77934094699091,
+      "other_missing": 0.5385121481272617
+    },
+    {
+      "feature": "numinstpaidlastcontr_4325080L",
+      "train_missing": 0.4783976375926033,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "CBA_numberofoverdueinstlmaxdat_148_DAYS_min",
+      "train_missing": 0.5645122542863873,
+      "other_missing": 0.3324286855585319
+    },
+    {
+      "feature": "CBA_numberofoverdueinstlmaxdat_148_DAYS_max",
+      "train_missing": 0.5645122542863873,
+      "other_missing": 0.3324286855585319
+    },
+    {
+      "feature": "DOM_EMPLOYED_AGE_RATIO",
+      "train_missing": 0.5989967880369587,
+      "other_missing": 0.8301729404577283
+    },
+    {
+      "feature": "PER0_empl_employedfrom_271_DAYS",
+      "train_missing": 0.5989967880369587,
+      "other_missing": 0.8301729404577283
+    },
+    {
+      "feature": "CBA_overdueamountmax2date_1002_DAYS_min",
+      "train_missing": 0.5671439112318869,
+      "other_missing": 0.3359885332957376
+    },
+    {
+      "feature": "CBA_overdueamountmax2date_1002_DAYS_max",
+      "train_missing": 0.5671439112318869,
+      "other_missing": 0.3359885332957376
+    },
+    {
+      "feature": "dtlastpmtallstes_4499206_DAYS",
+      "train_missing": 0.7576364070316876,
+      "other_missing": 0.5400629728840641
+    },
+    {
+      "feature": "totinstallast1m_4525188A",
+      "train_missing": 0.8045218636561468,
+      "other_missing": 0.5876568447765402
+    },
+    {
+      "feature": "TAXA_name_4527232M_nuniq",
+      "train_missing": 0.6538255743392388,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "TAXA_amount_4527230A_sum",
+      "train_missing": 0.6538255743392388,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "TAXA_CNT",
+      "train_missing": 0.6538255743392388,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "TAXA_amount_4527230A_mean",
+      "train_missing": 0.6538255743392388,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "TAXA_amount_4527230A_max",
+      "train_missing": 0.6538255743392388,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "DOM_TAX_INCOME_RATIO",
+      "train_missing": 0.6538263543205505,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "CBA_OVERDUE_SHARE",
+      "train_missing": 0.5997525899279453,
+      "other_missing": 0.4051294703698482
+    },
+    {
+      "feature": "numinstlswithdpd5_4187116L",
+      "train_missing": 0.39411129709332166,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "amtinstpaidbefduel24m_4187115A",
+      "train_missing": 0.39411129709332166,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "CBA_annualeffectiverate_199L_mean",
+      "train_missing": 0.837184361062709,
+      "other_missing": 0.6848418628694958
+    },
+    {
+      "feature": "lastapprcommoditycat_1041M",
+      "train_missing": 0.5310424762222697,
+      "other_missing": 0.6695685887494713
+    },
+    {
+      "feature": "CBA_credlmt_230A_max",
+      "train_missing": 0.701475412649113,
+      "other_missing": 0.5654870999577047
+    },
+    {
+      "feature": "CBA_credlmt_230A_mean",
+      "train_missing": 0.701475412649113,
+      "other_missing": 0.5654870999577047
+    },
+    {
+      "feature": "CBA_credlmt_230A_sum",
+      "train_missing": 0.701475412649113,
+      "other_missing": 0.5654870999577047
+    },
+    {
+      "feature": "CBA_residualamount_488A_max",
+      "train_missing": 0.7030533148425764,
+      "other_missing": 0.5680013158513088
+    },
+    {
+      "feature": "maxoutstandbalancel12m_4187113A",
+      "train_missing": 0.5244882932604935,
+      "other_missing": 0.39920813948023876
+    },
+    {
+      "feature": "CBA_numberofcontrsvalue_358L_mean",
+      "train_missing": 0.21418676808503667,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_totaldebtoverduevalue_718A_max",
+      "train_missing": 0.21418676808503667,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "CBA_totaloutstanddebtvalue_668A_max",
+      "train_missing": 0.21418676808503667,
+      "other_missing": 0.09920578974575874
+    },
+    {
+      "feature": "pmtcount_693L",
+      "train_missing": 0.8858060560868961,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "CBA_instlamount_852A_mean",
+      "train_missing": 0.7626758662862437,
+      "other_missing": 0.64999530053104
+    },
+    {
+      "feature": "CBA_instlamount_852A_max",
+      "train_missing": 0.7626758662862437,
+      "other_missing": 0.64999530053104
+    },
+    {
+      "feature": "pmtaverage_3A",
+      "train_missing": 0.8880032634418079,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "avgoutstandbalancel6m_4187114A",
+      "train_missing": 0.5696788504947421,
+      "other_missing": 0.46254523238874007
+    },
+    {
+      "feature": "APP_dtlastpmt_581_DAYS_max",
+      "train_missing": 0.48898822384215673,
+      "other_missing": 0.3843108228770149
+    },
+    {
+      "feature": "APP_dtlastpmt_581_DAYS_min",
+      "train_missing": 0.48898822384215673,
+      "other_missing": 0.3843108228770149
+    },
+    {
+      "feature": "lastrejectreasonclient_4145040M",
+      "train_missing": 0.6587792356495138,
+      "other_missing": 0.55626439212369
+    },
+    {
+      "feature": "PER0_education_927M",
+      "train_missing": 0.5183069413656849,
+      "other_missing": 0.6195309929977912
+    },
+    {
+      "feature": "D2PER_CNT",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
+      "feature": "D2PER_addres_district_368M_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
+      "feature": "D2PER_addres_zip_823M_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
+      "feature": "D2PER_empls_economicalst_849M_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
+      "feature": "D2PER_empls_employer_name_740M_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
+      "feature": "D2PER_relatedpersons_role_762T_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
+      "feature": "D2PER_conts_role_79M_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    }
+  ],
+  "missing_jump_note": "Train vs Valid，仅告警，不参与特征决策",
+  "mean_missing_rate_train": {
+    "static": 0.31143535319412263,
+    "depth1": 0.3821873416954026,
+    "depth2": 0.14042666537709758
+  }
+}

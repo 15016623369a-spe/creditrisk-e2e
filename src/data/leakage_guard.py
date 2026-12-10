@@ -30,8 +30,8 @@ def _stem_pattern(raw: str) -> re.Pattern[str]:
     return re.compile(rf"(?:^|_){re.escape(m['name'])}_{m['num']}(?:[A-Z]|_DAYS)(?:_|$)")
 
 
-def protected_features(features: list[str], raw_columns: list[str]) -> list[str]:
-    """返回由受保护原始列直接或间接派生的特征（保持输入顺序）：
+def derived_features(features: list[str], raw_columns: list[str]) -> list[str]:
+    """返回由给定原始列直接或间接派生的特征（保持输入顺序）：
     1. 名称含该列“名称_编号”词干的原始列与各级聚合列；
     2. 来源列（DOM_SOURCES）中含上述列的业务衍生特征。
     """
@@ -40,6 +40,27 @@ def protected_features(features: list[str], raw_columns: list[str]) -> list[str]
     def hit(name: str) -> bool:
         return any(p.search(name) for p in pats)
     return [f for f in features if hit(f) or any(hit(s) for s in DOM_SOURCES.get(f, ()))]
+
+
+def protected_features(features: list[str], raw_columns: list[str]) -> list[str]:
+    """受保护原始列（性别/婚姻/年龄等）的全部派生特征。"""
+    return derived_features(features, raw_columns)
+
+
+def forbidden_values(df: pd.DataFrame, features: list[str], rules: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """枚举值合规检查：按 compliance.enum_value_remediation，返回仍含被归并取值（如 HANDICAPPED*）的字符串特征及其取值。"""
+    bad: dict[str, list[str]] = {}
+    for r in rules:
+        for c in derived_features([f for f in features if f in df.columns], [r["column"]]):
+            s = df[c]
+            if pd.api.types.is_numeric_dtype(s) and not isinstance(s.dtype, pd.CategoricalDtype):
+                continue
+            vals = (s.cat.remove_unused_categories().cat.categories if isinstance(s.dtype, pd.CategoricalDtype)   # 只看实际出现的取值
+                    else s.dropna().unique())
+            hit = sorted({str(v) for v in vals if str(v).startswith(r["merge_values_prefix"])})
+            if hit:
+                bad[c] = hit
+    return bad
 
 
 def forbidden_features(df: pd.DataFrame, features: list[str], forbidden: list[str], raw_date_pattern: str) -> list[str]:
@@ -63,6 +84,9 @@ def assert_model_features(df: pd.DataFrame, features: list[str], cfg: dict[str, 
     prot = protected_features(features, (cfg.get("compliance") or {}).get("protected_attributes_dropped") or [])
     if prot:
         raise ComplianceError(f"受保护属性（性别/婚姻/家庭状况）及其衍生特征禁止入模: {prot[:20]}")
+    vals = forbidden_values(df, features, (cfg.get("compliance") or {}).get("enum_value_remediation") or [])
+    if vals:
+        raise ComplianceError(f"特征中仍含应归并的合规敏感枚举值: {vals}")
 
 
 def assert_no_overlap(ids: pd.Series, split: pd.Series) -> dict[str, int]:

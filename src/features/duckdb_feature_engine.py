@@ -30,6 +30,10 @@ RAW_DATE = re.compile(r"_\d+D$")
 WL_SUFFIX = "_WL"                                    # 未来日期白名单列在原始视图中的后缀
 
 
+def _sql_str(v: str) -> str:
+    return "'" + str(v).replace("'", "''") + "'"
+
+
 def _lit(p: Path) -> str:
     return "'" + str(p).replace("'", "''") + "'"
 
@@ -48,6 +52,7 @@ def connect(raw_dir: Path, cohort: pd.DataFrame, cfg: dict[str, Any], tmp_dir: P
     con.execute("CREATE TABLE cohort AS SELECT case_id, CAST(date_decision AS DATE) AS date_decision FROM cohort_df")
     found: dict[str, list[Path]] = {}
     whitelist = set(cfg["leakage"].get("future_date_whitelist") or {})
+    enum_rules = (cfg.get("compliance") or {}).get("enum_value_remediation") or []
     pads = ", ".join([f"NULL::VARCHAR AS {PAD}_0{s}" for s in "DMLT"] + [f"NULL::DOUBLE AS {PAD}_0{s}" for s in "PA"]
                      + [f"NULL::VARCHAR AS {PAD}_1D{WL_SUFFIX}"])
     for name, (pattern, _) in TABLES.items():
@@ -56,8 +61,14 @@ def connect(raw_dir: Path, cohort: pd.DataFrame, cfg: dict[str, Any], tmp_dir: P
             lst = "[" + ", ".join(_lit(f) for f in files) + "]"
             src = f"read_parquet({lst}, union_by_name = true)"
             # 白名单日期列改名为 *D_WL：不再匹配通用 _\d+D$ 未来置空规则，由 norm() 的白名单分支转带符号天数
-            wl = [c for c in (r[0] for r in con.execute(f"DESCRIBE SELECT * FROM {src}").fetchall()) if c in whitelist]
-            star = "*" + (" RENAME (" + ", ".join(f"{c} AS {c}{WL_SUFFIX}" for c in wl) + ")" if wl else "")
+            cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM {src}").fetchall()]
+            wl = [c for c in cols if c in whitelist]
+            # 合规枚举值归并（compliance.enum_value_remediation）：在原始视图层把被归并取值替换掉，所有下游聚合口径一致
+            fix = [r for r in enum_rules if r["column"] in cols]
+            star = "*" + (" REPLACE (" + ", ".join(
+                f"CASE WHEN starts_with(CAST({r['column']} AS VARCHAR), {_sql_str(r['merge_values_prefix'])}) "
+                f"THEN {_sql_str(r['merge_into'])} ELSE {r['column']} END AS {r['column']}" for r in fix) + ")" if fix else "")
+            star += (" RENAME (" + ", ".join(f"{c} AS {c}{WL_SUFFIX}" for c in wl) + ")" if wl else "")
             con.execute(f"CREATE VIEW raw_{name} AS SELECT {star}, {pads} FROM {src}")
             found[name] = files
     con.execute((ROOT / "sql" / "00_macros.sql").read_text(encoding="utf-8"))

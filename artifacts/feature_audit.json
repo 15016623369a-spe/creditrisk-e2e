@@ -17,7 +17,7 @@
       "n_features": 219,
       "customers": 1526659,
       "coverage": 1.0,
-      "seconds": 18.95310554200114
+      "seconds": 14.925250708998647
     },
     {
       "sql": "02_applprev_features.sql",
@@ -25,7 +25,7 @@
       "n_features": 82,
       "customers": 1221522,
       "coverage": 0.8001275988940556,
-      "seconds": 7.348444583003584
+      "seconds": 5.0870001669973135
     },
     {
       "sql": "03_credit_bureau_features.sql",
@@ -33,7 +33,7 @@
       "n_features": 229,
       "customers": 1388889,
       "coverage": 0.909757188736974,
-      "seconds": 38.34932100000151
+      "seconds": 21.135851750004804
     },
     {
       "sql": "04_tax_person_features.sql",
@@ -41,7 +41,7 @@
       "n_features": 57,
       "customers": 1526659,
       "coverage": 1.0,
-      "seconds": 17.422195957995427
+      "seconds": 8.839206332995673
     },
     {
       "sql": "05_other_depth1_features.sql",
@@ -49,7 +49,7 @@
       "n_features": 36,
       "customers": 140965,
       "coverage": 0.0923356165325721,
-      "seconds": 6.071033041000192
+      "seconds": 3.5037276670045685
     },
     {
       "sql": "06_depth2_features.sql",
@@ -57,7 +57,7 @@
       "n_features": 45,
       "customers": 1523647,
       "coverage": 0.9980270643280523,
-      "seconds": 30.4855756669931
+      "seconds": 14.509995124986744
     }
   ],
   "domain_log": {
