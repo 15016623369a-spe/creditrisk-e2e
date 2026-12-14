@@ -27,8 +27,8 @@
     "credit_bureau_b_2": 1
   },
   "references": {
-    "R0": "缺失，将在 build_references 阶段重建",
-    "R1": "缺失，将在 build_references 阶段重建",
-    "R3": "缺失，将在 build_references 阶段重建"
+    "R0": "已过期（code_hash），将在 build_references 阶段重建",
+    "R1": "已过期（code_hash），将在 build_references 阶段重建",
+    "R3": "已过期（code_hash），将在 build_references 阶段重建"
   }
 }

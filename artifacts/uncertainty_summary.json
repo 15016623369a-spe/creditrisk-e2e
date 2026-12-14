@@ -1,0 +1,1083 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "config": {
+    "n_boot": 2000,
+    "block_weeks": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "main_block_weeks": 2,
+    "ci_level": 0.95,
+    "quota_rate": 0.8,
+    "seed": 42
+  },
+  "metrics": {
+    "auc": {
+      "label": "OOT AUC",
+      "lower_is_better": false
+    },
+    "ks": {
+      "label": "OOT KS",
+      "lower_is_better": false
+    },
+    "quota_bad_rate": {
+      "label": "整段固定配额：批准客群坏账率（重采样内重新排名）",
+      "lower_is_better": true
+    },
+    "quota_bads": {
+      "label": "整段固定配额：批准客群违约笔数",
+      "lower_is_better": true
+    },
+    "weekly_quota_bad_rate": {
+      "label": "逐周配额：批准客群坏账率（各周名单固定，先汇总分子分母）",
+      "lower_is_better": true
+    },
+    "weekly_quota_bad_rate_eqw": {
+      "label": "逐周配额：各周坏账率的等权平均",
+      "lower_is_better": true
+    },
+    "frozen_approval_rate": {
+      "label": "冻结阈值：通过率",
+      "lower_is_better": false
+    },
+    "frozen_bad_rate": {
+      "label": "冻结阈值：批准客群坏账率",
+      "lower_is_better": true
+    },
+    "frozen_bads": {
+      "label": "冻结阈值：批准客群违约笔数",
+      "lower_is_better": true
+    }
+  },
+  "families": {
+    "models": {
+      "primary": [
+        "V3",
+        "V1"
+      ],
+      "comparisons": [
+        {
+          "model_a": "V3",
+          "model_b": "V1",
+          "primary": true,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.869160218537483,
+            "auc_b": 0.784253307064994,
+            "delta": 0.08490691147248908,
+            "se": 0.0029861795655431404,
+            "ci_low": 0.07905410707265506,
+            "ci_high": 0.0907597158723231,
+            "p_value": 7.842465536894336e-178,
+            "p_holm": null
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.08490691147248919,
+              "ci_low": 0.07698644292739494,
+              "ci_high": 0.09496393603296473,
+              "value_a": 0.869160218537483,
+              "value_b": 0.7842533070649939,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.15044019825227434,
+              "ci_low": 0.1331797698897354,
+              "ci_high": 0.1700011070005158,
+              "value_a": 0.583716698553751,
+              "value_b": 0.43327650030147663,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": -0.004374103426381016,
+              "ci_low": -0.0052623556506275595,
+              "ci_high": -0.003571888868274243,
+              "value_a": 0.00645924950418989,
+              "value_b": 0.010833352930570906,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": -558.0,
+              "ci_low": -664.0,
+              "ci_high": -448.97500000000014,
+              "value_a": 824.0,
+              "value_b": 1382.0,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": -0.0043584939678757055,
+              "ci_low": -0.0052138571365734545,
+              "ci_high": -0.0036896288450702095,
+              "value_a": 0.006490706844246553,
+              "value_b": 0.010849200812122258,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": -0.004619827032671211,
+              "ci_low": -0.005280296486732297,
+              "ci_high": -0.003954423759031778,
+              "value_a": 0.006940835767978701,
+              "value_b": 0.011560662800649912,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "frozen_approval_rate": {
+              "estimate": 0.11450448699054938,
+              "ci_low": 0.10757074740641683,
+              "ci_high": 0.11965750002833891,
+              "value_a": 0.9012736656611962,
+              "value_b": 0.7867691786706468,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "frozen_bad_rate": {
+              "estimate": -6.047790703438659e-05,
+              "ci_low": -0.0006720929908827475,
+              "ci_high": 0.0003517704146060911,
+              "value_a": 0.010492770564577853,
+              "value_b": 0.01055324847161224,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "frozen_bads": {
+              "estimate": 184.0,
+              "ci_low": 93.0,
+              "ci_high": 266.0,
+              "value_a": 1508.0,
+              "value_b": 1324.0,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 15,
+            "weeks_a_lower_auc": 0,
+            "weeks_evaluable": 15,
+            "worst_week": 85,
+            "worst_delta_auc": 0.06640019010554443,
+            "best_week": 83,
+            "best_delta_auc": 0.12276238142956175,
+            "weeks_a_fewer_quota_bads": 15,
+            "weeks_a_more_quota_bads": 0
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.18706278064621407,
+            "d_stability_min": 0.18074358056753836,
+            "d_stability_max": 0.18959128871785225,
+            "d_slope": -0.0023236958500406344,
+            "d_slope_min": -0.0034038844096500754,
+            "d_slope_max": -0.0014298376756469453,
+            "stability_sign_flips": false,
+            "slope_sign_flips": false
+          }
+        },
+        {
+          "model_a": "V2",
+          "model_b": "V1",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.8651141818284045,
+            "auc_b": 0.784253307064994,
+            "delta": 0.08086087476341053,
+            "se": 0.002924218505167638,
+            "ci_low": 0.0751295118103564,
+            "ci_high": 0.08659223771646465,
+            "p_value": 2.630853931518998e-168,
+            "p_holm": 1.315426965759499e-167
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.08086087476341053,
+              "ci_low": 0.07308217323596487,
+              "ci_high": 0.09084642462268361,
+              "value_a": 0.8651141818284044,
+              "value_b": 0.7842533070649939,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.1403830234223858,
+              "ci_low": 0.12305381955181259,
+              "ci_high": 0.15730754026932872,
+              "value_a": 0.5736595237238624,
+              "value_b": 0.43327650030147663,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": -0.004138936575500317,
+              "ci_low": -0.004926429148237268,
+              "ci_high": -0.0033700698958588336,
+              "value_a": 0.006694416355070589,
+              "value_b": 0.010833352930570906,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": -528.0,
+              "ci_low": -619.025,
+              "ci_high": -424.0,
+              "value_a": 854.0,
+              "value_b": 1382.0,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": -0.004131162447968519,
+              "ci_low": -0.005054845060587285,
+              "ci_high": -0.0033929475426981016,
+              "value_a": 0.006718038364153739,
+              "value_b": 0.010849200812122258,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": -0.004410663816053409,
+              "ci_low": -0.005094093386637311,
+              "ci_high": -0.003674489833291084,
+              "value_a": 0.007149998984596503,
+              "value_b": 0.011560662800649912,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 15,
+            "weeks_a_lower_auc": 0,
+            "weeks_evaluable": 15,
+            "worst_week": 86,
+            "worst_delta_auc": 0.06125909140395425,
+            "best_week": 80,
+            "best_delta_auc": 0.1184833768636413,
+            "weeks_a_fewer_quota_bads": 15,
+            "weeks_a_more_quota_bads": 0
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.17992524147704148,
+            "d_stability_min": 0.17331165144276628,
+            "d_stability_max": 0.18230813948743885,
+            "d_slope": -0.002958316032876565,
+            "d_slope_min": -0.0039856824596223705,
+            "d_slope_max": -0.0020425134064204365,
+            "stability_sign_flips": false,
+            "slope_sign_flips": false
+          }
+        },
+        {
+          "model_a": "V3",
+          "model_b": "V2",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.869160218537483,
+            "auc_b": 0.8651141818284045,
+            "delta": 0.004046036709078549,
+            "se": 0.0008632213486150738,
+            "ci_low": 0.0023541539551069097,
+            "ci_high": 0.005737919463050188,
+            "p_value": 2.7705353326619404e-06,
+            "p_holm": 1.1082141330647762e-05
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.00404603670907866,
+              "ci_low": 0.002731884328892906,
+              "ci_high": 0.0051368448082564945,
+              "value_a": 0.869160218537483,
+              "value_b": 0.8651141818284044,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.010057174829888549,
+              "ci_low": 0.006061954552189923,
+              "ci_high": 0.016138705037133938,
+              "value_a": 0.583716698553751,
+              "value_b": 0.5736595237238624,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": -0.00023516685088069943,
+              "ci_low": -0.0004117390823454446,
+              "ci_high": -0.0001243649298118259,
+              "value_a": 0.00645924950418989,
+              "value_b": 0.006694416355070589,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": -30.0,
+              "ci_low": -51.0,
+              "ci_high": -15.0,
+              "value_a": 824.0,
+              "value_b": 854.0,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": -0.00022733151990718663,
+              "ci_low": -0.0003808785422467135,
+              "ci_high": -9.696079003204473e-05,
+              "value_a": 0.006490706844246553,
+              "value_b": 0.006718038364153739,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": -0.00020916321661780188,
+              "ci_low": -0.0003837913587454521,
+              "ci_high": -8.393023989957205e-05,
+              "value_a": 0.006940835767978701,
+              "value_b": 0.007149998984596503,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 14,
+            "weeks_a_lower_auc": 1,
+            "weeks_evaluable": 15,
+            "worst_week": 82,
+            "worst_delta_auc": -0.0043681829286772444,
+            "best_week": 83,
+            "best_delta_auc": 0.008820275769428343,
+            "weeks_a_fewer_quota_bads": 11,
+            "weeks_a_more_quota_bads": 2
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.007137539169172591,
+            "d_stability_min": 0.0062338325471413825,
+            "d_stability_max": 0.009448073390373013,
+            "d_slope": 0.0006346201828359307,
+            "d_slope_min": 0.000504308220453888,
+            "d_slope_max": 0.0007723077713718295,
+            "stability_sign_flips": false,
+            "slope_sign_flips": false
+          }
+        },
+        {
+          "model_a": "V3",
+          "model_b": "V4_xgb",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.869160218537483,
+            "auc_b": 0.8677914133923591,
+            "delta": 0.0013688051451239414,
+            "se": 0.0007645314375771709,
+            "ci_low": -0.00012964893757594614,
+            "ci_high": 0.002867259227823829,
+            "p_value": 0.07339213937330258,
+            "p_holm": 0.07339213937330258
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.0013688051451239414,
+              "ci_low": 9.575906776478916e-05,
+              "ci_high": 0.0021051897233250096,
+              "value_a": 0.869160218537483,
+              "value_b": 0.8677914133923591,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.0015134611015895638,
+              "ci_low": -0.004032374609762725,
+              "ci_high": 0.008268784479767878,
+              "value_a": 0.583716698553751,
+              "value_b": 0.5822032374521614,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": -8.622784532292312e-05,
+              "ci_low": -0.00037130992919257434,
+              "ci_high": 0.00017033765643001002,
+              "value_a": 0.00645924950418989,
+              "value_b": 0.006545477349512813,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": -11.0,
+              "ci_low": -49.0,
+              "ci_high": 20.0,
+              "value_a": 824.0,
+              "value_b": 835.0,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": -0.0001254242868453442,
+              "ci_low": -0.0003663662942008945,
+              "ci_high": 0.0001597937376808732,
+              "value_a": 0.006490706844246553,
+              "value_b": 0.006616131131091897,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": -7.248592612189766e-05,
+              "ci_low": -0.00037072728732681425,
+              "ci_high": 0.00023704235958041638,
+              "value_a": 0.006940835767978701,
+              "value_b": 0.0070133216941005985,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 12,
+            "weeks_a_lower_auc": 3,
+            "weeks_evaluable": 15,
+            "worst_week": 82,
+            "worst_delta_auc": -0.0071700050408057825,
+            "best_week": 83,
+            "best_delta_auc": 0.006367156213073044,
+            "weeks_a_fewer_quota_bads": 10,
+            "weeks_a_more_quota_bads": 5
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.0018024129244433862,
+            "d_stability_min": 0.0009944539959665377,
+            "d_stability_max": 0.004192327438068855,
+            "d_slope": 0.00032944678314757213,
+            "d_slope_min": 0.00016047087621697594,
+            "d_slope_max": 0.0005254885496027723,
+            "stability_sign_flips": false,
+            "slope_sign_flips": false
+          }
+        },
+        {
+          "model_a": "V3",
+          "model_b": "V4_cat",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.869160218537483,
+            "auc_b": 0.8659589984950545,
+            "delta": 0.0032012200424285098,
+            "se": 0.0009454070822288909,
+            "ci_low": 0.0013482562105307863,
+            "ci_high": 0.005054183874326233,
+            "p_value": 0.0007089979689337949,
+            "p_holm": 0.0021269939068013846
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.003201220042428621,
+              "ci_low": 0.0019744769576986454,
+              "ci_high": 0.0039306149061398565,
+              "value_a": 0.869160218537483,
+              "value_b": 0.8659589984950544,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.007197561874427549,
+              "ci_low": 0.0009300298248052268,
+              "ci_high": 0.012226728179632579,
+              "value_a": 0.583716698553751,
+              "value_b": 0.5765191366793234,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": -0.00015677790058713295,
+              "ci_low": -0.00037916389285159476,
+              "ci_high": 0.00010125916154738812,
+              "value_a": 0.00645924950418989,
+              "value_b": 0.006616027404777023,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": -20.0,
+              "ci_low": -46.0,
+              "ci_high": 13.0,
+              "value_a": 824.0,
+              "value_b": 844.0,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": -9.406821513400793e-05,
+              "ci_low": -0.0003325932572521011,
+              "ci_high": 0.00013532902762751942,
+              "value_a": 0.006490706844246553,
+              "value_b": 0.0065847750593805605,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": -0.00013066955082299825,
+              "ci_low": -0.00038721373085005096,
+              "ci_high": 0.00012230248870694226,
+              "value_a": 0.006940835767978701,
+              "value_b": 0.007071505318801699,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 14,
+            "weeks_a_lower_auc": 1,
+            "weeks_evaluable": 15,
+            "worst_week": 82,
+            "worst_delta_auc": -0.007783870039986263,
+            "best_week": 81,
+            "best_delta_auc": 0.007024035574597964,
+            "weeks_a_fewer_quota_bads": 8,
+            "weeks_a_more_quota_bads": 5
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.004321467854557892,
+            "d_stability_min": 0.0034712465131871983,
+            "d_stability_max": 0.007253354662852929,
+            "d_slope": 5.935169217336552e-05,
+            "d_slope_min": -0.00014857258438355633,
+            "d_slope_max": 0.0002447374419801175,
+            "stability_sign_flips": false,
+            "slope_sign_flips": true
+          }
+        },
+        {
+          "model_a": "V4_rank_avg",
+          "model_b": "V3",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.8707205206691134,
+            "auc_b": 0.869160218537483,
+            "delta": 0.0015603021316303867,
+            "se": 0.0004697982282191533,
+            "ci_low": 0.0006395145243201173,
+            "ci_high": 0.002481089738940656,
+            "p_value": 0.0008962563952446266,
+            "p_holm": 0.0021269939068013846
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.0015603021316303867,
+              "ci_low": 0.0011927437885671578,
+              "ci_high": 0.0022484207531957338,
+              "value_a": 0.8707205206691134,
+              "value_b": 0.869160218537483,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.004633000454504543,
+              "ci_low": -0.0012421378185394011,
+              "ci_high": 0.008527981748578262,
+              "value_a": 0.5883496990082555,
+              "value_b": 0.583716698553751,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": -0.00014893900555777717,
+              "ci_low": -0.0003622152867599302,
+              "ci_high": 9.108415725605128e-05,
+              "value_a": 0.0063103104986321126,
+              "value_b": 0.00645924950418989,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": -19.0,
+              "ci_low": -47.0,
+              "ci_high": 12.0,
+              "value_a": 805.0,
+              "value_b": 824.0,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": -0.0001254242868453442,
+              "ci_low": -0.0003302243708942745,
+              "ci_high": 1.581261256429019e-05,
+              "value_a": 0.006365282557401208,
+              "value_b": 0.006490706844246553,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": -0.00018195937306647505,
+              "ci_low": -0.00038805620022321487,
+              "ci_high": -4.008517938391847e-05,
+              "value_a": 0.006758876394912226,
+              "value_b": 0.006940835767978701,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 14,
+            "weeks_a_lower_auc": 1,
+            "weeks_evaluable": 15,
+            "worst_week": 83,
+            "worst_delta_auc": -0.0006447071162017926,
+            "best_week": 82,
+            "best_delta_auc": 0.007848812936624983,
+            "weeks_a_fewer_quota_bads": 10,
+            "weeks_a_more_quota_bads": 4
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.004381192968870629,
+            "d_stability_min": 0.002661376125697057,
+            "d_stability_max": 0.004810772832062549,
+            "d_slope": -8.23887690349261e-05,
+            "d_slope_min": -0.00021531717399782876,
+            "d_slope_max": 1.1090774520195867e-05,
+            "stability_sign_flips": false,
+            "slope_sign_flips": true
+          }
+        }
+      ],
+      "point": {
+        "V3": {
+          "auc": 0.869160218537483,
+          "ks": 0.583716698553751,
+          "quota_bad_rate": 0.00645924950418989,
+          "quota_bads": 824.0,
+          "weekly_quota_bad_rate": 0.006490706844246553,
+          "weekly_quota_bad_rate_eqw": 0.006940835767978701,
+          "frozen_approval_rate": 0.9012736656611962,
+          "frozen_bad_rate": 0.010492770564577853,
+          "frozen_bads": 1508.0
+        },
+        "V1": {
+          "auc": 0.7842533070649939,
+          "ks": 0.43327650030147663,
+          "quota_bad_rate": 0.010833352930570906,
+          "quota_bads": 1382.0,
+          "weekly_quota_bad_rate": 0.010849200812122258,
+          "weekly_quota_bad_rate_eqw": 0.011560662800649912,
+          "frozen_approval_rate": 0.7867691786706468,
+          "frozen_bad_rate": 0.01055324847161224,
+          "frozen_bads": 1324.0
+        },
+        "V2": {
+          "auc": 0.8651141818284044,
+          "ks": 0.5736595237238624,
+          "quota_bad_rate": 0.006694416355070589,
+          "quota_bads": 854.0,
+          "weekly_quota_bad_rate": 0.006718038364153739,
+          "weekly_quota_bad_rate_eqw": 0.007149998984596503
+        },
+        "V4_xgb": {
+          "auc": 0.8677914133923591,
+          "ks": 0.5822032374521614,
+          "quota_bad_rate": 0.006545477349512813,
+          "quota_bads": 835.0,
+          "weekly_quota_bad_rate": 0.006616131131091897,
+          "weekly_quota_bad_rate_eqw": 0.0070133216941005985
+        },
+        "V4_cat": {
+          "auc": 0.8659589984950544,
+          "ks": 0.5765191366793234,
+          "quota_bad_rate": 0.006616027404777023,
+          "quota_bads": 844.0,
+          "weekly_quota_bad_rate": 0.0065847750593805605,
+          "weekly_quota_bad_rate_eqw": 0.007071505318801699
+        },
+        "V4_rank_avg": {
+          "auc": 0.8707205206691134,
+          "ks": 0.5883496990082555,
+          "quota_bad_rate": 0.0063103104986321126,
+          "quota_bads": 805.0,
+          "weekly_quota_bad_rate": 0.006365282557401208,
+          "weekly_quota_bad_rate_eqw": 0.006758876394912226
+        }
+      },
+      "consistency_check": {
+        "checked": [
+          "V1",
+          "V2",
+          "V3",
+          "V4_cat",
+          "V4_rank_avg",
+          "V4_xgb"
+        ],
+        "quota_rate": 0.8,
+        "frozen_checked": true
+      }
+    },
+    "availability": {
+      "main_level": "full",
+      "comparisons": [
+        {
+          "model_a": "V1@full",
+          "model_b": "V1@old",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.784253307064994,
+            "auc_b": 0.7842168221472083,
+            "delta": 3.648491778562857e-05,
+            "se": 0.00015470235650091928,
+            "ci_low": -0.0002667261292796491,
+            "ci_high": 0.00033969596485090625,
+            "p_value": 0.8135572592157082,
+            "p_holm": 0.9934955756479417
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 3.6484917785517545e-05,
+              "ci_low": -0.00044104803696253507,
+              "ci_high": 0.0003638791992092297,
+              "value_a": 0.7842533070649939,
+              "value_b": 0.7842168221472083,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.0006543921030846,
+              "ci_low": -0.0011342000115365234,
+              "ci_high": 0.002315383684346878,
+              "value_a": 0.43327650030147663,
+              "value_b": 0.43262210819839203,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": 7.838895029356648e-05,
+              "ci_low": -5.710604573688302e-05,
+              "ci_high": 0.00010905807855334572,
+              "value_a": 0.010833352930570906,
+              "value_b": 0.01075496398027734,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": 10.0,
+              "ci_low": -7.0,
+              "ci_high": 12.0,
+              "value_a": 1382.0,
+              "value_b": 1372.0,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": 6.271214342267253e-05,
+              "ci_low": 0.0,
+              "ci_high": 0.00011477384463974215,
+              "value_a": 0.010849200812122258,
+              "value_b": 0.010786488668699586,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": 6.62478004358983e-05,
+              "ci_low": -3.328277107111062e-05,
+              "ci_high": 0.00013300664502586933,
+              "value_a": 0.011560662800649912,
+              "value_b": 0.011494415000214014,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 9,
+            "weeks_a_lower_auc": 6,
+            "weeks_evaluable": 15,
+            "worst_week": 77,
+            "worst_delta_auc": -0.0014277279477997729,
+            "best_week": 82,
+            "best_delta_auc": 0.0013375144188693122,
+            "weeks_a_fewer_quota_bads": 2,
+            "weeks_a_more_quota_bads": 10
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.0001855965181506436,
+            "d_stability_min": -0.0001188324385367201,
+            "d_stability_max": 0.0004634699341711235,
+            "d_slope": 0.00019004769136715585,
+            "d_slope_min": 0.0001379685945165736,
+            "d_slope_max": 0.00022187379249434362,
+            "stability_sign_flips": true,
+            "slope_sign_flips": false
+          }
+        },
+        {
+          "model_a": "V2@full",
+          "model_b": "V2@old",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.8651141818284045,
+            "auc_b": 0.8646680491894974,
+            "delta": 0.0004461326389071374,
+            "se": 0.0006564483418076361,
+            "ci_low": -0.0008404824687468684,
+            "ci_high": 0.0017327477465611432,
+            "p_value": 0.49674778782397083,
+            "p_holm": 0.9934955756479417
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.0004461326389071374,
+              "ci_low": -0.0004544677327223799,
+              "ci_high": 0.00147469798350615,
+              "value_a": 0.8651141818284044,
+              "value_b": 0.8646680491894972,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.001216075027144825,
+              "ci_low": -0.004105520483320678,
+              "ci_high": 0.003736208413900238,
+              "value_a": 0.5736595237238624,
+              "value_b": 0.5724434486967176,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": 0.00010974453041099307,
+              "ci_low": -6.444869227732359e-05,
+              "ci_high": 0.0003260971501258285,
+              "value_a": 0.006694416355070589,
+              "value_b": 0.006584671824659596,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": 14.0,
+              "ci_low": -9.0,
+              "ci_high": 38.0,
+              "value_a": 854.0,
+              "value_b": 840.0,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": 7.055116135050617e-05,
+              "ci_low": -0.00010396413807248816,
+              "ci_high": 0.0002701511076676359,
+              "value_a": 0.006718038364153739,
+              "value_b": 0.006647487202803233,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": 8.610549848558045e-05,
+              "ci_low": -0.00011262788571026756,
+              "ci_high": 0.00029961421276091123,
+              "value_a": 0.007149998984596503,
+              "value_b": 0.007063893486110922,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 9,
+            "weeks_a_lower_auc": 6,
+            "weeks_evaluable": 15,
+            "worst_week": 90,
+            "worst_delta_auc": -0.0032519195179518956,
+            "best_week": 80,
+            "best_delta_auc": 0.005601806507780971,
+            "weeks_a_fewer_quota_bads": 7,
+            "weeks_a_more_quota_bads": 8
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.0024105861776323456,
+            "d_stability_min": 0.0015073123933765364,
+            "d_stability_max": 0.003258885852171045,
+            "d_slope": -0.0005248627658678185,
+            "d_slope_min": -0.0007190076728466896,
+            "d_slope_max": -0.0003980197503814084,
+            "stability_sign_flips": false,
+            "slope_sign_flips": false
+          }
+        },
+        {
+          "model_a": "V3@full",
+          "model_b": "V3@old",
+          "primary": false,
+          "n_weeks": 15,
+          "n_events": 3412,
+          "delong": {
+            "auc_a": 0.869160218537483,
+            "auc_b": 0.867703325398355,
+            "delta": 0.0014568931391280016,
+            "se": 0.0006938318073465248,
+            "ci_low": 9.700778540047954e-05,
+            "ci_high": 0.0028167784928555236,
+            "p_value": 0.03574832690955591,
+            "p_holm": 0.10724498072866773
+          },
+          "main_block_weeks": 2,
+          "block_bootstrap": {
+            "auc": {
+              "estimate": 0.0014568931391278905,
+              "ci_low": -0.00026816921138246265,
+              "ci_high": 0.002862887917449515,
+              "value_a": 0.869160218537483,
+              "value_b": 0.8677033253983552,
+              "crosses_zero": true,
+              "n_failed_resamples": 0
+            },
+            "ks": {
+              "estimate": 0.007431479667871388,
+              "ci_low": 0.0019062809340062972,
+              "ci_high": 0.014534926717739524,
+              "value_a": 0.583716698553751,
+              "value_b": 0.5762852188858796,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bad_rate": {
+              "estimate": -0.0001959723757339162,
+              "ci_low": -0.0003534410670242731,
+              "ci_high": -6.61552664940823e-06,
+              "value_a": 0.00645924950418989,
+              "value_b": 0.006655221879923806,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "quota_bads": {
+              "estimate": -25.0,
+              "ci_low": -41.024999999999956,
+              "ci_high": -1.0,
+              "value_a": 824.0,
+              "value_b": 849.0,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate": {
+              "estimate": -0.00019597544819585037,
+              "ci_low": -0.00032185559376595905,
+              "ci_high": -0.00011303680766972267,
+              "value_a": 0.006490706844246553,
+              "value_b": 0.006686682292442403,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            },
+            "weekly_quota_bad_rate_eqw": {
+              "estimate": -0.00018811101885459099,
+              "ci_low": -0.00032984125302522164,
+              "ci_high": -0.0001048441353136594,
+              "value_a": 0.006940835767978701,
+              "value_b": 0.007128946786833292,
+              "crosses_zero": false,
+              "n_failed_resamples": 0
+            }
+          },
+          "weekly": {
+            "weeks_a_higher_auc": 12,
+            "weeks_a_lower_auc": 3,
+            "weeks_evaluable": 15,
+            "worst_week": 78,
+            "worst_delta_auc": -0.005194104960460022,
+            "best_week": 83,
+            "best_delta_auc": 0.009882516045844225,
+            "weeks_a_fewer_quota_bads": 12,
+            "weeks_a_more_quota_bads": 3
+          },
+          "leave_one_week_out": {
+            "d_stability": 0.0030901246962803386,
+            "d_stability_min": 0.0017525365644861512,
+            "d_stability_max": 0.004714365222460604,
+            "d_slope": 0.0006533692230077919,
+            "d_slope_min": 0.0004057842294864335,
+            "d_slope_max": 0.0007726672399361368,
+            "stability_sign_flips": false,
+            "slope_sign_flips": false
+          }
+        }
+      ],
+      "point": {
+        "V1@full": {
+          "auc": 0.7842533070649939,
+          "ks": 0.43327650030147663,
+          "quota_bad_rate": 0.010833352930570906,
+          "quota_bads": 1382.0,
+          "weekly_quota_bad_rate": 0.010849200812122258,
+          "weekly_quota_bad_rate_eqw": 0.011560662800649912
+        },
+        "V1@old": {
+          "auc": 0.7842168221472083,
+          "ks": 0.43262210819839203,
+          "quota_bad_rate": 0.01075496398027734,
+          "quota_bads": 1372.0,
+          "weekly_quota_bad_rate": 0.010786488668699586,
+          "weekly_quota_bad_rate_eqw": 0.011494415000214014
+        },
+        "V2@full": {
+          "auc": 0.8651141818284044,
+          "ks": 0.5736595237238624,
+          "quota_bad_rate": 0.006694416355070589,
+          "quota_bads": 854.0,
+          "weekly_quota_bad_rate": 0.006718038364153739,
+          "weekly_quota_bad_rate_eqw": 0.007149998984596503
+        },
+        "V2@old": {
+          "auc": 0.8646680491894972,
+          "ks": 0.5724434486967176,
+          "quota_bad_rate": 0.006584671824659596,
+          "quota_bads": 840.0,
+          "weekly_quota_bad_rate": 0.006647487202803233,
+          "weekly_quota_bad_rate_eqw": 0.007063893486110922
+        },
+        "V3@full": {
+          "auc": 0.869160218537483,
+          "ks": 0.583716698553751,
+          "quota_bad_rate": 0.00645924950418989,
+          "quota_bads": 824.0,
+          "weekly_quota_bad_rate": 0.006490706844246553,
+          "weekly_quota_bad_rate_eqw": 0.006940835767978701
+        },
+        "V3@old": {
+          "auc": 0.8677033253983552,
+          "ks": 0.5762852188858796,
+          "quota_bad_rate": 0.006655221879923806,
+          "quota_bads": 849.0,
+          "weekly_quota_bad_rate": 0.006686682292442403,
+          "weekly_quota_bad_rate_eqw": 0.007128946786833292
+        }
+      },
+      "note": "各级别使用同一冻结算法参数重训；V3 参数在主流程级别特征上调得，比较对主流程级别有利"
+    }
+  },
+  "notes": [
+    "差值一律为 模型 a − 模型 b；区间跨零表示现有证据不足以区分方向，不能据此断言等效",
+    "只对已落盘的模型分重采样，刻画固定模型下的评估不确定性；训练过程是否稳健需跨窗口、跨种子重训",
+    "OOT 只有 15 周，块越长，可用的独立信息越少",
+    "DeLong 区间条件于这批申请并假设申请之间独立；同客户重复申请或周内相关时偏窄，因此同时给出按周分块的区间",
+    "冠军由 04 按 Valid 选出，OOT 已在此前的分析中被查看过；这些区间是事后复核，不是全新的盲测",
+    "主比较事先指定为冠军 vs 评分卡 V1，单独报告、不做多重比较校正；Holm 校正只覆盖同一组内的探索性 ΔAUC（DeLong）比较"
+  ]
+}

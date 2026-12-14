@@ -132,3 +132,25 @@ policy:
   # 冠军取满足上限且批准数最多的阈值，批准数不得少于 Valid 样本的该比例（事先规定的最小样本要求）
   frozen_rate: 0.80
   frozen_min_approved_share: 0.50
+
+# P1-2 配对比较与区间（09）：只对已落盘的模型分重采样，刻画固定模型下的评估不确定性，不重新训练
+uncertainty:
+  n_boot: {smoke: 200, dev: 1000, full: 2000}
+  block_weeks: [1, 2, 3, 4]          # 连续周移动块长度；主结果用 main_block_weeks，其余为敏感性分析
+  main_block_weeks: 2
+  ci_level: 0.95
+  quota_rate: 0.80
+  p_display_floor: 0.0001            # 报告中小于该值的 p 值显示为“< 该值”
+  primary: [champion, V1]            # 事先指定的主比较；champion = 04 按 Valid Gini Stability 选出的冠军
+  exploratory:                       # 探索性对照（不据此改选冠军）
+    - [V2, V1]
+    - [champion, V2]
+    - [champion, V4_xgb]
+    - [champion, V4_cat]
+    - [V4_rank_avg, champion]
+
+# P1-4 分群校准、误拒率与阈值附近损益（10）
+calibration_audit:
+  n_bins: 10                         # 同风险分箱：按 OOT 上 Platt 概率等频分箱
+  breakeven_multipliers: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]   # 事先规定：以盈亏平衡概率 p* 的倍数划分阈值附近分段
+  spw_reference: 1.0                 # scale_pos_weight 对照值（其余参数与特征固定为冠军 V3）

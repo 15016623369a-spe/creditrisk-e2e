@@ -24,8 +24,8 @@
       "peak_rss_gb": 7.102316544
     },
     "05_stability_and_ablation": {
-      "seconds": 869.6090786659988,
-      "peak_rss_gb": 9.18110208
+      "seconds": 904.1155342080001,
+      "peak_rss_gb": 9.928392704
     },
     "06_policy_simulation": {
       "seconds": 1.601276332999987,
@@ -36,17 +36,25 @@
       "peak_rss_gb": 7.337558016
     },
     "build_references": {
-      "seconds": 1277.1189517500025,
-      "peak_rss_gb": 9.555836928,
+      "seconds": 1224.1958864999997,
+      "peak_rss_gb": 9.500655616,
       "references": {
-        "R0": "built (missing)",
-        "R1": "built (missing)",
-        "R3": "built (missing)"
+        "R0": "built (stale: code_hash)",
+        "R1": "built (stale: code_hash)",
+        "R3": "built (stale: code_hash)"
       }
     },
     "08_availability_comparison": {
-      "seconds": 2165.657721000003,
-      "peak_rss_gb": 8.545533952
+      "seconds": 2552.218444708,
+      "peak_rss_gb": 8.350564352
+    },
+    "09_paired_uncertainty": {
+      "seconds": 542.6094789170002,
+      "peak_rss_gb": 1.374584832
+    },
+    "10_calibration_group_audit": {
+      "seconds": 627.7170563339987,
+      "peak_rss_gb": 6.539526144
     }
   },
   "hardware": {
