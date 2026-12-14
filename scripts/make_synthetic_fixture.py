@@ -116,7 +116,9 @@ def _home_credit_2024(out: Path, n: int, seed: int) -> None:
     amt = np.exp(r.normal(10.3, .8, k))
     ap = pd.DataFrame({
         "case_id": ids[ix], "num_group1": _group1(ix),
-        "creationdate_885D": _dates(dec[ix], r.integers(1, 2500, k)),
+        # 约 2% 的历史申请创建于审批日之后（审批时不可见，可用性规则应剔除）
+        "creationdate_885D": _dates(dec[ix], np.where(r.random(k) < .02, -r.integers(1, 15, k), r.integers(1, 2500, k))),
+        "dateactivated_425D": np.where(refused, None, _dates(dec[ix], np.where(r.random(k) < .03, -r.integers(1, 30, k), r.integers(1, 2300, k)))),
         "approvaldate_319D": np.where(refused, None, _dates(dec[ix], np.where(r.random(k) < .02, -r.integers(1, 60, k), r.integers(1, 2400, k)))),
         "credamount_590A": amt, "annuity_853A": amt * r.uniform(.03, .1, k),
         "actualdpd_943P": np.where(r.random(k) < np.clip(.1 + .05 * rk, 0, 1), r.integers(1, 60, k), 0).astype(float),
@@ -153,13 +155,21 @@ def _home_credit_2024(out: Path, n: int, seed: int) -> None:
         "numberofoverdueinstls_725L": np.where(act, r.poisson(np.exp(-1 + .5 * rk)), np.nan),
     })
     _write(cba, out, "train_credit_bureau_a_1", parts=2)
-    ix2 = _child(r, np.arange(k), 4, .3)
+    ix2 = _child(r, np.arange(k), 4, .3)                             # credit_bureau_a_2：还款子记录（在贷 / 结清两组，年 + 月）
     k2 = len(ix2)
+    dyear = pd.DatetimeIndex(pd.to_datetime(dec[ix[ix2]])).year.to_numpy()
+    is_act = act[ix2]
+    pyear = (dyear - r.integers(0, 4, k2) + (r.random(k2) < .05)).astype(float)   # 约 5% 记录的还款年份晚于审批年
+    pmon = r.integers(1, 13, k2).astype(float)
+    dpd = np.where(r.random(k2) < np.clip(.05 + .04 * rk[ix2], 0, 1), r.integers(1, 60, k2), 0).astype(float)
     pd.DataFrame({"case_id": cba["case_id"].to_numpy()[ix2], "num_group1": cba["num_group1"].to_numpy()[ix2],
                   "num_group2": _group1(ix2),
-                  "pmts_dpd_303P": np.where(r.random(k2) < np.clip(.05 + .04 * rk[ix2], 0, 1), r.integers(1, 60, k2), 0).astype(float),
-                  "pmts_overdue_1140A": np.where(r.random(k2) < .05, r.exponential(500, k2), 0.),
-                  "pmts_year_1139T": r.integers(2010, 2020, k2).astype(float),
+                  "pmts_year_1139T": np.where(is_act, pyear, np.nan), "pmts_month_706T": np.where(is_act, pmon, np.nan),
+                  "pmts_dpd_1073P": np.where(is_act, dpd, np.nan),
+                  "pmts_overdue_1140A": np.where(is_act & (r.random(k2) < .05), r.exponential(500, k2), np.where(is_act, 0., np.nan)),
+                  "pmts_year_507T": np.where(~is_act, pyear, np.nan), "pmts_month_158T": np.where(~is_act, pmon, np.nan),
+                  "pmts_dpd_303P": np.where(~is_act, dpd, np.nan),
+                  "pmts_overdue_1152A": np.where(~is_act & (r.random(k2) < .05), r.exponential(500, k2), np.where(~is_act, 0., np.nan)),
                   "collater_typofvalofguarant_298M": _hash_cat(r, k2, 4, .9, "g")}
                  ).to_parquet(out / "train_credit_bureau_a_2_0.parquet", index=False)
 
@@ -173,7 +183,9 @@ def _home_credit_2024(out: Path, n: int, seed: int) -> None:
     ix2 = _child(r, np.arange(k), 3, .2)
     pd.DataFrame({"case_id": cbb["case_id"].to_numpy()[ix2], "num_group1": cbb["num_group1"].to_numpy()[ix2],
                   "num_group2": _group1(ix2), "pmts_dpdvalue_108P": r.poisson(.3, len(ix2)).astype(float),
-                  "pmts_pmtsoverdue_635A": r.exponential(100, len(ix2))}).to_parquet(out / "train_credit_bureau_b_2.parquet", index=False)
+                  "pmts_pmtsoverdue_635A": r.exponential(100, len(ix2)),
+                  "pmts_date_1107D": _dates(dec[ix[ix2]], np.where(r.random(len(ix2)) < .02, -r.integers(1, 14, len(ix2)), r.integers(1, 800, len(ix2))))}
+                 ).to_parquet(out / "train_credit_bureau_b_2.parquet", index=False)
 
     for name, amt_col, date_col, cat_col, p_none in (("train_tax_registry_a_1", "amount_4527230A", "recorddate_4527225D", "name_4527232M", .7),
                                                     ("train_tax_registry_b_1", "amount_4917619A", "deductiondate_4917603D", None, .8),

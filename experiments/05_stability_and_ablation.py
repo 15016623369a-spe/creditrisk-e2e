@@ -16,15 +16,15 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 from src.data.dataset import ModelData, assert_fresh, load_model_data
-from src.data.leakage_guard import assert_model_features, derived_features, protected_features
+from src.data import references as refs
+from src.data.leakage_guard import derived_features
 from src.data.loader import load_audit_group
 from src.data.splitter import stratified_random_split
 from src.features.binning_woe import WOEBinner
 from src.features.duckdb_feature_engine import TABLES
 from src.metrics.risk_metrics import compute_csi, compute_psi, evaluate_splits, psi_by_group, univariate_proxy_auc
 from src.models.explain import tree_contributions
-from src.models.gbdt_trainer import CategoryEncoder, Fitted, fit_lgb_on, train_xgb
-from src.models.scorecard_lr import ScorecardModel
+from src.models.gbdt_trainer import CategoryEncoder, Fitted, fit_lgb_on
 from src.policy.threshold_policy import approval_parity, approve_top
 from src.utils.config import RunContext, context_from_cli
 from src.utils.plotting import C1, C2, C3, plot_hbar, save
@@ -247,81 +247,70 @@ def _tier_metrics(ev: dict[str, Any], n_features: int) -> dict[str, Any]:
 
 
 def ablation_e(ctx: RunContext, d: ModelData, s3: dict[str, Any], s4: dict[str, Any], rounds: int) -> dict[str, Any]:
-    """Tier 0 = 剔除前原版（复用 tier0 备份的指标与预测，不重训）；Tier 1 = 主流程（03/04 结果）；
-    Tier 2 = Tier 1 再剔除出生日期/年龄类特征，只重训 V1 评分卡与 XGBoost（同 04 固定参数，不跑 Optuna/CatBoost）。
-    公平性：OOT 固定通过率下按性别比较通过率与 Disparate Impact Ratio；性别列只在此处事后读取。"""
+    """合规四组对照（R0/R1/R2/R3，定义见 experiments/build_references.py）：R2 为主流程（03/04 结果），
+    R0/R1/R3 由 build_references 在同一切分、可用性规则与训练函数下重建，经 load_reference 校验后读取——缺失或过期直接报错，
+    不会沿用旧数字。公平性：OOT 固定通过率下按性别比较通过率与 Disparate Impact Ratio；性别列只在此处事后读取。"""
     cp, stab, sc = ctx.cfg["compliance"], ctx.cfg["stability"], ctx.schema
-    t0a, t0p = ctx.artifacts / "tier0", ctx.processed / "tier0"
     if ctx.dataset != "home_credit_2024":
         return {"skipped": "仅适用于 home_credit_2024"}
-    if not (t0a / "gbdt_metrics.json").exists():
-        return {"skipped": f"缺少 Tier 0 备份 {t0a}"}
-    t0s3, t0s4 = load_json(t0a / "scorecard_metrics.json"), load_json(t0a / "gbdt_metrics.json")
-    for m in (t0s3["_meta"], t0s4["_meta"]):
-        if m["mode"] != ctx.mode or m["data_source"] != ctx.data_source:
-            raise ValueError(f"Tier 0 备份与本次运行不是同一模式/数据源：{m}")
+    sp = pd.read_parquet(ctx.processed / "split.parquet")
+    depth2 = bool(s4["depth2_decision"]["used"])
     ids = d.df[sc["id"]]
-    t0 = pd.read_parquet(t0p / "preds_scorecard.parquet")[["id", "V1"]].merge(
-        pd.read_parquet(t0p / "preds_gbdt.parquet")[["id", "V4_xgb"]], on="id", validate="one_to_one").set_index("id").reindex(ids)
-    if t0.isna().any().any():
-        raise ValueError("Tier 0 预测与当前样本的 id 不一致")
     for f in ("preds_scorecard.parquet", "preds_gbdt.parquet"):
         assert_fresh(ctx.processed / f, ctx.processed / "features.parquet")
-    t1 = pd.read_parquet(ctx.processed / "preds_scorecard.parquet")[["id", "V1"]].merge(
+    main = pd.read_parquet(ctx.processed / "preds_scorecard.parquet")[["id", "V1"]].merge(
         pd.read_parquet(ctx.processed / "preds_gbdt.parquet")[["id", "V4_xgb"]], on="id", validate="one_to_one").set_index("id").reindex(ids)
-    p1 = {k: t1[k].to_numpy() for k in ("V1", "V4_xgb")}
-
-    # Tier 2：在 Tier 1 特征集上再剔除年龄类特征
-    gb_feats = d.full + (d.groups["depth2"] if s4["depth2_decision"]["used"] else [])
-    age = protected_features(gb_feats, cp["protected_attributes_age"])
-    sc_feats, xg_feats = [f for f in d.full if f not in age], [f for f in gb_feats if f not in age]
-    assert_model_features(d.df, xg_feats, ctx.cfg)
-    tr, va = d.mask("train"), d.mask("valid")
-    m2 = ScorecardModel(ctx.cfg, ctx.cfg["seed"]).fit(d.part("train"), d.part("train")["y"], sc_feats)
-    enc = CategoryEncoder(ctx.cfg["gbdt"]["max_cat_levels"]).fit(d.part("train"), xg_feats)
-    x, y = enc.transform(d.df, xg_feats), d.df["y"]
-    f2 = train_xgb(x[tr], y[tr], x[va], y[va], ctx.cfg, rounds)
-    p2 = {"V1": m2.predict_proba(d.df), "V4_xgb": f2.predict(x)}
-    p0 = {"V1": t0["V1"].to_numpy(), "V4_xgb": t0["V4_xgb"].to_numpy()}
-
+    preds = {refs.MAIN: {k: main[k].to_numpy() for k in E_MODELS}}
+    nf = {refs.MAIN: {"V1": s3["V1"]["selection_log"]["n_final"], "V4_xgb": s4["models"]["V4_xgb"]["n_input_features"]}}
+    desc = {refs.MAIN: refs.MAIN_LABEL}
+    stored, manifests = {}, {}
+    for v in refs.VARIANTS:
+        r = refs.load_reference(ctx, v, sp, refs.expected_inputs(ctx, v, sp, depth2)).set_index("id").reindex(ids)
+        preds[v] = {k: r[k].to_numpy() for k in E_MODELS}
+        stored[v] = load_json(ctx.artifacts / "references" / v / "metrics.json")
+        man = load_json(ctx.artifacts / "references" / v / "manifest.json")
+        manifests[v] = {k: man[k] for k in ("git_sha", "prediction_hash", "n_rows", "status_before_build", "stale_inputs") if k in man} | {
+            "inputs": {k: man["inputs"][k] for k in ("raw_manifest_hash", "split_hash", "feature_rules_hash", "code_hash", "model_params_hash",
+                                                     "environment_hash", "mode", "seed", "depth2_used")}}
+        nf[v] = {k: stored[v]["models"][k]["n_features"] for k in E_MODELS}
+        desc[v] = stored[v]["label"]
+    order = ["R0", "R1", refs.MAIN, "R3"]
+    y = d.df["y"]
     ev = lambda p: evaluate_splits(y, p, d.df["split"], d.df["week"], stab)            # noqa: E731
-    nf = {"tier0": {"V1": t0s3["V1"]["selection_log"]["n_final"], "V4_xgb": t0s4["models"]["V4_xgb"]["n_input_features"]},
-          "tier1": {"V1": s3["V1"]["selection_log"]["n_final"], "V4_xgb": s4["models"]["V4_xgb"]["n_input_features"]},
-          "tier2": {"V1": m2.log["n_final"], "V4_xgb": len(xg_feats)}}
-    preds = {"tier0": p0, "tier1": p1, "tier2": p2}
-    desc = {"tier0": "原版：含性别/婚姻/家庭状况与年龄（复用 Tier 0 备份，未重训）",
-            "tier1": "主流程：剔除性别与婚姻/家庭状况（保留年龄）",
-            "tier2": "严格合规消融：Tier 1 再剔除出生日期/年龄类特征"}
-    tiers = {t: {"description": desc[t], "models": {k: _tier_metrics(ev(p[k]), nf[t][k]) for k in E_MODELS}} for t, p in preds.items()}
-    # Tier 0 / Tier 1 的指标必须与各自 03/04 产物一致（校验预测文件没有错配）
-    for t, (a3, a4) in {"tier0": (t0s3, t0s4), "tier1": (s3, s4)}.items():
-        for k, ref in (("V1", a3["V1"]["oot"]["auc"]), ("V4_xgb", a4["models"]["V4_xgb"]["oot"]["auc"])):
-            if abs(tiers[t]["models"][k]["oot_auc"] - ref) > 1e-9:
+    tiers = {t: {"description": desc[t], "models": {k: _tier_metrics(ev(preds[t][k]), nf[t][k]) for k in E_MODELS}} for t in order}
+    # 读取的预测必须与各自产物的指标一致（防止错配）
+    checks = {refs.MAIN: {"V1": s3["V1"]["oot"]["auc"], "V4_xgb": s4["models"]["V4_xgb"]["oot"]["auc"]}}
+    checks |= {v: {k: stored[v]["models"][k]["oot"]["auc"] for k in E_MODELS} for v in refs.VARIANTS}
+    for t, c in checks.items():
+        for k, ref_auc in c.items():
+            if abs(tiers[t]["models"][k]["oot_auc"] - ref_auc) > 1e-9:
                 raise ValueError(f"{t} {k} OOT AUC 与产物不一致")
 
     o = d.mask("oot")
     grp = load_audit_group(ctx, ids[o])
     yo, rate = y.to_numpy()[o], cp["fairness_approval_rate"]
     fair, rows = {}, []
-    for t, p in preds.items():
+    for t in order:
         for k in E_MODELS:
-            r = approval_parity(approve_top(p[k][o], rate), grp, yo)
+            r = approval_parity(approve_top(preds[t][k][o], rate), grp, yo)
             fair[f"{t}/{k}"] = r
             rows.append({"tier": t, "model": k, **{f"approval_{g}": v["approval_rate"] for g, v in r["groups"].items()},
                          **{f"approved_bad_rate_{g}": v["approved_bad_rate"] for g, v in r["groups"].items()},
-                         "gap_pp": r["gap_pp"], "disparate_impact_ratio": r["disparate_impact_ratio"],
-                         "low_group": r["low_group"]})
+                         "gap_pp": r["gap_pp"], "disparate_impact_ratio": r["disparate_impact_ratio"], "low_group": r["low_group"]})
     pd.DataFrame(rows).to_csv(ctx.artifacts / "fairness_by_sex.csv", index=False)
     pd.DataFrame([{"tier": t, "model": k, **v} for t, b in tiers.items() for k, v in b["models"].items()]).to_csv(
         ctx.artifacts / "compliance_tiers.csv", index=False)
     base = {g: {"n": int((grp == g).sum()), "bad_rate": float(yo[grp == g].mean())} for g in sorted({v for v in grp if isinstance(v, str)})}
-    return {"tiers": tiers, "models": E_MODELS, "tier1_champion": s4["champion"],
-            "tier1_features_dropped": load_json(ctx.artifacts / "feature_audit.json")["protected_attribute_audit"]["features_dropped"],
-            "tier2_age_features_dropped": age,
+    return {"tiers": tiers, "order": order, "models": E_MODELS, "main": refs.MAIN, "main_champion": s4["champion"],
+            "main_features_dropped": load_json(ctx.artifacts / "feature_audit.json")["protected_attribute_audit"]["features_dropped"],
+            "r3_age_features_dropped": stored["R3"]["age_features_dropped"],
+            "r0_protected_features_present": stored["R0"].get("protected_features_present", []),
+            "references": manifests,
             "fairness": {"audit_column": cp["fairness_audit_column"], "source": "person_1 申请人行（num_group1 = 0），仅事后审计，未入模",
                          "split": "oot", "approval_rate": rate, "di_reference": cp["disparate_impact_reference"],
                          "oot_base_by_group": base, "results": fair},
-            "note": "Tier 2 的 V1 与 XGBoost 按与 03/04 相同的流程和固定参数重训；CatBoost 与 Optuna 未重跑。"}
+            "note": "R0/R1/R3 由 build_references 在同一切分、可用性规则与训练函数下重建，每组重新做特征构建、IV 与初筛（整条流程的净变化）；"
+                    "只训练 V1 与 XGBoost（与 03/04 同函数同固定参数），CatBoost 与 Optuna 未重跑。"}
 
 
 # ---------- 跨周期数据形态审计（解释 OOT 可分性变化的客观证据） ----------

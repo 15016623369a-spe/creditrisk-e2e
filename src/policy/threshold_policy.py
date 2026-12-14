@@ -86,3 +86,52 @@ def simulate_profit(valid: dict[str, np.ndarray], hold: dict[str, np.ndarray], s
             "oot_approval": float(m.mean()), "oot_bad_rate": float(hold["y"][m].mean()) if m.any() else None,
             "oot_profit": float(p[m].sum()), "approve_all_profit": float(p.sum()),
             "profit_per_applicant": float(p[m].sum() / len(p))}
+
+
+# ---------- 冻结阈值（只在拟合时段定阈值，之后逐笔按固定规则执行，不使用评估时段标签） ----------
+def fit_frozen_pair(y: Any, baseline: Any, challenger: Any, rate: float = 0.80, min_approved: int = 1) -> dict[str, Any]:
+    """在拟合时段（Valid）上：基线按目标通过率取完整并列分组的阈值（达到配额的最小阈值，并列分可稍超配额），
+    以基线批准客群的坏账率为上限；挑战者取满足上限、批准数不少于 min_approved 且批准人数最多的完整并列分组阈值。
+    分数越高风险越高，批准 score <= 阈值。无可行阈值时 status = "infeasible"，不自动放宽目标。"""
+    y, b, c = (np.asarray(a, dtype=float) for a in (y, baseline, challenger))
+    if y.ndim != 1 or y.shape != b.shape or y.shape != c.shape or not y.size:
+        raise ValueError("输入必须是非空、等长的一维数组")
+    if not np.isin(y, [0, 1]).all() or not np.isfinite(b).all() or not np.isfinite(c).all():
+        raise ValueError("标签或分数无效")
+    if not 0 < rate <= 1 or not 1 <= min_approved <= y.size:
+        raise ValueError("配额或最少批准数无效")
+    k = max(1, int(round(rate * y.size)))
+    base_cut = float(np.partition(b, k - 1)[k - 1])
+    accepted = b <= base_cut
+    if accepted.sum() < min_approved:
+        raise ValueError("基线批准样本不足")
+    limit = float(y[accepted].mean())
+    order = np.argsort(c, kind="stable")
+    ranked = c[order]
+    n = np.arange(1, y.size + 1)
+    at_end = np.r_[ranked[:-1] != ranked[1:], True]                     # 只在完整并列分组的末尾取阈值
+    feasible = at_end & (n >= min_approved) & (np.cumsum(y[order]) / n <= limit)
+    idx = np.flatnonzero(feasible)
+    return {"rate": rate, "min_approved": min_approved, "base_cut": base_cut, "base_fit_approved": int(accepted.sum()),
+            "target_bad_rate": limit, "challenger_cut": float(ranked[idx[-1]]) if idx.size else None,
+            "challenger_fit_approved": int(n[idx[-1]]) if idx.size else 0, "status": "ok" if idx.size else "infeasible"}
+
+
+def apply_cut(scores: Any, cut: float | None) -> np.ndarray:
+    """逐笔执行冻结阈值：只接收分数，不接收任何标签。"""
+    x = np.asarray(scores, dtype=float)
+    if x.ndim != 1 or not np.isfinite(x).all() or cut is None or not np.isfinite(cut):
+        raise ValueError("无法执行该策略（分数无效或阈值不可行）")
+    return x <= cut
+
+
+def frozen_outcomes(approved: np.ndarray, y: np.ndarray, amount: np.ndarray, groups: np.ndarray | None = None) -> pd.DataFrame:
+    """执行结果汇总（可按周分组）：申请数、批准数、违约数、通过率、批准坏账率（先汇总分子分母再相除）、批准金额、违约金额。"""
+    df = pd.DataFrame({"g": groups if groups is not None else "all", "a": approved, "y": y, "amt": amount})
+    df["bad_appr"] = df["a"] & (df["y"] == 1)
+    out = df.groupby("g").agg(n=("a", "size"), approved=("a", "sum"), bads=("bad_appr", "sum"),
+                              approved_amount=("amt", lambda s: float(s[df.loc[s.index, "a"]].sum())),
+                              default_amount=("amt", lambda s: float(s[df.loc[s.index, "bad_appr"]].sum())))
+    out["approval_rate"] = out["approved"] / out["n"]
+    out["bad_rate"] = out["bads"] / out["approved"].where(out["approved"] > 0)
+    return out.reset_index()

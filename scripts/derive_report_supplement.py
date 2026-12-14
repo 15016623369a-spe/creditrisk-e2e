@@ -4,10 +4,10 @@
 每项输入都先与已有 artifacts 交叉校验，防止把不同批次的产物拼进同一份报告：
 1. 评分卡 V0/V1 的 OOT 分数分布（P5/P25/P50/P75/P95、min/max）；先用预测文件重算 OOT AUC，必须与 scorecard_metrics.json 一致；
 2. 评分卡入模特征与 SHAP 头部特征的所属分组（static / depth1 / depth2）；
-4. 生产冠军模型的性别公平性（Tier 0 冠军 vs Tier 1 冠军，直接用已落盘预测，不重训）：对照 E 统一比较 V1 与 XGBoost，
-   冠军变化时（如 Tier 1 冠军为 LightGBM）其 DIR 在此补算；先用预测重算 OOT AUC，必须与各自 gbdt_metrics.json 一致；
 3. 高 IV 拦截特征的复核：Train 唯一取值基数、长尾占比，以及在与 02 阶段同规模的 Train 抽样上的
-   真实标签 IV、打乱标签 IV（衡量有限样本下高基数类别的“纯噪声 IV”）、长尾合并后 IV。
+   真实标签 IV、打乱标签 IV（衡量有限样本下高基数类别的“纯噪声 IV”）、长尾合并后 IV；
+4. 主流程（R2）冠军的性别公平性（直接用已落盘预测，不重训；先用预测重算 OOT AUC，必须与 gbdt_metrics.json 一致）；
+5. 残障枚举值归并前后（R1 → R2）的对照，取自对照 E。
 
 用法：python scripts/derive_report_supplement.py [--smoke | --dev | --full]
 """
@@ -96,49 +96,35 @@ def blocked_feature_review(ctx: Any, split: pd.DataFrame, fa: dict[str, Any]) ->
 
 
 def champion_fairness(ctx: Any, split: pd.DataFrame) -> dict[str, Any]:
-    t0a, t0p = ctx.artifacts / "tier0", ctx.processed / "tier0"
-    if ctx.dataset != "home_credit_2024" or not (t0a / "gbdt_metrics.json").exists():
-        return {"skipped": "无 Tier 0 备份或非 home_credit_2024"}
-    cp, out = ctx.cfg["compliance"], {}
-    sc = ctx.schema
+    """主流程（R2）冠军在 OOT 固定通过率下的性别通过率差与 DIR（由已落盘预测计算，不重训）。
+    跨组对比只在 V1 / XGBoost 上做（对照 E），各组冠军不是同一候选集，不做冠军对冠军的跨组比较。"""
+    if ctx.dataset != "home_credit_2024":
+        return {"skipped": "非 home_credit_2024"}
+    cp, sc = ctx.cfg["compliance"], ctx.schema
     oot = split[split["split"] == "oot"]
     grp = load_audit_group(ctx, oot[sc["id"]])
     y = oot[sc["target"]].to_numpy()
-    dirs = {"tier0": (t0a, t0p), "tier1": (ctx.artifacts, ctx.processed)}
-    pre_a, pre_p = ctx.artifacts / "tier1_pre_merge", ctx.processed / "tier1_pre_merge"
-    if (pre_a / "gbdt_metrics.json").exists() and (pre_p / "preds_gbdt.parquet").exists():
-        dirs["tier1_pre_merge"] = (pre_a, pre_p)                                   # 残障枚举值归并前的 Tier 1 基准
-    for tier, (art, proc) in dirs.items():
-        g4 = load_json(art / "gbdt_metrics.json")
-        champ = g4["champion"]
-        pr = pd.read_parquet(proc / "preds_gbdt.parquet")[["id", champ]].set_index("id").reindex(oot[sc["id"]])[champ].to_numpy()
-        auc = compute_auc(y, pr)
-        if abs(auc - g4["models"][champ]["oot"]["auc"]) > 1e-9:
-            raise SystemExit(f"{tier} 冠军 {champ} 的预测与 gbdt_metrics.json 不一致")
-        out[tier] = {"champion": champ, "model": g4["models"][champ]["model"], "oot_auc": auc,
-                     **approval_parity(approve_top(pr, cp["fairness_approval_rate"]), grp, y)}
-    return {"approval_rate": cp["fairness_approval_rate"], "audit_column": cp["fairness_audit_column"], **out}
+    g4 = load_json(ctx.artifacts / "gbdt_metrics.json")
+    champ = g4["champion"]
+    pr = pd.read_parquet(ctx.processed / "preds_gbdt.parquet")[["id", champ]].set_index("id").reindex(oot[sc["id"]])[champ].to_numpy()
+    auc = compute_auc(y, pr)
+    if abs(auc - g4["models"][champ]["oot"]["auc"]) > 1e-9:
+        raise SystemExit(f"冠军 {champ} 的预测与 gbdt_metrics.json 不一致")
+    return {"approval_rate": cp["fairness_approval_rate"], "audit_column": cp["fairness_audit_column"],
+            "main": {"champion": champ, "model": g4["models"][champ]["model"], "oot_auc": auc,
+                     **approval_parity(approve_top(pr, cp["fairness_approval_rate"]), grp, y)}}
 
 
-def remediation_effect(ctx: Any, cf_after: dict[str, Any]) -> dict[str, Any]:
-    """残障枚举值归并前后对比：归并前基准来自 artifacts/tier1_pre_merge（归并前的 Tier 1 全量结果备份），归并后来自本次运行。"""
-    pre = ctx.artifacts / "tier1_pre_merge"
-    if not (pre / "gbdt_metrics.json").exists() or "tier1_pre_merge" not in cf_after:
-        return {"skipped": "缺少归并前基准 artifacts/tier1_pre_merge"}
-    out: dict[str, Any] = {}
-    for tag, a in (("before", pre), ("after", ctx.artifacts)):
-        g4 = load_json(a / "gbdt_metrics.json")
-        if g4["_meta"]["mode"] != ctx.mode or g4["_meta"]["data_source"] != ctx.data_source:
-            raise SystemExit(f"{a} 与本次运行模式/数据源不一致")
-        ch = g4["champion"]
-        m = g4["models"][ch]["oot"]
-        E = load_json(a / "ablation_summary.json")["E_compliance_fairness"]
-        cf = cf_after["tier1_pre_merge"] if tag == "before" else cf_after["tier1"]
-        x, fx = E["tiers"]["tier1"]["models"]["V4_xgb"], E["fairness"]["results"]["tier1/V4_xgb"]
-        out[tag] = {"champion": ch, "champion_oot_auc": m["auc"], "champion_oot_stability": m["stability"]["stability_score"],
-                    "champion_dir": cf["disparate_impact_ratio"], "champion_gap_pp": cf["gap_pp"],
-                    "xgb_oot_auc": x["oot_auc"], "xgb_oot_stability": x["oot_stability"],
-                    "xgb_dir": fx["disparate_impact_ratio"], "xgb_gap_pp": fx["gap_pp"]}
+def remediation_effect(ab: dict[str, Any]) -> dict[str, Any]:
+    """残障枚举值归并前后：R1（剔除性别/婚姻、未归并）对 R2（主流程，已归并），两组同一切分、规则与训练函数，只差归并。"""
+    E = ab.get("E_compliance_fairness") or {}
+    if "tiers" not in E:
+        return {"skipped": "对照 E 未执行"}
+    out = {}
+    for tag, t in (("before", "R1"), ("after", E["main"])):
+        out[tag] = {"tier": t, **{f"{k}_{m}": E["tiers"][t]["models"][k][f"oot_{m}"] for k in E["models"] for m in ("auc", "stability")},
+                    **{f"{k}_dir": E["fairness"]["results"][f"{t}/{k}"]["disparate_impact_ratio"] for k in E["models"]},
+                    **{f"{k}_gap_pp": E["fairness"]["results"][f"{t}/{k}"]["gap_pp"] for k in E["models"]}}
     return out
 
 
@@ -168,8 +154,8 @@ def main() -> None:
         "scorecard_oot_score_distribution": score_distribution(pd.read_parquet(proc / "preds_scorecard.parquet"), sc),
         "feature_group": {f: gmap.get(f, "unknown") for f in need},
         "high_iv_blocked_review": blocked_feature_review(ctx, split, fa),
-        "champion_fairness": (cf := champion_fairness(ctx, split)),
-        "remediation_effect": remediation_effect(ctx, cf),
+        "champion_fairness": champion_fairness(ctx, split),
+        "remediation_effect": remediation_effect(load_json(art / "ablation_summary.json")),
         "scorecard_protected_check": scorecard_protected_check(sc, ctx.cfg),
     }, "report_supplement.json")
     print("written", art / "report_supplement.json")

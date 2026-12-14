@@ -43,19 +43,23 @@ def assert_fresh(newer: Path, *older: Path) -> None:
             raise RuntimeError(f"{newer.name} 早于上游 {o.name}，是过期产物，请重新运行生成它的阶段")
 
 
-def load_model_data(ctx: RunContext) -> ModelData:
-    f, s = ctx.processed / "features.parquet", ctx.processed / "split.parquet"
-    assert_fresh(f, s)
+def model_data_from(features: pd.DataFrame, groups: dict[str, list[str]], sp: pd.DataFrame, ctx: RunContext,
+                    cfg: dict | None = None) -> ModelData:
+    """由内存中的特征表、分组与切分组装 ModelData，并按 cfg（缺省 ctx.cfg）执行训练前硬拦截。"""
     sc = ctx.schema
-    g = load_json(ctx.processed / "feature_groups.json")
-    sp = pd.read_parquet(s)
-    df = pd.read_parquet(f).merge(sp, on=sc["id"], validate="one_to_one")
+    df = features.merge(sp, on=sc["id"], validate="one_to_one")
     df = df.rename(columns={sc["target"]: "y", sc["week"]: "week"})
     amt = sc.get("amount")
     df["amount"] = df[amt].astype("float64").fillna(df[amt].median()) if amt in df.columns else 1.0
-    d = ModelData(df, {k: g[k] for k in ("static", "depth1", "depth2")})
-    assert_model_features(df, d.full + d.groups["depth2"], ctx.cfg)      # 训练前硬拦截
+    d = ModelData(df, {k: groups[k] for k in ("static", "depth1", "depth2")})
+    assert_model_features(df, d.full + d.groups["depth2"], cfg or ctx.cfg)      # 训练前硬拦截
     return d
+
+
+def load_model_data(ctx: RunContext) -> ModelData:
+    f, s = ctx.processed / "features.parquet", ctx.processed / "split.parquet"
+    assert_fresh(f, s)
+    return model_data_from(pd.read_parquet(f), load_json(ctx.processed / "feature_groups.json"), pd.read_parquet(s), ctx)
 
 
 def save_preds(ctx: RunContext, d: ModelData, preds: dict[str, np.ndarray], name: str) -> None:

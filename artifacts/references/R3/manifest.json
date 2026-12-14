@@ -1,0 +1,27 @@
+{
+  "inputs": {
+    "variant": "R3",
+    "variant_rules": {
+      "drop_protected": true,
+      "merge_enums": true,
+      "drop_age": true,
+      "label": "主流程（R2）再剔除出生日期/年龄类特征"
+    },
+    "mode": "full",
+    "data_source": "kaggle",
+    "seed": 42,
+    "raw_manifest_hash": "18f594f6af916851",
+    "split_hash": "44a0afa42cd56dfa",
+    "feature_rules_hash": "8d66c28bc77c1a65",
+    "code_hash": "0a459428aa5699a4",
+    "model_params_hash": "9bd05aa67bc9ae4d",
+    "depth2_used": true,
+    "environment_hash": "347f16d81fd01b5b"
+  },
+  "git_sha": "ba6b117054bc5b90a8e75c621ea7625a7427b839+dirty",
+  "prediction_hash": "619ff41d2f17d5f0",
+  "n_rows": 1526659,
+  "status_before_build": "missing",
+  "stale_inputs": [],
+  "seconds": 335.9485630830022
+}

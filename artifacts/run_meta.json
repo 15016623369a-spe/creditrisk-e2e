@@ -1,39 +1,52 @@
 {
   "stages": {
     "01_data_audit_and_split": {
-      "seconds": 4.007534042000771,
-      "peak_rss_gb": 1.287094272,
+      "seconds": 3.9929536249983357,
+      "peak_rss_gb": 1.247494144,
       "n_rows": 1526659,
       "n_weeks": 92
     },
     "02_duckdb_feature_eng": {
-      "seconds": 102.33738545801316,
-      "peak_rss_gb": 7.4940416,
+      "seconds": 105.94209950000004,
+      "peak_rss_gb": 7.546404864,
       "n_features": {
         "static": 162,
-        "depth1": 219,
+        "depth1": 220,
         "depth2": 28
       }
     },
     "03_baseline_scorecard": {
-      "seconds": 125.90293125000608,
-      "peak_rss_gb": 6.93526528
+      "seconds": 125.9675634999985,
+      "peak_rss_gb": 7.098335232
     },
     "04_gbdt_benchmark": {
-      "seconds": 5106.450762791006,
-      "peak_rss_gb": 6.682034176
+      "seconds": 5081.179641832998,
+      "peak_rss_gb": 7.102316544
     },
     "05_stability_and_ablation": {
-      "seconds": 1468.1628037079936,
-      "peak_rss_gb": 8.758935552
+      "seconds": 869.6090786659988,
+      "peak_rss_gb": 9.18110208
     },
     "06_policy_simulation": {
-      "seconds": 1.5000451660016552,
-      "peak_rss_gb": 0.919584768
+      "seconds": 1.601276332999987,
+      "peak_rss_gb": 0.916733952
     },
     "07_proxy_audit": {
-      "seconds": 420.66085045799264,
-      "peak_rss_gb": 9.378725888
+      "seconds": 391.86867262500164,
+      "peak_rss_gb": 7.337558016
+    },
+    "build_references": {
+      "seconds": 1277.1189517500025,
+      "peak_rss_gb": 9.555836928,
+      "references": {
+        "R0": "built (missing)",
+        "R1": "built (missing)",
+        "R3": "built (missing)"
+      }
+    },
+    "08_availability_comparison": {
+      "seconds": 2165.657721000003,
+      "peak_rss_gb": 8.545533952
     }
   },
   "hardware": {

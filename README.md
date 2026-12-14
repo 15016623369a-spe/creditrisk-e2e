@@ -7,7 +7,7 @@
 
 ```mermaid
 flowchart LR
-  A["多层级 Parquet 关系数仓<br/>152.7 万笔申请 · 92 周<br/>最大副表 credit_bureau_a_2 1.88 亿行"] --> B["DuckDB SQL 聚合<br/>Depth 0/1/2 · 日期转相对天数<br/>入模候选 409 个特征"]
+  A["多层级 Parquet 关系数仓<br/>152.7 万笔申请 · 92 周<br/>最大副表 credit_bureau_a_2 1.88 亿行"] --> B["DuckDB SQL 聚合<br/>Depth 0/1/2 · 日期转相对天数<br/>入模候选 410 个特征"]
   B --> C["硬门禁<br/>时间列 / 原始日期 / 受保护属性<br/>残障枚举值归并"]
   C --> D["真时间切分<br/>Train ≤63 · Valid ≤76 · OOT"]
   D --> E["V0–V4 模型演进<br/>WOE 评分卡 → LightGBM / XGBoost / CatBoost"]
@@ -18,10 +18,10 @@ flowchart LR
 
 ## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）
 
-1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7842 → 冠军 V3（lgb_tuned）0.8696；OOT Gini Stability 0.5277 → 0.7163。
-2. **业务价值**：固定 80% 通过率，坏账率 1.08%（评分卡）→ 0.65%（GBDT）；坏账率持平时通过率 +11.12 个百分点。冠军原始概率 OOT 平均 4.62%、实际 2.14%，Valid 上 Platt 校准后 2.56%，再用于单笔 EV 决策。
-3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7081），模型分 PSI 由基准 0.0484 降至最低 0.0026；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7013 vs 0.6973）。
-4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后，XGBoost 的性别 DIR（80% 通过率）0.8746 → 0.9607，OOT AUC 变化 -0.0037；冠军 V3 的 DIR 0.9546；代理检测显示合规特征仍能以 AUC 0.8163 还原性别，但冠军模型分对性别的 AUC 仅 0.5357。
+1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7843 → 冠军 V3（lgb_tuned）0.8692；OOT Gini Stability 0.5279 → 0.7150。
+2. **业务价值**：固定 80% 通过率，坏账率 1.08%（评分卡）→ 0.65%（GBDT）；坏账率持平时通过率 +10.98 个百分点。冠军原始概率 OOT 平均 4.24%、实际 2.14%，Valid 上 Platt 校准后 2.57%，再用于单笔 EV 决策。
+3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7079），模型分 PSI 由基准 0.0494 降至最低 0.0012；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7008 vs 0.6967）。
+4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后（R0 → R2），XGBoost 的性别 DIR（80% 通过率）0.8766 → 0.9633，OOT AUC 变化 -0.0039；主流程冠军 V3 的 DIR 0.9557；代理检测显示合规特征仍能以 AUC 0.8168 还原性别，但冠军模型分对性别的 AUC 仅 0.5364。
 
 | OOT 逐周 Gini | 冠军 SHAP | Swap-in / Swap-out |
 |---|---|---|
@@ -60,23 +60,33 @@ bash scripts/run_all.sh --full
 
 | 脚本 | 内容 | 主要产物 |
 |---|---|---|
+| `scripts/preflight.py` | 运行前检查：依赖、原始表与必要字段、可用性规则引用的字段、配置、研究基准缓存状态 | `preflight.json` |
 | `01_data_audit_and_split.py` | 92 周违约率、多层表覆盖、未来日期审计、`WEEK_NUM` 切分 | `data_audit.json`、`weekly_bad_rate.png` |
 | `02_duckdb_feature_eng.py` | 执行 `sql/*.sql`、业务特征、时间列与受保护属性拦截、Train 初筛、高 IV 拦截 | `feature_audit.json` |
 | `03_baseline_scorecard.py` | 评分卡 V0（静态表）/ V1（+ 多表） | `scorecard_metrics.json`、`scorecard_table.csv` |
 | `04_gbdt_benchmark.py` | Depth=2 取舍、V2–V4、冠军 SHAP、模型落盘 | `gbdt_metrics.json`、`oot_weekly_gini.png`、`shap_beeswarm.png` |
+| `build_references.py` | 合规研究基准 R0/R1/R3：同一切分、可用性规则与训练函数下重建，输入清单一致时复用缓存 | `references/<组别>/manifest.json`、`metrics.json` |
 | `05_stability_and_ablation.py` | 消融 A–E：穿越危害、随机 vs 时间切分、模型阶梯、分级漂移治理（D1 CSI×SHAP / D2 时间衰减）、合规三档对照；跨周期数据形态审计 | `ablation_summary.json`、`split_profile_audit.json`、`drift_removal_before_after.png` |
-| `06_policy_simulation.py` | OOT 权衡曲线、Swap-in/out、利润敏感性、概率校准、单笔 EV 决策 | `policy_summary.json`、`swap_heat_table.png`、`calibration_curve.png` |
+| `06_policy_simulation.py` | 三种策略口径（固定配额 / Valid 冻结阈值 / 事后曲线）、Swap-in/out、利润敏感性、概率校准、单笔 EV 决策 | `policy_summary.json`、`policy_thresholds.json`、`policy_frozen_weekly.csv`、`calibration_curve.png` |
 | `07_proxy_audit.py` | 用合规特征预测性别的代理变量检测、收入类型合规审计（审计模型不落盘、不入风控模型） | `proxy_audit.json`、`proxy_audit_features.csv` |
+| `08_availability_comparison.py` | 审批时可用性规则四级别对照（冻结算法参数，只改数据规则） | `availability_audit.csv`、`feature_delta_by_split.csv`、`retrain_comparison.csv` |
 | `scripts/derive_report_supplement.py` | 由已落盘产物派生报告补充统计（不训练模型） | `report_supplement.json` |
 | `scripts/build_report.py` | 生成复盘报告与本 README 的结论区块，并自检未渲染占位符 | `reports/risk_modeling_report.md` |
 
 ## 防穿越与合规设计
 
 - **切分**：Train `WEEK_NUM ≤ 63`，Valid `64–76`（早停、调参、冠军选择、校准器拟合），OOT `≥ 77`（只做最终评估）。
+- **审批时可用性**：`configs/feature_availability.yaml` 为每张表登记事件时间与规则，在原始视图层执行——审批后才创建的历史申请及其子记录整行剔除，结果晚于审批日的状态类字段遮罩（比例特征的分子分母同步排除），审批所在月之后的征信还款期记录剔除或遮罩；无法按行验证的来源单列。规则级别 `old / applprev_rows / full / conservative`，主流程为 `full`，`08` 做四级别对照。
 - **日期**：`sql/00_macros.sql` 的 `norm()` 把所有 `*D` 日期列转为 `date_diff('day', 日期, date_decision)`，列名改为 `*_DAYS`；晚于审批日的值置为缺失并在 `01` 中按列计数（含晚于审批日超过 50 年的哨兵值）。审批时已知的合同计划到期日经业务语义核查登记为白名单，保留为负天数（剩余期限）。
 - **硬拦截**：`case_id`、`WEEK_NUM`、`MONTH`、`date_decision`、未转换的 `*_数字D` 列和 DATE/TIMESTAMP 类型列，一旦进入特征集合，直接 `LeakageError`。
 - **受保护属性**：`configs/config.yaml` 的 `compliance.protected_attributes_dropped`（性别、婚姻/家庭状况）在 02 阶段、构建业务特征与初筛之前剔除，`leakage_guard` 训练前对其及全部聚合/衍生特征做硬拦截（`ComplianceError`）。收入类型中的残障枚举值在原始视图层归并为 `OTHER`，并断言入模数据中不再出现。年龄类特征保留在主流程，仅在对照 E 的 Tier 2 中剔除；性别列只在事后公平性审计中读取。
 - **拟合边界**：分箱、WOE、IV 筛选、类别编码、初筛全部只用 Train；漂移特征识别只看 Train→Valid；校准器与决策阈值只在 Valid 上拟合。
+
+## 复现与基准
+
+- 从零运行只需版本化代码与原始数据：合规研究基准 R0/R1/R3 由 `build_references.py` 在流水线中自动重建，按原始文件、切分、规则、代码、参数、环境的内容哈希判定是否复用缓存，加载时校验预测哈希、ID、标签与切分；`tests/test_clean_run.py` 在隔离目录中用合成数据跑通整条 smoke 流水线。
+- 客户级预测与模型只保存在本地 `data/processed/`，不入库；仓库只含代码、聚合结果与图表。
+- 历史结果保存在 `artifacts/history/` 与 `reports/history/`（提交 `ba6b117`，引入可用性规则之前），当前流水线不读取它们。
 
 ## 关键工程设计与业务取舍
 
@@ -84,5 +94,6 @@ bash scripts/run_all.sh --full
 - **周度 PSI 门槛**：单周样本少于 1000 行时不计周度 PSI，避免小样本空箱造成误报。
 - **冠军选择**：按 Valid Gini Stability；Optuna 目标为 Valid AUC。15 个 OOT 周下斜率的标准误与斜率本身同量级，模型间的 Stability 差距需谨慎解读（报告第 8 节）。
 - **分箱为自研**（决策树 + 单调合并），未引入 optbinning。
+- **三种策略口径分开报告**：固定配额（OOT 内部排名）、冻结阈值（只在 Valid 拟合、逐笔执行，执行时不用任何 OOT 标签）、事后等坏账率曲线（用 OOT 标签反查，只作描述）。
 - **概率与决策分离**：GBDT 原始概率不直接用于定价；EV 决策使用在 Valid 上校准后的概率。
 - **`ieee_cis`** 为可选扩展：按交易周次比例切分，没有多表 SQL，报告模板未针对它定制。

@@ -89,54 +89,58 @@ def check_rendered(md: str, cfg: dict[str, Any]) -> None:
 
 
 GROUP_NAME = {"F": "女（F）", "M": "男（M）"}
-TIER_NAME = {"tier0": "Tier 0 原版", "tier1": "Tier 1 主流程", "tier2": "Tier 2 严格"}
+TIER_NAME = {"R0": "R0 原版（隔离审计）", "R1": "R1 剔除性别/婚姻", "R2": "R2 主流程", "R3": "R3 再剔除年龄"}
+TIER_RULES = {"R0": ("保留（仅隔离审计）", "关闭", "保留"), "R1": ("剔除", "关闭", "保留"), "R2": ("剔除", "开启", "保留"),
+              "R3": ("剔除", "开启", "剔除")}
+STEP_NAME = {("R0", "R1"): "属性剔除", ("R1", "R2"): "枚举归并", ("R2", "R3"): "年龄剔除"}
 
 
 def section_e(E: dict[str, Any], sup: dict[str, Any]) -> list[str]:
-    """对照 E：受保护属性合规与公平性治理（三档）。数值全部来自 ablation_summary.json。"""
-    L = ["### E. 受保护属性合规与公平性治理", ""]
+    """对照 E：受保护属性合规与公平性治理（R0–R3）。数值全部来自 ablation_summary.json 与 report_supplement.json。"""
+    L = ["### E. 受保护属性合规与公平性治理（R0–R3 四组对照）", ""]
     if "skipped" in E:
         return L + [f"未执行：{E['skipped']}。", ""]
-    fr = E["fairness"]
-    L += [f"- **Tier 1（主流程）** 在 02 阶段、构建业务特征与初筛之前剔除 {len(E['tier1_features_dropped'])} 个性别/婚姻/家庭状况相关特征："
-          + "、".join(f"`{f}`" for f in E["tier1_features_dropped"]) + "；`leakage_guard` 在训练前对其做硬拦截。",
-          f"- **Tier 2（严格合规消融）** 在 Tier 1 基础上再剔除 {len(E['tier2_age_features_dropped'])} 个出生日期/年龄类特征："
-          + "、".join(f"`{f}`" for f in E["tier2_age_features_dropped"]) + f"。{E['note']}",
-          f"- Tier 1 冠军为 {E['tier1_champion']}；三档统一比较 " + "、".join(f"{k}（{v}）" for k, v in E["models"].items()) + "。", "",
-          table(["档位", "模型", "入模特征数", "OOT AUC", "OOT KS", "OOT Gini Stability", "OOT 斜率", "模型分 PSI"],
+    fr, order, main = E["fairness"], E["order"], E["main"]
+    L += [table(["组别", "性别/婚姻/家庭状况", "残障枚举归并", "年龄类字段", "说明"],
+                [[TIER_NAME[t], *TIER_RULES[t], E["tiers"][t]["description"]] for t in order]), "",
+          f"- 主流程 {main} 在构建业务特征与初筛之前剔除 {len(E['main_features_dropped'])} 个性别/婚姻/家庭状况相关特征："
+          + "、".join(f"`{f}`" for f in E["main_features_dropped"]) + "；`leakage_guard` 在训练前对其做硬拦截。",
+          f"- R3 再剔除 {len(E['r3_age_features_dropped'])} 个出生日期/年龄类特征：" + "、".join(f"`{f}`" for f in E["r3_age_features_dropped"]) + "。"
+          + (f" R0 的特征表中保留了 " + "、".join(f"`{f}`" for f in E["r0_protected_features_present"]) + "（只在隔离目录中用于审计）。"
+             if E["r0_protected_features_present"] else ""),
+          f"- {E['note']}主流程冠军为 {E['main_champion']}；四组统一比较 " + "、".join(f"{k}（{v}）" for k, v in E["models"].items()) + "。",
+          "- 研究基准的来源：" + _ref_provenance(E["references"])
+          + "。完整输入清单见 `artifacts/references/<组别>/manifest.json`；客户级预测只保存在本地，未入库。", "",
+          table(["组别", "模型", "入模特征数", "OOT AUC", "OOT KS", "OOT Gini Stability", "OOT 斜率", "模型分 PSI"],
                 [[TIER_NAME[t], k, v["n_features"], f4(v["oot_auc"]), f4(v["oot_ks"]), f4(v["oot_stability"]), sg(v["oot_slope_a"]),
-                  f4(v["oot_psi_vs_train"])] for t, b in E["tiers"].items() for k, v in b["models"].items()]), ""]
+                  f4(v["oot_psi_vs_train"])] for t in order for k, v in E["tiers"][t]["models"].items()]), ""]
     groups = list(fr["oot_base_by_group"])
     L += [f"**公平性审计**：OOT 固定通过率 {pct(fr['approval_rate'], 0)}，按 `{fr['audit_column']}`（{fr['source']}）分组。"
           "Disparate Impact Ratio（DIR）= 低通过率组通过率 / 高通过率组通过率，"
           f"四五规则参考线 {fr['di_reference']}。OOT 实际违约率："
           + "、".join(f"{GROUP_NAME.get(g, g)} {pct(v['bad_rate'])}（{v['n']:,} 人）" for g, v in fr["oot_base_by_group"].items()) + "。", "",
-          table(["档位", "模型", *[f"{GROUP_NAME.get(g, g)} 通过率" for g in groups], "通过率差（pp）", "DIR",
+          table(["组别", "模型", *[f"{GROUP_NAME.get(g, g)} 通过率" for g in groups], "通过率差（pp）", "DIR",
                  *[f"{GROUP_NAME.get(g, g)} 通过客群坏账率" for g in groups]],
                 [[TIER_NAME[t], k, *[pct(r["groups"][g]["approval_rate"]) for g in groups], f"{r['gap_pp']:.2f}", f"{r['disparate_impact_ratio']:.4f}",
                   *[pct(r["groups"][g]["approved_bad_rate"]) for g in groups]]
-                 for key, r in fr["results"].items() for t, k in [key.split("/")]]), ""]
-    cf = sup.get("champion_fairness") or {}
-    if "tier1" in cf:
-        L += [f"**生产冠军模型的公平性**（`report_supplement.json`，由已落盘预测计算，未重训）：Tier 0 冠军 {cf['tier0']['champion']}"
-              f"（{cf['tier0']['model']}）DIR {cf['tier0']['disparate_impact_ratio']:.4f}、通过率差 {cf['tier0']['gap_pp']:.2f}pp；"
-              f"Tier 1 冠军 {cf['tier1']['champion']}（{cf['tier1']['model']}）DIR {cf['tier1']['disparate_impact_ratio']:.4f}、"
-              f"通过率差 {cf['tier1']['gap_pp']:.2f}pp（低通过率组："
-              + ("均为 " + GROUP_NAME.get(cf['tier1']['low_group'], cf['tier1']['low_group']) if cf['tier0']['low_group'] == cf['tier1']['low_group']
-                 else f"Tier 0 {GROUP_NAME.get(cf['tier0']['low_group'], cf['tier0']['low_group'])}、Tier 1 {GROUP_NAME.get(cf['tier1']['low_group'], cf['tier1']['low_group'])}")
-              + "）。", ""]
-    t0, t1, t2 = (E["tiers"][t]["models"] for t in ("tier0", "tier1", "tier2"))
+                 for t in order for k in E["models"] for r in [fr["results"][f"{t}/{k}"]]]), ""]
+    cf = (sup.get("champion_fairness") or {}).get("main")
+    if cf:
+        L += [f"**主流程冠军的公平性**（`report_supplement.json`，由已落盘预测计算，未重训）：{cf['champion']}（{cf['model']}）"
+              f"DIR {cf['disparate_impact_ratio']:.4f}、通过率差 {cf['gap_pp']:.2f}pp，低通过率组为 {GROUP_NAME.get(cf['low_group'], cf['low_group'])}。"
+              "各组冠军不是同一候选集，因此不做冠军对冠军的跨组比较。", ""]
     di = {key: r["disparate_impact_ratio"] for key, r in fr["results"].items()}
     lines = []
     for k in E["models"]:
-        lines.append(f"{k}：OOT AUC {f4(t0[k]['oot_auc'])} → {f4(t1[k]['oot_auc'])} → {f4(t2[k]['oot_auc'])}"
-                     f"（Tier 0→1 {sg(t1[k]['oot_auc'] - t0[k]['oot_auc'])}，Tier 1→2 {sg(t2[k]['oot_auc'] - t1[k]['oot_auc'])}），"
-                     f"DIR {di[f'tier0/{k}']:.4f} → {di[f'tier1/{k}']:.4f} → {di[f'tier2/{k}']:.4f}")
+        m = {t: E["tiers"][t]["models"][k] for t in order}
+        steps = "，".join(f"{STEP_NAME[(a_, b_)]} {sg(m[b_]['oot_auc'] - m[a_]['oot_auc'])}" for a_, b_ in zip(order, order[1:]))
+        lines.append(f"{k}：OOT AUC " + " → ".join(f4(m[t]["oot_auc"]) for t in order) + f"（{steps}），DIR "
+                     + " → ".join(f"{di[f'{t}/{k}']:.4f}" for t in order))
     chk = (sup.get("scorecard_protected_check") or {}).get("V1")
-    same_v1 = all(abs(E["tiers"][t]["models"]["V1"][m] - t1["V1"][m]) < 1e-12 for t in ("tier0", "tier2") for m in ("oot_auc", "oot_ks"))
+    same_v1 = all(abs(E["tiers"][t]["models"]["V1"][x] - E["tiers"][main]["models"]["V1"][x]) < 1e-12 for t in order for x in ("oot_auc", "oot_ks"))
     if chk and same_v1 and not chk["protected_in_features"] and not chk["age_in_features"]:
-        lines.append(f"V1 三档完全相同，因为其 {chk['n_final']} 个入模变量本就不含性别/婚姻/家庭状况或年龄类特征，剔除候选后筛选结果不变")
-    L += ["- 三档变化：" + "；".join(lines) + "。",
+        lines.append(f"V1 四组完全相同，因为其 {chk['n_final']} 个入模变量本就不含性别/婚姻/家庭状况或年龄类特征，剔除候选后筛选结果不变")
+    L += ["- 逐步变化（每一步只改变一项规则，组间差异是整条流程的净变化）：" + "；".join(lines) + "。",
           "- 剔除受保护属性后模型仍可能通过相关变量间接反映性别（代理效应），DIR 是否改善需以上表为准；"
           "`protected_attributes_review` 中的相关/代理变量未剔除，需人工复核。", ""]
     return L
@@ -178,7 +182,7 @@ def section_profile(SP: dict[str, Any]) -> list[str]:
         return []
     sp, cov = SP["splits"], SP["table_coverage"]
     L = ["**跨周期数据形态**（`split_profile_audit.json`；覆盖率 = 该段客户中在副表有至少一条记录的占比）：", "",
-         table(["切分", "周次", "样本数", "违约率", "复借客群占比", f"平均 `{SP['amount_column']}`", "中位数", *[f"`{t}` 覆盖率" for t in cov]],
+         table(["切分", "周次", "样本数", "违约率", "有历史申请记录的客户占比", f"平均 `{SP['amount_column']}`", "中位数", *[f"`{t}` 覆盖率" for t in cov]],
                [[SPLIT_NAME[s], f"{v['weeks'][0]}–{v['weeks'][1]}", f"{v['n']:,}", pct(v["bad_rate"]), pct(v["repeat_borrower_share"], 1),
                  f"{v['credamount_mean']:,.0f}", f"{v['credamount_median']:,.0f}", *[pct(cov[t][s], 1) for t in cov]] for s, v in sp.items()]), "",
          f"冠军 {SP['champion']} 的 SHAP 前 5 特征（单变量 AUC：Train 上定箱、以箱内违约率为分，Train 为样本内）：", "",
@@ -225,23 +229,20 @@ def remediation_lines(P: dict[str, Any], cfg: dict[str, Any], sup: dict[str, Any
     re_ = (sup.get("remediation_effect") or {})
     if "after" in re_:
         b0, b1 = re_["before"], re_["after"]
-        L += ["", "**归并后全量重训复核**（归并前基准 = 剔除性别/婚姻后、归并前的 Tier 1 全量结果；OOT，80% 通过率下的性别 DIR）：", "",
-              table(["对象", "归并前", "归并后", "变化"],
-                    [[f"冠军（归并前 {b0['champion']} → 归并后 {b1['champion']}）OOT AUC", f4(b0["champion_oot_auc"]), f4(b1["champion_oot_auc"]),
-                      sg(b1["champion_oot_auc"] - b0["champion_oot_auc"])],
-                     ["冠军 OOT Gini Stability", f4(b0["champion_oot_stability"]), f4(b1["champion_oot_stability"]),
-                      sg(b1["champion_oot_stability"] - b0["champion_oot_stability"])],
-                     ["冠军性别 DIR", f4(b0["champion_dir"]), f4(b1["champion_dir"]), sg(b1["champion_dir"] - b0["champion_dir"])],
-                     ["冠军性别通过率差（pp）", f"{b0['champion_gap_pp']:.2f}", f"{b1['champion_gap_pp']:.2f}", f"{b1['champion_gap_pp'] - b0['champion_gap_pp']:+.2f}"],
-                     ["XGBoost OOT AUC", f4(b0["xgb_oot_auc"]), f4(b1["xgb_oot_auc"]), sg(b1["xgb_oot_auc"] - b0["xgb_oot_auc"])],
-                     ["XGBoost OOT Gini Stability", f4(b0["xgb_oot_stability"]), f4(b1["xgb_oot_stability"]),
-                      sg(b1["xgb_oot_stability"] - b0["xgb_oot_stability"])],
-                     ["XGBoost 性别 DIR", f4(b0["xgb_dir"]), f4(b1["xgb_dir"]), sg(b1["xgb_dir"] - b0["xgb_dir"])]]), "",
-              f"- 闭环结论：发现 {pct(da['share'])} 的残障枚举值 → 归并至 `{rule['merge_into']}` → 全量重训复核：冠军 OOT AUC "
-              f"{sg(b1['champion_oot_auc'] - b0['champion_oot_auc'])}、Gini Stability {sg(b1['champion_oot_stability'] - b0['champion_oot_stability'])}、"
-              f"性别 DIR {f4(b0['champion_dir'])} → {f4(b1['champion_dir'])}"
-              + ("；XGBoost 的 OOT 指标与性别 DIR 归并前后完全一致，归并的影响集中在原生类别分裂的 LightGBM 上" if
-                 abs(b1["xgb_oot_auc"] - b0["xgb_oot_auc"]) < 1e-12 and abs(b1["xgb_dir"] - b0["xgb_dir"]) < 1e-12 else "") + "。"]
+        rows_ = []
+        for k, name in (("V1", "评分卡 V1"), ("V4_xgb", "XGBoost")):
+            rows_ += [[f"{name} OOT AUC", f4(b0[f"{k}_auc"]), f4(b1[f"{k}_auc"]), sg(b1[f"{k}_auc"] - b0[f"{k}_auc"])],
+                      [f"{name} OOT Gini Stability", f4(b0[f"{k}_stability"]), f4(b1[f"{k}_stability"]), sg(b1[f"{k}_stability"] - b0[f"{k}_stability"])],
+                      [f"{name} 性别 DIR", f4(b0[f"{k}_dir"]), f4(b1[f"{k}_dir"]), sg(b1[f"{k}_dir"] - b0[f"{k}_dir"])],
+                      [f"{name} 性别通过率差（pp）", f"{b0[f'{k}_gap_pp']:.2f}", f"{b1[f'{k}_gap_pp']:.2f}", f"{b1[f'{k}_gap_pp'] - b0[f'{k}_gap_pp']:+.2f}"]]
+        same = [n for k, n in (("V1", "评分卡 V1"), ("V4_xgb", "XGBoost")) if abs(b1[f"{k}_auc"] - b0[f"{k}_auc"]) < 1e-12 and abs(b1[f"{k}_dir"] - b0[f"{k}_dir"]) < 1e-12]
+        L += ["", f"**归并前后全量重训复核**（{b0['tier']}：剔除性别/婚姻、未归并；{b1['tier']}：主流程、已归并。两组同一切分、可用性规则与训练函数，"
+                  "只差归并；OOT，80% 通过率下的性别 DIR）：", "",
+              table(["对象", f"归并前（{b0['tier']}）", f"归并后（{b1['tier']}）", "变化"], rows_), "",
+              f"- 闭环结论：发现 {pct(da['share'])} 的残障枚举值 → 归并至 `{rule['merge_into']}` → 全量重训复核：XGBoost OOT AUC "
+              f"{sg(b1['V4_xgb_auc'] - b0['V4_xgb_auc'])}、Gini Stability {sg(b1['V4_xgb_stability'] - b0['V4_xgb_stability'])}、"
+              f"性别 DIR {f4(b0['V4_xgb_dir'])} → {f4(b1['V4_xgb_dir'])}"
+              + (f"；{'、'.join(same)} 的 OOT 指标与性别 DIR 归并前后完全一致" if same else "") + "。"]
     return L + [""]
 
 
@@ -251,7 +252,7 @@ def section_f(P: dict[str, Any], cfg: dict[str, Any], sup: dict[str, Any]) -> li
         return []
     m = P["sex_audit_model"]
     L = ["### F. 性别代理变量检测（07）", "",
-         f"用 {P['candidate_features']} 个 Tier 1 合规特征训练审计模型预测性别（{P['label']}；Train 拟合、Valid 早停、OOT 评估）。"
+         f"用 {P['candidate_features']} 个 主流程（R2）合规特征训练审计模型预测性别（{P['label']}；Train 拟合、Valid 早停、OOT 评估）。"
          f"AUC 0.5 表示不含性别信息。", "",
          table(["对象", "Train AUC", "Valid AUC", "OOT AUC"],
                [["审计模型：合规特征整体 → 性别", f4(m["train_auc"]), f4(m["valid_auc"]), f4(m["oot_auc"])],
@@ -276,6 +277,149 @@ def section_f(P: dict[str, Any], cfg: dict[str, Any], sup: dict[str, Any]) -> li
     L += [f"- 解读：合规特征整体仍可在 OOT 上以 AUC {f4(m['oot_auc'])} 还原性别，即性别信息并未随直接剔除而消失；"
           f"但冠军模型分区分性别的 AUC 只有 {f4(P['champion_score_sex_auc'])}（比审计模型低 {gap:.4f}），"
           "说明风险分数只携带了其中很少一部分。该检测只做识别、不自动剔除；是否进一步剔除或约束上述复核优先项，需结合业务必要性与合规意见决定。", ""]
+    return L
+
+
+LEVEL_DESC = {"old": "旧口径：只把晚于审批日的日期字段置空，记录本身仍参与聚合",
+              "applprev_rows": "剔除审批后才创建的历史申请，及其 applprev_2 子记录",
+              "full": "再遮罩审批/激活晚于审批日的历史申请结果字段；剔除或遮罩审批所在月之后的征信还款期记录（credit_bureau_a_2 / b_2）",
+              "conservative": "再剔除同日/同月与时间缺失或无法解析的记录（保守敏感性）"}
+AUDIT_COLS = [("rows_in_cohort", "记录数"), ("rows_kept", "保留"), ("rows_excluded", "剔除"), ("raw_future_rows", "审批后才出现"),
+              ("raw_same_day_rows", "同日"), ("raw_time_missing_rows", "时间缺失"), ("masked_result_rows", "结果字段遮罩"),
+              ("excluded_parent_missing", "父记录被剔除"), ("raw_active_future_rows", "在贷还款期晚于审批月"),
+              ("raw_closed_future_rows", "结清还款期晚于审批月"), ("masked_active_rows_kept", "在贷组遮罩"), ("masked_closed_rows_kept", "结清组遮罩")]
+
+
+def _n(v: Any) -> str:
+    return "-" if v is None or (isinstance(v, float) and v != v) else f"{int(v):,}"
+
+
+def _ref_provenance(refs_: dict[str, Any]) -> str:
+    """研究基准来源：预测哈希 + 代码内容哈希（缓存校验用的就是它）；构建时工作区含未提交修改则如实写明。"""
+    out = "；".join(f"{t} 预测哈希 `{m['prediction_hash']}`" for t, m in refs_.items())
+    by_code: dict[str, list[str]] = {}
+    for t, m in refs_.items():
+        by_code.setdefault(m["inputs"]["code_hash"], []).append(t)
+    for h, ts in by_code.items():
+        shas = {refs_[t]["git_sha"] for t in ts}
+        out += f"；{'/'.join(ts)} 的代码内容哈希 `{h}`"
+        if len(shas) == 1:
+            sha = next(iter(shas))
+            if sha.endswith("+dirty"):
+                out += f"（构建时工作区为提交 `{sha[:7]}` 加未提交修改，以内容哈希为准；preflight 用它判断基准是否需要重建）"
+            elif sha != "unknown":
+                out += f"（提交 `{sha[:7]}`）"
+    return out
+
+
+def _availability_deltas(AV: dict[str, Any]) -> dict[str, dict[str, float]]:
+    """各模型、各级别相对 old 的 OOT AUC 变化。"""
+    res = {(r["level"], r["model"]): r["oot_auc"] for r in AV["results"]}
+    models = list(dict.fromkeys(r["model"] for r in AV["results"]))
+    return {m: {lv: res[(lv, m)] - res[("old", m)] for lv in AV["levels"] if lv != "old"} for m in models}
+
+
+def _availability_reading(AV: dict[str, Any]) -> list[str]:
+    """可用性对照的解读：V3 参数来源带来的偏向、差异量级，以及审批后记录对 OOT 指标的实际影响。"""
+    main, dl = AV["main_level"], _availability_deltas(AV)
+    L = []
+    if "V3" in dl and "V2" in dl:
+        rng = lambda m: f"{sg(min(dl[m].values()))} 到 {sg(max(dl[m].values()))}"          # noqa: E731
+        L.append(f"- 解读：V3 的算法参数与 Depth=2 取舍来自 04 在主流程（`{main}`）特征上的调参，固定后套用到各级别，这一比较对 `{main}` 级有利；"
+                 f"V2 使用默认参数，没有这一偏向。相对 `old`，各级别的 OOT AUC 变化：V2 {rng('V2')}，V3 {rng('V3')}。"
+                 "本节没有给出置信区间，这些差异不能解读为修正规则提升或降低了排序能力。")
+    gb = [m for m in ("V2", "V3") if m in dl]
+    if gb and (AV.get("post_decision_payments") or {}).get("by_split"):
+        d_main = {m: dl[m][main] for m in gb}
+        if all(v >= 0 for v in d_main.values()):
+            L.append(f"- 下方诊断中的审批后逾期记录与违约强相关，但 `{main}` 级剔除或遮罩审批后记录后，GBDT 的 OOT AUC 没有下降（"
+                     + "，".join(f"{m} {sg(v)}" for m, v in d_main.items())
+                     + "）：旧口径下审批后才出现的记录整体上没有抬高 OOT 排序指标。这不能说明这些记录在审批时可见，主流程仍按不可见处理。")
+        else:
+            L.append(f"- `{main}` 级剔除或遮罩审批后记录后，GBDT 的 OOT AUC 变化 "
+                     + "，".join(f"{m} {sg(v)}" for m, v in d_main.items())
+                     + "：旧口径下审批后才出现的记录抬高了 OOT 排序指标，旧口径的数字偏乐观。")
+    return L
+
+
+def section_availability(AV: dict[str, Any]) -> list[str]:
+    """审批时可用性规则与四级别对照（数值全部来自 availability_comparison.json）。"""
+    if not AV:
+        return []
+    main = AV["main_level"]
+    L = ["### 审批时可用性规则与对照", "",
+         "规则登记在 `configs/feature_availability.yaml`，在原始视图层执行（原始数据 `src_<表>` 只用于审计，特征 SQL 只读处理后的 `raw_<表>`），"
+         f"后一级包含前一级。主流程使用 `{main}` 级。", "",
+         table(["级别", "规则"], [[f"`{lv}`" + ("（主流程）" if lv == main else ""), LEVEL_DESC.get(lv, "-")] for lv in AV["levels"]]), ""]
+    rows = [r for r in AV["audit"] if r["level"] in (main, "conservative")]
+    cols = [c for c in AUDIT_COLS if any(r.get(c[0]) is not None and r.get(c[0]) == r.get(c[0]) for r in rows)]
+    L += [f"逐表处理计数（`availability_audit.csv`；“审批后才出现”“同日”“时间缺失”是原始计数，与级别无关；剔除与遮罩随级别变化）：", "",
+          table(["表", "级别", *[n for _, n in cols]], [[f"`{r['table']}`", f"`{r['level']}`", *[_n(r.get(c)) for c, _ in cols]] for r in rows]), ""]
+    res = {(r["level"], r["model"]): r for r in AV["results"]}
+    models = list(dict.fromkeys(r["model"] for r in AV["results"]))
+    L += [f"冻结算法参数后的重训对照（`retrain_comparison.csv`；{AV['frozen']['note']}）：", "",
+          table(["级别", "模型", "特征数", "Valid AUC", "OOT AUC", "OOT KS", "OOT Gini Stability", "OOT 模型分 PSI", "OOT 80% 配额违约数"],
+                [[f"`{lv}`", m, r["n_features"], f4(r["valid_auc"]), f4(r["oot_auc"]), f4(r["oot_ks"]), f4(r["oot_stability"]),
+                  f4(r["oot_psi_vs_train"]), f"{r['oot_quota80_bads']:,}"] for lv in AV["levels"] for m in models for r in [res[(lv, m)]]]), ""]
+    ch = AV.get("n_features_changed_vs_old") or {}
+    if ch:
+        L += ["- 相对 `old` 级别取值发生变化的特征数：" + "；".join(f"`{lv}` {n} 个" for lv, n in ch.items())
+              + "（逐特征、逐切分的变化比例见 `feature_delta_by_split.csv`）。"]
+    for m in models:
+        a_, b_ = res[("old", m)], res[(main, m)]
+        L += [f"- {m}：OOT AUC `old` {f4(a_['oot_auc'])} → `{main}` {f4(b_['oot_auc'])}（{sg(b_['oot_auc'] - a_['oot_auc'])}），"
+              f"80% 配额违约数 {a_['oot_quota80_bads']:,} → {b_['oot_quota80_bads']:,}。"]
+    L += _availability_reading(AV)
+    pdp = AV.get("post_decision_payments") or {}
+    if "by_split" in pdp:
+        dr = pdp["default_rate"]
+        L += [f"- 诊断（{pdp['table']}，旧口径下会进入特征）：含“还款年月晚于审批所在月且有逾期天数记录”的申请占比 "
+              + "、".join(f"{SPLIT_NAME[k]} {pct(v['share_with_future_dpd_obs'], 1)}" for k, v in pdp["by_split"].items() if k in SPLIT_NAME)
+              + f"；其中逾期天数 > 0 的 {int(dr['n_future_dpd_positive']):,} 笔申请违约率 {pct(dr['future_dpd_positive'])}，其余申请 {pct(dr['others'])}。"
+              f"{pdp['note']}。"]
+    L += ["", "无法按行验证可用性的来源（不做行级过滤，日期字段仍按通用规则置空；结论对这些来源的依赖需另作敏感性分析）：", "",
+          table(["来源", "原因"], [[f"`{k}`", v] for k, v in AV["unverified"].items()]), "",
+          f"> {AV['old_level_note']}", ""]
+    return L
+
+
+def section_policy_views(po: dict[str, Any]) -> list[str]:
+    """三种策略口径与冻结阈值回测（数值全部来自 policy_summary.json 与 policy_thresholds.json）。"""
+    fz = po.get("frozen_threshold")
+    if not fz:
+        return []
+    sw80 = next((s_ for s_ in po["swap"] if abs(s_["approval_rate"] - 0.8) < 1e-9), po["swap"][0])
+    L = ["### 三种策略口径", "",
+         table(["口径", "决策规则何时确定", "执行时是否用到评估期标签", "结果（冠军 vs 评分卡，OOT）"],
+               [["固定配额", "OOT 全部分数到齐后，各取低风险 80%", "否（排名只用分数）",
+                 f"坏账率 {pct(sw80['same_approval']['base_bad_rate'])} → {pct(sw80['same_approval']['challenger_bad_rate'])}"],
+                ["冻结阈值", "只在 Valid 上拟合，之后逐笔按固定阈值执行", "否",
+                 (f"通过率 {pct(fz['oot_overall']['lr']['approval_rate'])} → {pct(fz['oot_overall']['gbdt']['approval_rate'])}，坏账率 "
+                  f"{pct(fz['oot_overall']['lr']['bad_rate'])} → {pct(fz['oot_overall']['gbdt']['bad_rate'])}") if fz["status"] == "ok" else "不可行"],
+                ["事后等坏账率曲线", "用 OOT 标签反查满足目标坏账率的最大通过率", "是（仅作描述）",
+                 f"通过率 {pct(sw80['same_bad_rate']['base_approval'])} → {pct(sw80['same_bad_rate']['challenger_approval'])}"]]), ""]
+    thr = fz["thresholds"]
+    cc = "-" if thr["challenger_cut"] is None else f"{thr['challenger_cut']:.8f}"
+    L += ["### 冻结阈值回测", "",
+          f"{thr['rule']}。拟合窗口 WEEK_NUM {thr['fit_weeks'][0]}–{thr['fit_weeks'][1]}，{thr['score_scale']}；{thr['tie_policy']}；{thr['min_approved_rule']}。"
+          f"完整精度阈值见 `policy_thresholds.json`：评分卡 {thr['base_cut']:.8f}、冠军 {cc}，"
+          f"Valid 上的坏账率上限 {pct(thr['target_bad_rate'], 4)}。", ""]
+    if fz["status"] != "ok":
+        return L + [f"- {fz['note']}。", ""]
+    o, d = fz["oot_overall"], fz["delta"]
+    L += [table(["模型", "OOT 批准数", "通过率", "批准客群违约笔数", "坏账率", "批准金额", "违约金额"],
+                [[n, f"{int(o[k]['approved']):,}", pct(o[k]["approval_rate"]), f"{int(o[k]['bads']):,}", pct(o[k]["bad_rate"], 4),
+                  f"{o[k]['approved_amount']:,.0f}", f"{o[k]['default_amount']:,.0f}"] for k, n in (("lr", "评分卡 V1"), ("gbdt", "冠军"))]), "",
+          f"- 冠军相对评分卡：通过率 {d['approval_rate_pp']:+.2f} 个百分点，批准数 {d['approved']:+,}，批准客群违约笔数 {d['bads']:+,}，"
+          f"坏账率 {d['bad_rate_pp']:+.4f} 个百分点，违约金额 {d['default_amount']:+,.0f}。"
+          + ("坏账率更低但违约笔数更多：若风险预算按违约总笔数或损失金额定义，不能只用坏账率下降说明满足预算。" if d["bads"] > 0 and d["bad_rate_pp"] < 0 else ""),
+          f"- 逐周（`policy_frozen_weekly.csv`，{fz['n_weeks']} 周）：冠军坏账率高于同周评分卡的周次 "
+          + ("、".join(str(w) for w in fz["weeks_exceeding_same_week_baseline"]) or "无")
+          + "；超过 Valid 上限的周次：评分卡 " + ("、".join(str(w) for w in fz["weeks_exceeding_valid_limit"]["lr"]) or "无")
+          + "，冠军 " + ("、".join(str(w) for w in fz["weeks_exceeding_valid_limit"]["gbdt"]) or "无") + "。整段满足约束不代表逐周满足。",
+          f"- 换入 {fz['swap']['swap_in']['n']:,} 笔（坏账率 {pct(fz['swap']['swap_in']['bad_rate'])}）、换出 {fz['swap']['swap_out']['n']:,} 笔"
+          f"（坏账率 {pct(fz['swap']['swap_out']['bad_rate'])}）；换入 − 换出 = 净增批准数。",
+          f"- {fz['note']}。", ""]
     return L
 
 
@@ -312,22 +456,35 @@ def build(art: Path, mode: str) -> str:
           f"Gini Stability {f4(v1['oot_stability'])}；冠军 GBDT {champ}（{c['model']}，{s4['champion_rule']}）：AUC {f4(c['oot_auc'])}、"
           f"KS {f4(c['oot_ks'])}、Gini Stability {f4(c['oot_stability'])}，逐周 Gini 斜率 {sg(c['oot_slope_a'])}。",
           f"- 多表 SQL 特征使评分卡 OOT Gini Stability 从 {f4(ld['V0']['oot_stability'])}（V0）变为 {f4(v1['oot_stability'])}（V1）。"]
-    L += [f"- 通过率固定 {pct(s['approval_rate'], 0)}：坏账率 {pct(s['same_approval']['base_bad_rate'])} → {pct(s['same_approval']['challenger_bad_rate'])}"
-          f"（{pp(s['same_approval']['abs_change'])}）；坏账率锚定评分卡水平时，通过率 {pct(s['same_bad_rate']['base_approval'])} → "
-          f"{pct(s['same_bad_rate']['challenger_approval'])}（{pp(s['same_bad_rate']['abs_change'])}）。" for s in po["swap"]]
+    AV = load_json(art / "availability_comparison.json") if (art / "availability_comparison.json").exists() else {}
+    if AV:
+        r = {(x["level"], x["model"]): x for x in AV["results"]}
+        mn_ = AV["main_level"]
+        L += [f"- 审批时可用性（第 3 节）：主流程按 `{mn_}` 级规则剔除或遮罩审批后才出现的记录与字段；冻结参数重训对照中，OOT AUC 由旧口径变为 `{mn_}` 口径："
+              + "，".join(f"{m} {f4(r[('old', m)]['oot_auc'])} → {f4(r[(mn_, m)]['oot_auc'])}（{sg(r[(mn_, m)]['oot_auc'] - r[('old', m)]['oot_auc'])}）"
+                         for m in ("V1", "V2", "V3") if ("old", m) in r)
+              + f"。V3 的参数在 `{mn_}` 特征上调得，比较对 `{mn_}` 有利；差异小且未给置信区间，修正口径没有带来可见的性能损失，但也不能说明带来了提升。"]
+    sw80 = next((s for s in po["swap"] if abs(s["approval_rate"] - 0.8) < 1e-9), po["swap"][0])
+    L += [f"- 策略口径一（固定配额，OOT 内部排名）：通过率固定 {pct(s['approval_rate'], 0)}，坏账率 {pct(s['same_approval']['base_bad_rate'])}（评分卡）→ "
+          f"{pct(s['same_approval']['challenger_bad_rate'])}（冠军）（{pp(s['same_approval']['abs_change'])}）。" for s in po["swap"]]
+    fz = po.get("frozen_threshold") or {}
+    if fz.get("status") == "ok":
+        o = fz["oot_overall"]
+        L += [f"- 策略口径二（冻结阈值，只在 Valid 拟合、逐笔应用到 OOT）：评分卡通过率 {pct(o['lr']['approval_rate'])}、坏账率 {pct(o['lr']['bad_rate'])}；"
+              f"冠军通过率 {pct(o['gbdt']['approval_rate'])}、坏账率 {pct(o['gbdt']['bad_rate'])}（通过率 {fz['delta']['approval_rate_pp']:+.2f} 个百分点，"
+              f"批准客群违约笔数 {fz['delta']['bads']:+,}）；{fz['n_weeks']} 个 OOT 周中有 {len(fz['weeks_exceeding_same_week_baseline'])} 周冠军坏账率高于同周评分卡。"]
+    L += [f"- 策略口径三（事后等坏账率曲线，使用 OOT 标签，仅作描述）：坏账率锚定评分卡 {pct(sw80['approval_rate'], 0)} 配额水平时，曲线上通过率 "
+          f"{pct(sw80['same_bad_rate']['base_approval'])} → {pct(sw80['same_bad_rate']['challenger_approval'])}（{pp(sw80['same_bad_rate']['abs_change'])}）；"
+          "这一差距需要事先知道 OOT 标签才能得到，不能当作可执行策略的结果。"]
     E = ab.get("E_compliance_fairness") or {}
     if E and "skipped" not in E:
-        k = "V4_xgb"
-        r0, r1 = E["fairness"]["results"][f"tier0/{k}"], E["fairness"]["results"][f"tier1/{k}"]
-        L += [f"- 合规：主流程已剔除 {len(E['tier1_features_dropped'])} 个性别/婚姻/家庭状况相关特征（见第 6 节对照 E）；"
-              f"XGBoost OOT AUC {f4(E['tiers']['tier0']['models'][k]['oot_auc'])} → {f4(E['tiers']['tier1']['models'][k]['oot_auc'])}，"
+        k, mn = "V4_xgb", E["main"]
+        r0, r1 = E["fairness"]["results"][f"R0/{k}"], E["fairness"]["results"][f"{mn}/{k}"]
+        cfm = (sup.get("champion_fairness") or {}).get("main")
+        L += [f"- 合规（第 6 节 E）：主流程剔除 {len(E['main_features_dropped'])} 个性别/婚姻/家庭状况相关特征并归并残障枚举值；"
+              f"XGBoost OOT AUC {f4(E['tiers']['R0']['models'][k]['oot_auc'])}（R0）→ {f4(E['tiers'][mn]['models'][k]['oot_auc'])}（{mn}），"
               f"OOT {pct(E['fairness']['approval_rate'], 0)} 通过率下性别 DIR {r0['disparate_impact_ratio']:.4f} → {r1['disparate_impact_ratio']:.4f}"
-              + (f"；生产冠军 {sup['champion_fairness']['tier1']['champion']} 的 DIR 为 {sup['champion_fairness']['tier1']['disparate_impact_ratio']:.4f}"
-                 if "tier1" in (sup.get("champion_fairness") or {}) else "") + "。"]
-    re_ = sup.get("remediation_effect") or {}
-    if "after" in re_:
-        L += [f"- 合规闭环：收入类型中的残障枚举值已归并至 `OTHER` 并全量重训；冠军 OOT AUC {f4(re_['before']['champion_oot_auc'])} → "
-              f"{f4(re_['after']['champion_oot_auc'])}，性别 DIR {f4(re_['before']['champion_dir'])} → {f4(re_['after']['champion_dir'])}（见第 6 节 F）。"]
+              + (f"；主流程冠军 {cfm['champion']} 的 DIR 为 {cfm['disparate_impact_ratio']:.4f}" if cfm else "") + "。"]
     S = ab["D_drift_governance"].get("schemes")
     if S:
         L += ["- 稳定性治理（第 6 节 D，OOT 事后评估）：" + "；".join(
@@ -392,12 +549,13 @@ def build(art: Path, mode: str) -> str:
     if pa:
         L += [f"- 受保护属性合规：按 `protected_attributes_dropped` 的 {len(pa['raw_columns_dropped'])} 个原始列，在构建业务特征与初筛之前剔除 "
               f"{len(pa['features_dropped'])} 个特征（明细见第 6 节对照 E）；年龄类特征保留 {len(pa['age_features_in_model'])} 个，"
-              f"仅在 Tier 2 消融中剔除；{len(pa['review_not_dropped'])} 个相关/代理变量未剔除，列入人工复核：", "",
+              f"仅在对照 E 的 R3 中剔除；{len(pa['review_not_dropped'])} 个相关/代理变量未剔除，列入人工复核：", "",
               table(["原始列", "复核理由"], [[f"`{k}`", v] for k, v in pa["review_not_dropped"].items()])]
     for r in (cfg.get("compliance") or {}).get("enum_value_remediation") or []:
         L += ["", f"- 合规枚举值归并：原始列 `{r['column']}` 中以 `{r['merge_values_prefix']}` 开头的取值在原始视图层统一归并为 "
                   f"`{r['merge_into']}`（{r['reason']}），所有下游聚合与入模数据口径一致；`leakage_guard` 在 02 与训练前断言任何字符串特征中都不再出现这些取值。"]
     L += [""]
+    L += section_availability(AV)
 
     lg = s3["V1"]["selection_log"]
     L += ["## 4. 评分卡（V1）", "",
@@ -502,6 +660,7 @@ def build(art: Path, mode: str) -> str:
                 [[pct(x["interest_rate"], 0), pct(x["lgd"], 0), f"{x['lr_profit']:,.0f}", f"{x['gbdt_profit']:,.0f}", f"{x['uplift']:,.0f}", pct(x["uplift_pct"])]
                  for x in po["profit_uplift_grid"]]), ""]
 
+    L += section_policy_views(po)
     L += section_calibration(po, s4, champ)
     neg = _negatives(da, fa, s4, ab, ld, c, champ, art, sup, P, SP, po)
     L += ["## 8. 负结果、权衡与局限", "", *[f"{i}. {t}" for i, t in enumerate(neg, 1)], ""]
@@ -619,45 +778,49 @@ def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: d
                    f"日期治理在本数据上的价值主要是合规与分数分布稳定，而不是 AUC。")
 
     rt = B["random_minus_time"]["oot"]
-    if rt["auc"] < 0:
-        sp = da["splits"]
-        neg.append(f"对照 B：随机切分没有高估上线表现（随机留出 AUC {f4(B['stratified_random']['oot']['auc'])} 低于真时间 OOT "
-                   f"{f4(B['week_num_oot']['oot']['auc'])}）。OOT 期违约率 {pct(sp['oot']['bad_rate'])} 低于 Train {pct(sp['train']['bad_rate'])}"
-                   + ("（可分性变化的数据形态见本条末尾）" if SP else "，客群构成变化可能使 OOT 更容易区分") + "；真时间切分暴露的是分布漂移（模型分 PSI "
-                   f"{f4(B['week_num_oot']['oot']['psi_vs_train'])} vs 随机 {f4(B['stratified_random']['oot']['psi_vs_train'])}），而不是 AUC 落差。")
-        gbdt = [k for k in ("V2", "V3", "V4_xgb", "V4_cat") if k in ld]
-        gap = {k: (ld[k]["train_auc"] - ld[k]["oot_auc"]) * 100 for k in gbdt}
-        txt = (f"佐证：GBDT（{'/'.join(gbdt)}）的 Train→OOT AUC 落差为 {min(gap.values()):.1f}–{max(gap.values()):.1f} 个百分点（"
-               + "、".join(f"{k} {v:.1f}" for k, v in gap.items()) + f"），真时间 OOT 的模型分 PSI（{f4(B['week_num_oot']['oot']['psi_vs_train'])}）"
-               f"明显高于随机留出集（{f4(B['stratified_random']['oot']['psi_vs_train'])}）。")
-        flat = [k for k, v in gap.items() if v <= 0]
-        txt += ("这与时间穿越的典型表现（OOT 普遍接近甚至超过 Train、分数分布无漂移）不一致，可作为未发生时间穿越的旁证（不构成证明）"
-                + (f"；例外是 {'、'.join(flat)}，其 Train AUC（" + "、".join(f4(ld[k]['train_auc']) for k in flat)
-                   + "）在 GBDT 中偏低，Train 与 OOT 基本持平" if flat else "") + "。")
-        lr_up = [k for k in ("V0", "V1") if k in ld and ld[k]["oot_auc"] > ld[k]["train_auc"]]
-        if lr_up:
-            txt += "评分卡 " + "、".join(f"{k} 的 OOT AUC 高于 Train（{f4(ld[k]['oot_auc'])} vs {f4(ld[k]['train_auc'])}）" for k in lr_up) + "，"
-        if all(r["oot_auc"] > r["valid_auc"] for r in ld.values()):
-            txt += "且所有模型的 OOT AUC 都高于 Valid；"
-        if SP:
-            ss, cov = SP["splits"], SP["table_coverage"]
-            up = [r for r in SP["champion_top5"] if r["univariate_auc"]["oot"] > r["univariate_auc"]["train"]]
-            moved = [(t, v) for t, v in cov.items() if abs(v["oot"] - v["train"]) >= 0.10]
-            txt += (f"数据形态审计（`split_profile_audit.json`）的客观证据：违约率 {pct(ss['train']['bad_rate'])} → {pct(ss['valid']['bad_rate'])} → "
-                    f"{pct(ss['oot']['bad_rate'])}；复借客群占比 {pct(ss['train']['repeat_borrower_share'], 1)} → {pct(ss['valid']['repeat_borrower_share'], 1)} → "
-                    f"{pct(ss['oot']['repeat_borrower_share'], 1)}"
-                    + ("；副表覆盖率显著变化：" + "、".join(f"`{t}` {pct(v['train'], 1)} → {pct(v['oot'], 1)}" for t, v in moved) if moved else "")
-                    + f"；冠军 Top 5 特征中 {len(up)} 个在 OOT 上的单变量 AUC 高于 Train"
-                    + ("（" + "、".join(f"`{r['feature']}` {f4(r['univariate_auc']['train'])} → {f4(r['univariate_auc']['oot'])}" for r in up) + "）" if up else ""))
-            dm = [r for r in SP["champion_top5"] if r["missing_rate"]["train"] - r["missing_rate"]["oot"] >= 0.05]
-            txt += (("；缺失率下降 ≥ 5 个百分点的有 " + "、".join(f"`{r['feature']}` {pct(r['missing_rate']['train'], 1)} → {pct(r['missing_rate']['oot'], 1)}" for r in dm))
-                    if dm else "") + "。"
-            if len(up) >= 3:
-                txt += "即后期客群的征信与历史申请信息覆盖更完整、核心特征单变量区分度更高，这是 OOT 绝对指标高于 Train/Valid 的直接数据形态。"
-        else:
-            txt += (f"OOT 绝对指标偏高可能与后期违约率下降（{pct(sp['train']['bad_rate'])} → {pct(sp['oot']['bad_rate'])}）及客群/字段覆盖变化"
-                    f"（Train→Valid 缺失率突变告警 {len(fa['missing_rate_jump_valid'])} 个）有关。")
-        neg[-1] += txt
+    sp = da["splits"]
+    txt = (f"对照 B 是两个评估协议的描述性比较：随机分层留出 AUC {f4(B['stratified_random']['oot']['auc'])}，真时间 OOT "
+           f"{f4(B['week_num_oot']['oot']['auc'])}（随机 − 真时间 {sg(rt['auc'])}）。两者的训练样本量、客群组成、时间分布与特征选择路径都不同，"
+           "这个差值不能用来证明有无时间穿越；是否穿越由第 3 节的审批时可用性规则与未来记录注入测试判断。真时间切分暴露的是分布漂移"
+           f"（模型分 PSI {f4(B['week_num_oot']['oot']['psi_vs_train'])} vs 随机 {f4(B['stratified_random']['oot']['psi_vs_train'])}）。"
+           f"OOT 期违约率 {pct(sp['oot']['bad_rate'])} 低于 Train {pct(sp['train']['bad_rate'])}；")
+    lr_up = [k for k in ("V0", "V1") if k in ld and ld[k]["oot_auc"] > ld[k]["train_auc"]]
+    if lr_up:
+        txt += "评分卡 " + "、".join(f"{k} 的 OOT AUC 高于 Train（{f4(ld[k]['oot_auc'])} vs {f4(ld[k]['train_auc'])}）" for k in lr_up) + "，"
+    if all(r["oot_auc"] > r["valid_auc"] for r in ld.values()):
+        txt += "所有模型的 OOT AUC 都高于 Valid；"
+    if SP:
+        ss, cov = SP["splits"], SP["table_coverage"]
+        up = [r for r in SP["champion_top5"] if r["univariate_auc"]["oot"] > r["univariate_auc"]["train"]]
+        moved = [(t, v) for t, v in cov.items() if abs(v["oot"] - v["train"]) >= 0.10]
+        txt += (f"同期的数据形态（`split_profile_audit.json`）：违约率 {pct(ss['train']['bad_rate'])} → {pct(ss['valid']['bad_rate'])} → "
+                f"{pct(ss['oot']['bad_rate'])}；有历史申请记录的客户占比 {pct(ss['train']['repeat_borrower_share'], 1)} → "
+                f"{pct(ss['valid']['repeat_borrower_share'], 1)} → {pct(ss['oot']['repeat_borrower_share'], 1)}"
+                + ("；副表覆盖率显著变化：" + "、".join(f"`{t}` {pct(v['train'], 1)} → {pct(v['oot'], 1)}" for t, v in moved) if moved else "")
+                + f"；冠军 Top 5 特征中 {len(up)} 个在 OOT 上的单变量 AUC 高于 Train"
+                + ("（" + "、".join(f"`{r['feature']}` {f4(r['univariate_auc']['train'])} → {f4(r['univariate_auc']['oot'])}" for r in up) + "）" if up else ""))
+        dm = [r for r in SP["champion_top5"] if r["missing_rate"]["train"] - r["missing_rate"]["oot"] >= 0.05]
+        txt += (("；缺失率下降 ≥ 5 个百分点的有 " + "、".join(f"`{r['feature']}` {pct(r['missing_rate']['train'], 1)} → {pct(r['missing_rate']['oot'], 1)}" for r in dm))
+                if dm else "") + "。"
+        if len(up) >= 3:
+            txt += "后期客群的信息覆盖更完整、核心特征单变量区分度更高，与 OOT 绝对指标偏高同时出现；这是描述性关联，不是因果归因。"
+    neg.append(txt)
+
+    if (art / "availability_comparison.json").exists():
+        AV_ = load_json(art / "availability_comparison.json")
+        mn_, dl, pdp = AV_["main_level"], _availability_deltas(AV_), AV_.get("post_decision_payments") or {}
+        txt = (f"审批时可用性（第 3 节）：按 `{mn_}` 级规则剔除或遮罩审批后才出现的记录后，冻结参数重训的 OOT AUC 变化为 "
+               + "、".join(f"{m} {sg(v[mn_])}" for m, v in dl.items()) + "。")
+        gb = [dl[m][mn_] for m in ("V2", "V3") if m in dl]
+        if "by_split" in pdp and gb:
+            bs, dr = pdp["by_split"], pdp["default_rate"]
+            lead = (f"审批后才出现逾期记录的申请违约率 {pct(dr['future_dpd_positive'])}（其余 {pct(dr['others'])}），且含这类记录的申请占比 "
+                    f"Train {pct(bs['train']['share_with_future_dpd_obs'], 1)}、OOT {pct(bs['oot']['share_with_future_dpd_obs'], 1)}，"
+                    "看上去可能抬高 OOT 指标；")
+            txt += lead + ("但剔除后 GBDT 的 OOT AUC 没有下降，这一推测不成立。修正的价值在于口径正确，而不是指标变化。" if all(v >= 0 for v in gb)
+                           else "剔除后 GBDT 的 OOT AUC 下降，旧口径的 OOT 数字偏乐观。")
+        txt += f"另有 {len(AV_['unverified'])} 个来源（征信主表、税务表与静态快照，见第 3 节）仍无法按行验证可用性。"
+        neg.append(txt)
 
     singles = {k: ld[k]["oot_stability"] for k in ("V2", "V3", "V4_xgb", "V4_cat") if k in ld}
     wg = s4["models"][champ]["oot"]["stability"]["weekly_gini"]
@@ -711,14 +874,15 @@ def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: d
         neg.append("征信合同的计划到期日等“未来日期”按规范统一置空，可能损失部分合法信息，需结合字段含义复核。")
     E = ab.get("E_compliance_fairness") or {}
     if E and "skipped" not in E:
-        t = {k: E["tiers"][k]["models"]["V4_xgb"] for k in ("tier0", "tier1", "tier2")}
+        mn = E["main"]
+        t = {k: E["tiers"][k]["models"]["V4_xgb"] for k in E["order"]}
         fr = E["fairness"]["results"]
         base = E["fairness"]["oot_base_by_group"]
-        lo = fr["tier1/V4_xgb"]["low_group"]
-        hi = fr["tier1/V4_xgb"]["high_group"]
-        neg.append(f"合规权衡（对照 E，XGBoost）：剔除性别/婚姻/家庭状况使 OOT AUC {sg(t['tier1']['oot_auc'] - t['tier0']['oot_auc'])}、"
-                   f"再剔除年龄类特征 {sg(t['tier2']['oot_auc'] - t['tier1']['oot_auc'])}；80% 通过率下性别通过率差 "
-                   f"{fr['tier0/V4_xgb']['gap_pp']:.2f} → {fr['tier1/V4_xgb']['gap_pp']:.2f} → {fr['tier2/V4_xgb']['gap_pp']:.2f} 个百分点。"
+        lo = fr[f"{mn}/V4_xgb"]["low_group"]
+        hi = fr[f"{mn}/V4_xgb"]["high_group"]
+        neg.append(f"合规权衡（对照 E，XGBoost，OOT AUC）：属性剔除 {sg(t['R1']['oot_auc'] - t['R0']['oot_auc'])}、枚举归并 {sg(t[mn]['oot_auc'] - t['R1']['oot_auc'])}、"
+                   f"再剔除年龄类特征 {sg(t['R3']['oot_auc'] - t[mn]['oot_auc'])}；80% 通过率下性别通过率差 "
+                   + " → ".join(f"{fr[f'{x}/V4_xgb']['gap_pp']:.2f}" for x in E["order"]) + " 个百分点（R0 → R1 → R2 → R3）。"
                    f"剔除后仍有差距，方向与 OOT 实际违约率一致（{GROUP_NAME.get(lo, lo)} {pct(base[lo]['bad_rate'])}、"
                    f"{GROUP_NAME.get(hi, hi)} {pct(base[hi]['bad_rate'])}）"
                    + (f"；代理检测（第 6 节 F）显示合规特征整体仍能以 OOT AUC {f4(P['sex_audit_model']['oot_auc'])} 还原性别，"
@@ -733,9 +897,9 @@ def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: d
                    f"{pct(min(r['female_share'] for r in big), 1)}–{pct(max(r['female_share'] for r in big), 1)}，同时承载真实风险差异"
                    f"（违约率 {pct(min(r['bad_rate'] for r in big))}–{pct(max(r['bad_rate'] for r in big))}），予以保留并持续监控性别 DIR；"
                    f"②其中残障枚举值 " + "、".join(f"`{v}`" for v in ia["disability_values"])
-                   + f" 共 {ia['disability_all']['n']:,} 人（全样本 {pct(ia['disability_all']['share'])}），已归并至 `{ia['rule']['merge_into']}` 并全量重训："
-                   f"冠军 OOT AUC {sg(b1['champion_oot_auc'] - b0['champion_oot_auc'])}、Gini Stability "
-                   f"{sg(b1['champion_oot_stability'] - b0['champion_oot_stability'])}、性别 DIR {f4(b0['champion_dir'])} → {f4(b1['champion_dir'])}。")
+                   + f" 共 {ia['disability_all']['n']:,} 人（全样本 {pct(ia['disability_all']['share'])}），已归并至 `{ia['rule']['merge_into']}` 并全量重训"
+                   f"（{b0['tier']} → {b1['tier']}）：XGBoost OOT AUC {sg(b1['V4_xgb_auc'] - b0['V4_xgb_auc'])}、Gini Stability "
+                   f"{sg(b1['V4_xgb_stability'] - b0['V4_xgb_stability'])}、性别 DIR {f4(b0['V4_xgb_dir'])} → {f4(b1['V4_xgb_dir'])}。")
     cal = po.get("calibration")
     if cal:
         g = cal["prior_shift"]["gbdt"]
@@ -815,11 +979,12 @@ def readme_block(art: Path) -> str:
                  f"{f4(S['one_cut']['oot']['stability'])}）" if (S['d1_tiered']['oot']['auc'] >= S['one_cut']['oot']['auc']
                                                                 and S['d1_tiered']['oot']['stability'] >= S['one_cut']['oot']['stability']
                                                                 and S['d1_tiered']['oot']['psi_vs_train'] <= S['one_cut']['oot']['psi_vs_train']) else "") + "。"]
-    if E and "skipped" not in E and "tier1" in cf:
-        r0, r1 = E["fairness"]["results"]["tier0/V4_xgb"], E["fairness"]["results"]["tier1/V4_xgb"]
-        L += [f"4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后，XGBoost 的性别 DIR（80% 通过率）{r0['disparate_impact_ratio']:.4f} → "
-              f"{r1['disparate_impact_ratio']:.4f}，OOT AUC 变化 {sg(E['tiers']['tier1']['models']['V4_xgb']['oot_auc'] - E['tiers']['tier0']['models']['V4_xgb']['oot_auc'])}；"
-              f"冠军 {cf['tier1']['champion']} 的 DIR {cf['tier1']['disparate_impact_ratio']:.4f}"
+    if E and "skipped" not in E and "main" in cf:
+        mn = E["main"]
+        r0, r1 = E["fairness"]["results"]["R0/V4_xgb"], E["fairness"]["results"][f"{mn}/V4_xgb"]
+        L += [f"4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后（R0 → {mn}），XGBoost 的性别 DIR（80% 通过率）{r0['disparate_impact_ratio']:.4f} → "
+              f"{r1['disparate_impact_ratio']:.4f}，OOT AUC 变化 {sg(E['tiers'][mn]['models']['V4_xgb']['oot_auc'] - E['tiers']['R0']['models']['V4_xgb']['oot_auc'])}；"
+              f"主流程冠军 {cf['main']['champion']} 的 DIR {cf['main']['disparate_impact_ratio']:.4f}"
               + (f"；代理检测显示合规特征仍能以 AUC {f4(P['sex_audit_model']['oot_auc'])} 还原性别，但冠军模型分对性别的 AUC 仅 {f4(P['champion_score_sex_auc'])}。" if P else "。")]
     L += ["", "| OOT 逐周 Gini | 冠军 SHAP | Swap-in / Swap-out |", "|---|---|---|",
           "| ![OOT weekly Gini](artifacts/oot_weekly_gini.png) | ![SHAP beeswarm](artifacts/shap_beeswarm.png) | ![Swap heat table](artifacts/swap_heat_table.png) |"]
