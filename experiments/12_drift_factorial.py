@@ -268,7 +268,12 @@ def main() -> None:
                 d4m = t.groupby("fold")[["outer_auc", "outer_stability", "outer_psi_vs_train"]].mean()
                 same = [f for f in d4m.index if infos[f]["D4_identical_to_D3"]]   # 特征集合相同：不计入高低比较
                 diff = (d3.loc[d4m.index, "outer_auc"] - d4m["outer_auc"]).drop(same)
-                decisions["D3_minus_D4"] = {k: float((d3.loc[d4m.index, k] - d4m[k]).mean()) for k in d4m.columns} | {
+                dd = d3.loc[d4m.index, list(d4m.columns)] - d4m
+                cmp_ = [f for f in d4m.index if f not in same]
+                # 两种分母都给出：全部开发折（特征集合相同的折差值为 0）与只算有区分度的折
+                decisions["D3_minus_D4"] = {k: float(dd[k].mean()) for k in d4m.columns} | {
+                    "comparable_mean": {k: float(dd.loc[cmp_, k].mean()) if cmp_ else None for k in d4m.columns},
+                    "n_folds": len(d4m.index), "n_folds_comparable": len(cmp_),
                     "folds_D3_auc_higher": int((diff > 0).sum()), "folds_D3_auc_lower": int((diff < 0).sum()),
                     "folds_identical_sets": same, "folds": list(d4m.index)}
         _plot(fac, dev, ctx.artifacts / "drift_factorial_v2.png")

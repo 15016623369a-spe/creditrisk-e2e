@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.dataset import assert_fresh
-from src.evaluation.folds import FoldSpec, base_table, build_separated, original_fold, screen_features
+from src.evaluation.folds import LAG_PROTOCOL, FoldSpec, base_table, build_separated, original_fold, screen_features
 from src.metrics.risk_metrics import (brier_score, calibration_intercept_slope, compute_auc, compute_gini_stability, compute_ks,
                                       compute_psi, expected_calibration_error)
 from src.metrics.uncertainty import delong_paired
@@ -295,7 +295,8 @@ def main() -> None:
             rvo = {k: {"R": float(a), "O": float(b), "R_minus_O": float(a - b)} for k, (a, b) in vals.items() if a == a and b == b}
             rvo["champions"] = {"R": str(pr["champion"]), "O": str(po_["champion"])}
         summ = {"config": {k: rc[k] for k in ("outer_windows", "development_folds", "window_weeks", "min_train_weeks", "label_lags", "lag_models", "primary")}
-                | {"min_window_events": min_ev, "optuna_trials": ctx.mcfg["optuna_trials"], "frozen_rate": cfg["policy"]["frozen_rate"]},
+                | {"min_window_events": min_ev, "optuna_trials": ctx.mcfg["optuna_trials"], "frozen_rate": cfg["policy"]["frozen_rate"],
+                   "lag_protocol": LAG_PROTOCOL},
                 "folds": manifest, "fold_info": fold_info, "checks": checks,
                 "primary_lag0": {"folds": dev, "champion_by_fold": dict(zip(p0["fold"], p0["champion"])),
                                  "delta_auc": dict(zip(p0["fold"], p0["delong_delta_auc"])),
@@ -303,6 +304,7 @@ def main() -> None:
                                  "mean_delta_auc": float(p0["delong_delta_auc"].mean()) if len(p0) else None},
                 "lag_sensitivity": lag_tab, "review_vs_original": rvo,
                 "notes": ["lag 为假设性总标签延迟，用于敏感性分析，不代表数据集真实的违约观察期与回传延迟",
+                          "时间口径为外层截点统一拟合：各内部窗口在外层起点回顾性拟合，lag 只改变历史数据的可用截点，不模拟逐阶段按真实日期部署",
                           "折 R / O 的外层 77–91 已在此前分析中被多次查看，是历史复查，不是新的盲测；结论只看开发折",
                           "折内冠军只在 V2 / V3 中按选模窗 Gini Stability 选择；主流程冠军还比较了 XGBoost 与 CatBoost",
                           "冻结阈值用原始分数（未校准）在策略窗拟合；Platt 校准只在校准窗拟合，二者都不使用外层标签"]}

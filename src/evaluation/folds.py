@@ -4,6 +4,11 @@
 四段互不重叠，外层回放只用于事后评估。假设性总标签延迟 lag 周：label_available_at = 决策周 + lag，
 所有拟合窗只使用决策周 < 外层起点 − lag 的申请。lag 是敏感性假设，不代表数据集真实的违约观察期与回传延迟。
 
+时间口径为“外层截点统一拟合”（LAG_PROTOCOL）：训练、选模、校准与策略拟合都在外层起点回顾性完成，lag 只衡量历史数据
+可用截点的变化（满足 策略窗末周 + lag < 外层起点）。它不模拟逐阶段按真实日期部署：例如 lag = 12 时，训练窗末周的标签
+要到选模窗之后才可见，但在外层起点统一回顾时可以使用。若要模拟逐阶段部署，需要对每个相邻阶段都满足
+前一段末周 + lag < 后一段起点，并重新回放相关折。
+
 窗口违约数不足 min_events 时，按事先规定把该窗口起点逐周往前扩，直到够数；随后的更早窗口相应顺延。
 训练窗短于 min_train_weeks 或任何窗口扩到最早一周仍不够数时，该折记为不可估计，不改用其他切法。
 """
@@ -20,6 +25,8 @@ from src.features.pipeline import build, prescreen
 from src.utils.config import RunContext
 
 STEPS = ("train", "select", "calib", "policy")
+LAG_PROTOCOL = {"name": "outer_cutoff_retrospective", "label": "外层截点统一拟合",
+                "rule": "所有拟合窗只用决策周 < 外层起点 − lag 的申请；各内部窗口在外层起点回顾性拟合，不模拟逐阶段按真实日期部署"}
 
 # 特征名前缀 → 来源表；*_CNT 为该表在审批时可用规则处理后的记录数（缺失 = 该申请在此表无记录）
 SOURCES = (("D2APP_", "applprev_2", "D2APP_CNT"), ("D2CBA_", "credit_bureau_a_2", "D2CBA_CNT"),
@@ -105,6 +112,7 @@ def build_separated(name: str, outer: tuple[int, int], events: pd.Series, lag: i
             reason = f"{step} 窗口扩到第 {first} 周仍不足 {min_events} 笔违约"
         end = start - 1
     win["train"] = (first, end)
+    assert win["policy"][1] + int(lag) < int(outer[0]), "外层截点统一拟合要求 策略窗末周 + lag < 外层起点"
     if reason is None and end - first + 1 < min_train_weeks:
         reason = f"训练窗只剩 {max(0, end - first + 1)} 周，少于 {min_train_weeks} 周"
     return FoldSpec(name, int(lag), (int(outer[0]), int(outer[1])), {k: win[k] for k in STEPS}, "separated",
