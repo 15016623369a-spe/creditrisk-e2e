@@ -45,18 +45,19 @@ def post_decision_payment_diagnostic(ctx: RunContext, sp: pd.DataFrame) -> dict:
     con.register("k_df", sp[[sc["id"], sc["date"], sc["target"], "split"]].rename(columns={sc["id"]: "case_id", sc["date"]: "d", sc["target"]: "y"}))
     con.execute("CREATE TABLE k AS SELECT case_id, CAST(d AS DATE) AS d, y, split FROM k_df")
     lst = "[" + ", ".join("'" + str(f).replace("'", "''") + "'" for f in files) + "]"
-    need = {"pmts_year_1139T", "pmts_month_706T", "pmts_dpd_1073P"}
+    g = next(x for x in load_rules()["tables"]["credit_bureau_a_2"]["period_groups"] if x["name"] == "active")   # 与模型同一份规则
+    yc, mc, dc = g["year"], g["month"], next(f for f in g["fields"] if f.endswith("P"))
+    need = {yc, mc, dc}
     have = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet({lst}, union_by_name = true)").fetchall()}
     if need - have:
         con.close()
         return {"skipped": f"credit_bureau_a_2 缺少字段 {sorted(need - have)}"}
-    con.execute(f"""CREATE TABLE f AS SELECT case_id, count(*) AS n_future, count(pmts_dpd_1073P) AS n_future_dpd,
-        max(pmts_dpd_1073P) AS max_future_dpd
-        FROM (SELECT a.case_id, a.pmts_dpd_1073P,
-                     TRY_CAST(a.pmts_year_1139T AS INTEGER) * 12 + TRY_CAST(a.pmts_month_706T AS INTEGER) AS p,
+    con.execute(f"""CREATE TABLE f AS SELECT case_id, count(*) AS n_future, count(dpd) AS n_future_dpd, max(dpd) AS max_future_dpd
+        FROM (SELECT a.case_id, a.{dc} AS dpd,
+                     TRY_CAST(a.{yc} AS INTEGER) * 12 + TRY_CAST(a.{mc} AS INTEGER) AS p,
                      year(k.d) * 12 + month(k.d) AS dm
               FROM read_parquet({lst}, union_by_name = true) a JOIN k USING (case_id)
-              WHERE a.pmts_year_1139T IS NOT NULL AND a.pmts_month_706T IS NOT NULL) WHERE p > dm GROUP BY case_id""")
+              WHERE a.{yc} IS NOT NULL AND a.{mc} IS NOT NULL) WHERE p > dm GROUP BY case_id""")
     by_split = con.execute("""SELECT split, count(*) AS n, avg(CAST(coalesce(n_future_dpd, 0) > 0 AS DOUBLE)) AS share_with_future_dpd_obs,
         avg(CAST(coalesce(max_future_dpd, 0) > 0 AS DOUBLE)) AS share_with_future_dpd_positive FROM k LEFT JOIN f USING (case_id)
         GROUP BY split""").df().set_index("split").to_dict("index")
@@ -64,7 +65,7 @@ def post_decision_payment_diagnostic(ctx: RunContext, sp: pd.DataFrame) -> dict:
         avg(y) FILTER (WHERE coalesce(max_future_dpd, 0) = 0) AS others, count(*) FILTER (WHERE max_future_dpd > 0) AS n_future_dpd_positive
         FROM k LEFT JOIN f USING (case_id)""").df().iloc[0].to_dict()
     con.close()
-    return {"table": "credit_bureau_a_2（在贷合同还款期）", "by_split": by_split, "default_rate": rate,
+    return {"table": "credit_bureau_a_2（在贷合同还款期）", "columns": {"year": yc, "month": mc, "dpd": dc}, "by_split": by_split, "default_rate": rate,
             "note": "还款年月晚于审批所在月；原因可能是征信快照晚于审批或字段含义不同，现有证据无法确定，按审批时不可见处理"}
 
 

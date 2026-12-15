@@ -68,3 +68,22 @@ def test_load_aligns_by_id_and_rejects_tampering(tmp_path):
     pd.read_parquet(p).assign(V1=[0.9, 0.1, 0.2]).to_parquet(p, index=False)
     with pytest.raises(refs.ReferenceError, match="哈希"):
         refs.load_reference(ctx, "R0", sp, inputs)
+
+
+def test_equal_length_raw_value_change_invalidates_cache(tmp_path):
+    """两份同名、字节数相同的有效 Parquet，只把一个金额从 123 改成 124：原始数据清单必须不同，缓存判定为过期。"""
+    ctx = _ctx(tmp_path)
+    sp = _sp()
+    f = ctx.raw_dir / "train_applprev_1_0.parquet"
+    pd.DataFrame({"case_id": [1, 2], "credamount_590A": [123.0, 50.0]}).to_parquet(f)
+    size_a, inputs = f.stat().st_size, _save(ctx, sp)
+    h_a = refs.raw_manifest_hash(ctx.raw_dir)
+    pd.DataFrame({"case_id": [1, 2], "credamount_590A": [124.0, 50.0]}).to_parquet(f)
+    assert f.stat().st_size == size_a                                # 等长改值
+    assert refs.raw_manifest_hash(ctx.raw_dir) != h_a
+    st, diff = refs.status(ctx, "R0", refs.expected_inputs(ctx, "R0", sp, False))
+    assert st == "stale" and "raw_manifest_hash" in diff and inputs["raw_manifest_hash"] == h_a
+
+
+def test_availability_rules_are_part_of_the_code_inputs():
+    assert "configs/feature_availability.yaml" in refs.CODE_GLOBS
