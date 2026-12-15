@@ -34,6 +34,21 @@ def _cols(files: list[Path]) -> set[str]:
     return {r[0] for r in duckdb.sql(f"DESCRIBE SELECT * FROM read_parquet({lst}, union_by_name = true)").fetchall()}
 
 
+def _period_cooccurrence(files: list[Path], groups: list[dict]) -> dict[str, dict[str, int]]:
+    """真实数据上的还款期组结构：同组的年、月必须在同样的行上非空；组内逾期天数 / 金额只出现在本组年月非空的行上。"""
+    lst = "[" + ", ".join("'" + str(f).replace("'", "''") + "'" for f in files) + "]"
+    out = {}
+    for g in groups:
+        y, m = g["year"], g["month"]
+        other = [f for f in g["fields"] if f not in (y, m)]
+        q = (f"SELECT count(*) AS rows, count_if({y} IS NOT NULL AND {m} IS NULL) AS year_without_month, "
+             f"count_if({y} IS NULL AND {m} IS NOT NULL) AS month_without_year, "
+             f"count_if(({' OR '.join(f'{f} IS NOT NULL' for f in other) or 'FALSE'}) AND ({y} IS NULL OR {m} IS NULL)) AS fields_outside_group "
+             f"FROM read_parquet({lst}, union_by_name = true)")
+        out[g["name"]] = {k: int(v) for k, v in duckdb.sql(q).df().iloc[0].items()}
+    return out
+
+
 def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -71,14 +86,24 @@ def main() -> int:
             if spec.get("row_event"):
                 refd.append(spec["row_event"]["column"])
             if spec.get("result_mask"):
-                refd += spec["result_mask"]["late_times"]
+                refd += spec["result_mask"]["late_times"] + spec["result_mask"]["fields"]      # 时间列与遮罩目标都要存在
             for g in spec.get("period_groups", []):
                 refd += [g["year"], g["month"], *g["fields"]]
             if spec.get("parent"):
                 refd += spec["parent"]["key"]
             missing = sorted(set(refd) - cols)
             if missing:
-                warnings.append(f"可用性规则引用的字段在 {t} 中不存在（对应规则不生效）：{missing}")
+                # 真实数据上规则字段缺失（例如字段名拼错）会让规则静默失效：直接报错；合成 / 简化数据只告警
+                (errors if ctx.data_source == "kaggle" else warnings).append(
+                    f"可用性规则引用的字段在 {t} 中不存在（对应规则不生效）：{missing}")
+            if spec.get("period_groups") and not missing:
+                report.setdefault("period_group_cooccurrence", {})[t] = co = _period_cooccurrence(found[t], spec["period_groups"])
+                for name, c in co.items():
+                    bad = c["year_without_month"] + c["month_without_year"] + c["fields_outside_group"]
+                    if bad:
+                        (errors if ctx.data_source == "kaggle" else warnings).append(
+                            f"{t} 还款期组 {name} 的年月 / 字段共现结构与规则不符（年有月无 {c['year_without_month']:,}、"
+                            f"月有年无 {c['month_without_year']:,}、组外字段非空 {c['fields_outside_group']:,}）：年月配对可能有误")
         cp = ctx.cfg["compliance"]
         try:
             protected_features([], cp["protected_attributes_dropped"] + cp["protected_attributes_age"])
