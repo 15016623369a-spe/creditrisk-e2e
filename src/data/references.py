@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import platform
@@ -31,7 +32,7 @@ MAIN = "R2"
 MAIN_LABEL = "主流程：剔除性别/婚姻/家庭状况，残障枚举归并至 OTHER，保留年龄"
 # 影响基准预测的代码：数据与可用性规则、特征、模型、指标、SQL、构建脚本（报告与策略代码的改动不使缓存失效）
 CODE_GLOBS = ("src/data/*.py", "src/features/*.py", "src/models/*.py", "src/metrics/*.py", "src/utils/config.py", "sql/*.sql",
-              "experiments/build_references.py")
+              "experiments/build_references.py", "configs/feature_availability.yaml")       # 可用性规则改动同样使基准失效
 CFG_KEYS = ("dataset", "split", "leakage", "compliance", "prescreen", "binning", "scorecard", "gbdt", "seed")
 
 
@@ -44,17 +45,32 @@ def _h(obj: Any) -> str:
     return hashlib.sha256(b).hexdigest()[:16]
 
 
-def _files_hash(paths: list[Path], content: bool) -> str:
+def _file_sha(p: Path) -> str:
+    """逐文件流式计算内容哈希（不整体读入内存）。"""
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _files_hash(paths: list[Path], content: bool = True) -> str:
     h = hashlib.sha256()
     for p in sorted(paths):
         h.update(str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p.name).encode())
-        h.update(p.read_bytes() if content else str(p.stat().st_size).encode())
+        h.update(_file_sha(p).encode() if content else str(p.stat().st_size).encode())
     return h.hexdigest()[:16]
 
 
+@functools.lru_cache(maxsize=8)
+def _raw_manifest(files: tuple[tuple[str, int, int], ...]) -> str:
+    return _files_hash([Path(f) for f, _, _ in files], content=True)
+
+
 def raw_manifest_hash(raw_dir: Path) -> str:
+    """原始数据清单：按文件内容哈希（等长改值也会改变清单）。同一进程内按 (路径, 字节数, 修改时间) 复用一次计算结果。"""
     files = [f for pat, _ in TABLES.values() for f in raw_dir.glob(pat)] + list(raw_dir.glob("train_base.parquet"))
-    return _files_hash(files, content=False)           # 原始数据体积大：按文件名 + 字节数登记
+    return _raw_manifest(tuple(sorted((str(f), f.stat().st_size, f.stat().st_mtime_ns) for f in files)))
 
 
 def split_hash(sp: pd.DataFrame, ctx: RunContext) -> str:
