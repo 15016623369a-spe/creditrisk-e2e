@@ -228,7 +228,7 @@ def _plot(bins: pd.DataFrame, bands: pd.DataFrame, p_star: float, out: Path) -> 
     # C1/C2 固定表示评分卡/GBDT，分组不用；分组色只在左图出现，右图的预测/实际用中性灰/墨色，避免同色异义
     for g, c in zip(sorted(bins["group"].unique()), (C3, "#6a4ce2", "#f2a600")):
         t = bins[bins["group"] == g]
-        ax.errorbar(t["mean_pred"] * 100, t["actual"] * 100, yerr=[(t["actual"] - t["actual_ci_low"]) * 100, (t["actual_ci_high"] - t["actual"]) * 100],
+        ax.errorbar(t["mean_pred"] * 100, t["actual"] * 100, yerr=np.clip([(t["actual"] - t["actual_ci_low"]) * 100, (t["actual_ci_high"] - t["actual"]) * 100], 0, None),   # Wilson 区间含点估计，截掉浮点误差
                     fmt="o-", color=c, ms=4, lw=1.5, capsize=2, label=f"group {g}")
     hi = float(max(bins["mean_pred"].max(), bins["actual_ci_high"].max())) * 100
     ax.plot([0, hi], [0, hi], color=MUTED, lw=1, ls="--", label="perfect calibration")
@@ -238,7 +238,7 @@ def _plot(bins: pd.DataFrame, bands: pd.DataFrame, p_star: float, out: Path) -> 
     ax = axes[1]
     x = np.arange(len(bands))
     ax.bar(x - 0.2, bands["mean_pred_platt"] * 100, 0.4, color="#cfcfcf", label="mean Platt prediction")
-    ax.errorbar(x + 0.2, bands["actual"] * 100, yerr=[(bands["actual"] - bands["actual_ci_low"]) * 100, (bands["actual_ci_high"] - bands["actual"]) * 100],
+    ax.errorbar(x + 0.2, bands["actual"] * 100, yerr=np.clip([(bands["actual"] - bands["actual_ci_low"]) * 100, (bands["actual_ci_high"] - bands["actual"]) * 100], 0, None),
                 fmt="s", color=INK, ms=5, capsize=3, label="observed (95% Wilson CI)")
     ax.axhline(p_star * 100, color=MUTED, lw=1, ls="--", label=f"break-even p* = {p_star:.2%}")
     ax.set_xticks(x, bands["band"], rotation=30, ha="right", fontsize=8)
