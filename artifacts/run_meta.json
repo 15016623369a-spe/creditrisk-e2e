@@ -63,6 +63,10 @@
     "12_drift_factorial": {
       "seconds": 4240.652624000002,
       "peak_rss_gb": 7.203340288
+    },
+    "13_scoring_replay": {
+      "seconds": 115.17692962500587,
+      "peak_rss_gb": 5.712871424
     }
   },
   "hardware": {

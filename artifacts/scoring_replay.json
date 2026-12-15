@@ -1,0 +1,188 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "package": {
+    "version": 1,
+    "dir": "data/processed/scoring_package",
+    "files": {
+      "V3.lgb.txt": {
+        "bytes": 3812234,
+        "sha256_16": "54e36997d7a4bba3"
+      },
+      "V3.meta.json": {
+        "bytes": 10117,
+        "sha256_16": "2a1f98a1488abbd4"
+      },
+      "category_encoder.json": {
+        "bytes": 198908,
+        "sha256_16": "46002a58eca9fb9e"
+      },
+      "manifest.json": {
+        "bytes": 24707,
+        "sha256_16": "ac886f9d31a44bb4"
+      },
+      "scorecard.json": {
+        "bytes": 6266,
+        "sha256_16": "726e8fd77263454c"
+      }
+    },
+    "n_input_features": 310,
+    "n_numeric": 290,
+    "n_categorical": 20,
+    "scorecard_features": 18,
+    "champion": {
+      "key": "V3",
+      "kind": "lgb",
+      "file": "V3.lgb.txt",
+      "best_iter": 1243,
+      "n_features": 310,
+      "encoder": "category_encoder.json",
+      "sha256_16": "54e36997d7a4bba3"
+    },
+    "calibration": {
+      "method": "platt",
+      "fit_split": "valid",
+      "slope": 1.0358772335595594,
+      "intercept": -0.49831763371713095,
+      "applies_to": "冠军原始概率"
+    },
+    "thresholds": {
+      "base_cut": 0.046471118957827844,
+      "challenger_cut": 0.11262481433118368,
+      "rate": 0.8,
+      "target_bad_rate": 0.012791329505235486,
+      "fit_split": "valid",
+      "fit_weeks": [
+        64,
+        76
+      ],
+      "score_scale": "原始违约概率（未校准），越高风险越高；批准条件 score <= 阈值",
+      "tie_policy": "完整并列分组：同分的申请同批准或同拒绝",
+      "models": {
+        "baseline": "V1",
+        "challenger": "V3"
+      }
+    },
+    "provenance": {
+      "availability_level": "full",
+      "seed": 42,
+      "mode": "full",
+      "data_source": "kaggle",
+      "sha256_16": {
+        "config.yaml": "682a2ead8c61c907",
+        "feature_availability.yaml": "e23765cabfedd5ed",
+        "feature_groups.json": "cd8014f9ff566706",
+        "policy_thresholds.json": "7a586cd79bcd4c82",
+        "gbdt_metrics.json": "1050e8c6d46fd06b",
+        "scorecard_metrics.json": "6f223e43414ef02a"
+      }
+    },
+    "input_boundary": "特征表的一行（DuckDB 特征层之后）；数值列可为空，类别列取原始字符串，未见过的类别按缺失 / 末位编码处理"
+  },
+  "checks": {
+    "V1_refit_max_abs_diff_pd": 0.0,
+    "V1_refit_max_abs_diff_points": 0.0,
+    "champion_saved_model_max_abs_diff_oot": 0.0,
+    "platt_oot_mean_diff_vs_06": 0.0,
+    "V1_refit_seconds": 87.52524162500049
+  },
+  "decision_replay_full_oot": {
+    "n_oot": 159461,
+    "lr_approved_package": 125459,
+    "lr_approved_06": 125459,
+    "gbdt_approved_package": 143718,
+    "gbdt_approved_06": 143718,
+    "equal": true,
+    "max_abs_diff_vs_pipeline": {
+      "v1_pd": 3.885780586188048e-16,
+      "v1_points": 1.1368683772161603e-13,
+      "champion_pd_raw": 0.0,
+      "champion_pd_platt": 0.0
+    }
+  },
+  "replay": {
+    "sample_rows": 3000,
+    "weeks": 15,
+    "single_rows": 300,
+    "batch_vs_pipeline": {
+      "max_abs_diff": {
+        "v1_pd": 2.220446049250313e-16,
+        "v1_points": 1.1368683772161603e-13,
+        "champion_pd_raw": 0.0,
+        "champion_pd_platt": 0.0
+      },
+      "decision_disagreements": {
+        "v1_approve": 0,
+        "champion_approve": 0
+      }
+    },
+    "single_vs_batch": {
+      "max_abs_diff": {
+        "v1_pd": 1.1102230246251565e-16,
+        "v1_points": 1.1368683772161603e-13,
+        "champion_pd_raw": 0.0,
+        "champion_pd_platt": 0.0
+      },
+      "decision_disagreements": {
+        "v1_approve": 0,
+        "champion_approve": 0
+      }
+    },
+    "shuffled_vs_batch": {
+      "max_abs_diff": {
+        "v1_pd": 0.0,
+        "v1_points": 0.0,
+        "champion_pd_raw": 0.0,
+        "champion_pd_platt": 0.0
+      },
+      "decision_disagreements": {
+        "v1_approve": 0,
+        "champion_approve": 0
+      }
+    },
+    "batch_rows_per_second": 19562.463719619627,
+    "single_row_ms": 49.89209083333359,
+    "full_oot_seconds": 5.064336167000874
+  },
+  "robustness": {
+    "rows": 200,
+    "categorical_features_set_unseen": 20,
+    "numeric_cells_set_missing": 17401,
+    "max_abs_diff_vs_training_objects": {
+      "v1_pd": 5.551115123125783e-17,
+      "v1_points": 1.1368683772161603e-13,
+      "champion_pd_raw": 0.0,
+      "champion_pd_platt": 0.0
+    },
+    "missing_column_raises": true,
+    "non_numeric_value_raises": true
+  },
+  "rank_average_batch_dependence": {
+    "members": [
+      "V3",
+      "V4_xgb",
+      "V4_cat"
+    ],
+    "quota": 0.8,
+    "shared_rows": 1500,
+    "batch_rows": 3000,
+    "rank_avg_max_abs_diff_shared": 0.01577777777777778,
+    "quota_decision_flips_shared": 12,
+    "package_max_abs_diff_shared": {
+      "v1_pd": 0.0,
+      "v1_points": 0.0,
+      "champion_pd_raw": 0.0,
+      "champion_pd_platt": 0.0
+    }
+  },
+  "notes": [
+    "评分包只含训练流水线已拟合的对象，导出前逐值核对 03 / 04 / 06 的结果",
+    "评分包输入为特征表的一行（DuckDB 特征层之后），不重放原始多表 SQL",
+    "批次内百分位秩平均依赖批次构成，只适合作批次排序对照，不放进逐行评分包",
+    "评分包与模型文件只保存在本地 data/processed，不入库"
+  ]
+}

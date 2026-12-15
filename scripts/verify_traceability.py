@@ -160,9 +160,13 @@ def main() -> int:
         a, b = readme.index("<!-- KEY_RESULTS_START -->"), readme.index("<!-- KEY_RESULTS_END -->")
         docs = {"report": (ROOT / "reports" / "risk_modeling_report.md").read_text(encoding="utf-8"),
                 "README（结论区块）": readme[a:b], "README（全文措辞）": readme}
+        card = ROOT / "reports" / "model_card.md"
     else:
         docs = {"report": (art / "report_preview.md").read_text(encoding="utf-8"),
                 "README（结论区块）": (art / "readme_block_preview.md").read_text(encoding="utf-8")}
+        card = art / "model_card_preview.md"
+    if card.exists():
+        docs["模型说明书"] = card.read_text(encoding="utf-8")
     ok_vals = allowed(art, cfg)
     fail = False
     for name, md in docs.items():
@@ -174,8 +178,42 @@ def main() -> int:
             fail |= bool(miss)
         print(f"{name}：禁用措辞 {len(bad_words)} 处{('：' + ', '.join(bad_words)) if bad_words else ''}")
         fail |= bool(bad_words)
+    fail |= semantic(art, mode, {"report": docs["report"], "readme": docs["README（结论区块）"], "model_card": docs.get("模型说明书", "")}, ok_vals)
     print("门禁结果：", "不通过" if fail else "通过")
     return 1 if fail else 0
+
+
+def semantic(art: Path, mode: str, docs: dict[str, str], ok_vals: set[str]) -> bool:
+    """语义溯源：关键数字按 来源 / 模型 / 切分 / 策略 / 单位 回到指定位置核对；被引用产物须同属一次运行；
+    再对真实报告做三类故障注入，确认检查能发现它们。结果写入溯源清单。返回是否失败。"""
+    from src.reporting.claims import build_claims
+    from src.reporting.provenance import inject, inputs_fingerprint, pick_injections, sidecar, verify
+
+    claims = build_claims(art, with_card=bool(docs.get("model_card")))
+    res = verify(claims, docs, art)
+    bad = [r for r in res if not r.ok]
+    print(f"语义溯源：关键数字 {len(res)} 个（报告 {sum(r.claim.doc == 'report' for r in res)}、README {sum(r.claim.doc == 'readme' for r in res)}、"
+          f"模型说明书 {sum(r.claim.doc == 'model_card' for r in res)}），不一致 {len(bad)} 个")
+    for r in bad[:20]:
+        print(f"  ✗ {r.claim.metric_id}（{r.kind}）：期望 {r.expected}，实际 {r.actual} {r.detail}")
+    fp = inputs_fingerprint(claims, art, {"config.yaml": ROOT / "configs" / "config.yaml",
+                                          "feature_availability.yaml": ROOT / "configs" / "feature_availability.yaml"}, mode)
+    print(f"同一次运行：引用产物 {len(fp['inputs_sha256_16'])} 个，run_id {fp['run_id']}，问题 {len(fp['problems'])} 个"
+          + ("：" + "；".join(fp["problems"]) if fp["problems"] else ""))
+    caught = []
+    for kind, (desc, rs) in pick_injections(res).items():
+        mutated = dict(docs, report=inject(docs["report"], kind, rs))
+        n = sum(not r.ok for r in verify(claims, mutated, art))
+        old_miss = {x for x in numbers(mutated["report"]) if x not in ok_vals}
+        caught.append(n > 0)
+        print(f"故障注入自检（{kind}）：{desc} → 语义溯源{'检出 ' + str(n) + ' 处' if n else '未检出'}；"
+              f"仅查数字是否存在的原有检查{'也能发现' if old_miss else '发现不了'}")
+    missing_kinds = {"swap_models", "wrong_split", "wrong_unit"} - set(pick_injections(res))
+    if missing_kinds:
+        print(f"故障注入自检：报告中找不到可注入的位置 {sorted(missing_kinds)}")
+    out = ROOT / "reports" / "report_provenance.json" if mode == "full" else art / "report_provenance_preview.json"
+    out.write_text(json.dumps(sidecar(res, fp), ensure_ascii=False, indent=1), encoding="utf-8")
+    return bool(bad) or bool(fp["problems"]) or not all(caught) or (mode == "full" and bool(missing_kinds))
 
 
 if __name__ == "__main__":

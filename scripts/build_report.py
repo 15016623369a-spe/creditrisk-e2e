@@ -743,11 +743,12 @@ def build(art: Path, mode: str) -> str:
     neg = _negatives(da, fa, s4, ab, ld, c, champ, art, sup, P, SP, po, B3)
     L += ["## 8. 负结果、权衡与局限", "", *[f"{i}. {t}" for i, t in enumerate(neg, 1)], ""]
 
+    L += section_scoring(_load_scoring(art), champ)
     if meta:
         hw = meta["hardware"]
-        L += ["## 9. 运行环境", "", f"{hw['platform']}，{hw['cpu_count']} 核，内存 {hw['memory_gb']:.0f} GB，Python {hw['python']}。", "",
+        L += ["## 10. 运行环境", "", f"{hw['platform']}，{hw['cpu_count']} 核，内存 {hw['memory_gb']:.0f} GB，Python {hw['python']}。", "",
               table(["阶段", "耗时(s)", "峰值内存(GB)"], [[k, f"{v['seconds']:.0f}", f"{v['peak_rss_gb']:.1f}"] for k, v in meta["stages"].items()]), ""]
-    L += ["## 10. 图表", "", *[f"- `{p.name}`" + (f"（{sm} {ld[sm]['model']}）" if p.name.startswith("shap_") else "")
+    L += ["## 11. 图表", "", *[f"- `{p.name}`" + (f"（{sm} {ld[sm]['model']}）" if p.name.startswith("shap_") else "")
                                for p in sorted(art.glob("*.png"))], ""]
     return "\n".join(L)
 
@@ -1302,6 +1303,16 @@ def _readme_primary(art: Path) -> str:
             f"{f4(pr['block_bootstrap']['auc']['ci_high'])}]")
 
 
+def _readme_frozen(po: dict[str, Any]) -> str:
+    """README 结论 2 的补充：可预先执行的冻结阈值结果（只在 Valid 拟合，逐笔应用到 OOT）。"""
+    fz = po.get("frozen_threshold") or {}
+    if fz.get("status") != "ok":
+        return ""
+    o = fz["oot_overall"]
+    return (f"；冻结阈值（只在 Valid 拟合、逐笔执行）下通过率 {pct(o['lr']['approval_rate'])} → {pct(o['gbdt']['approval_rate'])}、"
+            f"坏账率 {pct(o['lr']['bad_rate'])} → {pct(o['gbdt']['bad_rate'])}，批准客群违约笔数 {fz['delta']['bads']:+,}")
+
+
 def _readme_rolling(art: Path) -> str:
     """README 结论 1 的补充：多时间窗口向前回放的主比较（来自 11）。"""
     B = _load_batch3(art)
@@ -1326,6 +1337,175 @@ def _readme_drift_v2(art: Path) -> str:
     if c:
         txt += f"，同数量放回时按重要度挑选相对随机保留的平均 ΔAUC {sg(c['dd']['outer_auc'])}（{c['count'].split('；')[0]}）"
     return txt
+
+
+# ---------------- 第 4 批：离线评分包与评分回放（13）、模型说明书 ----------------
+KIND_NAME = {"lgb": "LightGBM", "xgb": "XGBoost", "cat": "CatBoost"}
+OUT_NAME = {"v1_pd": "V1 概率", "v1_points": "V1 分数", "champion_pd_raw": "冠军原始概率", "champion_pd_platt": "冠军 Platt 概率"}
+
+
+def _e(x: float) -> str:
+    return f"{x:.1e}"
+
+
+def _load_scoring(art: Path) -> dict[str, Any]:
+    p = art / "scoring_replay.json"
+    if not p.exists():
+        return {}
+    assert_fresh(p, art / "gbdt_metrics.json", art / "policy_summary.json", art / "scorecard_metrics.json", art / "policy_thresholds.json")
+    return load_json(p)
+
+
+def section_scoring(S: dict[str, Any], champ: str) -> list[str]:
+    if not S:
+        return []
+    pk, ck, dr, rp, rb, ra = S["package"], S["checks"], S["decision_replay_full_oot"], S["replay"], S["robustness"], S["rank_average_batch_dependence"]
+    ch, th, cal = pk["champion"], pk["thresholds"], pk["calibration"]
+    L = ["## 9. 离线评分包与评分回放（`13_scoring_replay.py`）", "",
+         "评分包只含训练流水线已经拟合好的对象，导出前逐值核对，之后只从评分包目录重新加载并逐行打分；评分包与模型文件只保存在本地，不入库。", "",
+         table(["内容", "说明"], [
+             ["输入", f"{pk['n_input_features']} 个特征（数值 {pk['n_numeric']}、类别 {pk['n_categorical']}），按清单校验类型；{pk['input_boundary']}"],
+             ["评分卡 V1", f"{pk['scorecard_features']} 个入模特征的分箱边界、类别排序、WOE、缺失归箱，LR 系数与截距，PDO 刻度"],
+             [f"冠军 {ch['key']}", f"{KIND_NAME.get(ch['kind'], ch['kind'])} 模型文件，最佳迭代 {ch['best_iter']} 轮，{ch['n_features']} 个特征，类别编码字典"],
+             ["校准", f"Platt（只在 Valid 上拟合，作用于冠军原始概率）：斜率 {cal['slope']:.4f}、截距 {cal['intercept']:.4f}"],
+             ["冻结阈值", (f"评分卡 {th['base_cut']:.8f}、冠军 {th['challenger_cut']:.8f}（原始概率，score <= 阈值即批准；拟合窗口 WEEK_NUM "
+                          f"{th['fit_weeks'][0]}–{th['fit_weeks'][1]}）") if th.get("challenger_cut") is not None else "不可行，评分包不输出批准决策"],
+             ["规则与配置", f"审批时可用性规则 `{pk['provenance']['availability_level']}` 级；配置、规则、特征分组、阈值与模型文件的内容哈希写入 manifest"]]), "",
+         f"- 导出前核对：评分卡用 03 的代码在 Train 上重拟合，概率最大绝对差 {_e(ck['V1_refit_max_abs_diff_pd'])}、分数 {_e(ck['V1_refit_max_abs_diff_points'])}；"
+         f"落盘冠军模型的 OOT 预测与 04 阶段相差 {_e(ck['champion_saved_model_max_abs_diff_oot'])}；Platt 的 OOT 平均概率与 06 阶段相差 {_e(ck['platt_oot_mean_diff_vs_06'])}。"]
+    if dr.get("equal") is not None:
+        L += [f"- 冻结阈值决策重放（OOT 全部 {dr['n_oot']:,} 笔，只用评分包）：评分卡批准 {dr['lr_approved_package']:,} 笔（06 阶段 {dr['lr_approved_06']:,}），"
+              f"冠军批准 {dr['gbdt_approved_package']:,} 笔（06 阶段 {dr['gbdt_approved_06']:,}），{'完全一致' if dr['equal'] else '不一致'}。"]
+    cols = list(OUT_NAME)
+    rows = [[name, f"{n:,}", *[_e(blk["max_abs_diff"].get(c, float("nan"))) for c in cols], str(sum(blk.get("decision_disagreements", {}).values()))]
+            for name, n, blk in (("评分包批量打分 vs 训练流水线预测", rp["sample_rows"], rp["batch_vs_pipeline"]),
+                                 ("逐行单独打分（字典输入） vs 批量打分", rp["single_rows"], rp["single_vs_batch"]),
+                                 ("打乱批次顺序 vs 批量打分", rp["sample_rows"], rp["shuffled_vs_batch"]),
+                                 ("边界样本：评分包 vs 训练对象", rb["rows"], {"max_abs_diff": rb["max_abs_diff_vs_training_objects"]}))]
+    L += ["", f"固定样本：OOT {rp['weeks']} 周内按周等量抽取 {rp['sample_rows']:,} 笔，其中前 {rp['single_rows']} 笔逐行单独打分。", "",
+          table(["比较", "笔数", *[f"最大绝对差：{OUT_NAME[c]}" for c in cols], "批准决策不一致"], rows), "",
+          f"- 边界样本：{rb['categorical_features_set_unseen']} 个类别特征取训练时未见过的值（前一半样本），{rb['numeric_cells_set_missing']:,} 个数值单元格置空，"
+          f"评分包与训练对象的处理一致；缺少输入特征时{'报错' if rb['missing_column_raises'] else '未报错'}，数值列出现非数值时{'报错' if rb['non_numeric_value_raises'] else '未报错'}。",
+          f"- 速度（本机，仅供参考）：批量约 {rp['batch_rows_per_second']:,.0f} 笔/秒，逐行单独打分约 {rp['single_row_ms']:.0f} 毫秒/笔。"]
+    if ra:
+        L += [f"- 批次内百分位秩平均（{'、'.join(ra['members'])}，即 V4_rank_avg）依赖批次构成：同样 {ra['shared_rows']:,} 笔申请分别放进两个 {ra['batch_rows']:,} 笔的批次，"
+              f"秩平均最大相差 {ra['rank_avg_max_abs_diff_shared']:.4f}，{pct(ra['quota'], 0)} 配额下有 {ra['quota_decision_flips_shared']} 笔的批准决策改变；"
+              f"评分包逐行打分在两个批次中的最大差为 {_e(max(ra['package_max_abs_diff_shared'].values()))}。秩平均只适合作批次排序对照，不放进逐行评分包。"]
+    L += ["- 报告溯源：结论摘要、核心表格与 README 结论区块中的关键数字登记了来源文件与键、模型、切分、策略、单位与小数位"
+          "（`src/reporting/claims.py`）；门禁从产物重新取值、渲染后到指定行列或标签处核对，检查被引用产物属于同一次运行，"
+          "并对本报告注入“互换模型”“Valid 值填入 OOT 列”“相对变化写成百分点”三类错误，确认都能检出；逐项结果写入 `report_provenance.json`。", ""]
+    return L
+
+
+def model_card(art: Path, mode: str) -> str:
+    """模型说明书：用途与边界、数据、输入、性能与不确定性、校准与阈值、公平性审计、稳定性、局限、评分包与复现。数字全部来自产物。"""
+    j = {f: load_json(art / f"{f}.json") for f in FILES}
+    da, fa, s4, ab, po = j["data_audit"], j["feature_audit"], j["gbdt_metrics"], j["ablation_summary"], j["policy_summary"]
+    sup = load_json(art / SUPPLEMENT)
+    champ = s4["champion"]
+    ld = {r["version"]: r for r in ab["C_ladder"]["rows"]}
+    c, v1 = ld[champ], ld["V1"]
+    S, B3 = _load_scoring(art), _load_batch3(art)
+    U = load_json(art / "uncertainty_summary.json") if (art / "uncertainty_summary.json").exists() else {}
+    CA = load_json(art / "calibration_audit.json") if (art / "calibration_audit.json").exists() else {}
+    sp = da["split_protocol"]
+    L = ["# 模型说明书：跨周期消费信贷违约风险模型", ""]
+    if mode != "full":
+        L += [f"> ⚠️ **{mode} 预览，不是正式结果**。", ""]
+    L += ["## 用途与边界", "",
+          f"- 模型：冠军 {champ}（{c['model']}）给出违约概率，评分卡 V1（WOE + LR，PDO 刻度）作为可解释基线；两者都在 Train 上拟合，早停、调参与冠军选择只用 Valid。",
+          "- 用途：研究与作品集展示中的离线批量评分、策略仿真与稳定性分析。不是经过业务、法律与风险管理审批的生产审批模型。",
+          "- 样本只含历史上已放款的申请，被拒申请没有标签；放宽阈值后新增客群的真实违约率无法从本数据确认（拒绝推断偏差）。", "",
+          "## 数据与切分", "",
+          f"- Home Credit - Credit Risk Model Stability（2024），{da['sample']['rows']:,} 笔申请，{da['sample']['weeks']} 周，整体违约率 {pct(da['base']['bad_rate'])}。",
+          "- 按 `WEEK_NUM` 升序切分：" + "；".join(f"{SPLIT_NAME[k]} {v['weeks'][0]}–{v['weeks'][1]} 周 {v['n']:,} 笔、违约率 {pct(v['bad_rate'])}"
+                                                 for k, v in da["splits"].items()) + "。",
+          f"- 时间列（`WEEK_NUM`、`MONTH`、`date_decision`）不入模；日期一律转为相对审批日的天数；审批后才出现的记录与字段按 `{(S.get('package') or {}).get('provenance', {}).get('availability_level', 'full')}` 级规则剔除或遮罩。", ""]
+    pa = fa.get("protected_attribute_audit")
+    if S:
+        pk = S["package"]
+        L += ["## 输入", "", f"- {pk['n_input_features']} 个特征（数值 {pk['n_numeric']}、类别 {pk['n_categorical']}）；评分卡使用其中 {pk['scorecard_features']} 个，"
+              f"冠军使用 {pk['champion']['n_features']} 个。{pk['input_boundary']}。"]
+        if pa:
+            L += [f"- 性别、婚姻 / 家庭状况相关的 {len(pa['raw_columns_dropped'])} 个原始列在构建特征前剔除（共 {len(pa['features_dropped'])} 个特征）；"
+                  "收入类型中的残障枚举值归并为 OTHER；年龄类特征保留。"]
+        L += [""]
+    L += ["## 性能（OOT = WEEK_NUM ≥ " + str(sp["valid_max_week"] + 1) + "）", "",
+          table(["模型", "AUC", "KS", "Gini Stability", "逐周 Gini 斜率"],
+                [[f"评分卡 V1", f4(v1["oot_auc"]), f4(v1["oot_ks"]), f4(v1["oot_stability"]), sg(v1["oot_slope_a"])],
+                 [f"冠军 {champ}", f4(c["oot_auc"]), f4(c["oot_ks"]), f4(c["oot_stability"]), sg(c["oot_slope_a"])]]), ""]
+    fam = (U.get("families") or {}).get("models")
+    if fam:
+        pr = fam["comparisons"][0]
+        L += [f"- 事先指定的主比较 {pr['model_a']} − {pr['model_b']}：OOT ΔAUC {sg(pr['delong']['delta'])}，DeLong 95% 区间 "
+              f"[{f4(pr['delong']['ci_low'])}, {f4(pr['delong']['ci_high'])}]，{pr['weekly']['weeks_evaluable']} 周中 {pr['weekly']['weeks_a_higher_auc']} 周 AUC 更高。"]
+    if "RS" in B3:
+        pr3 = B3["RS"]["primary_lag0"]
+        p0 = B3["RP"][B3["RP"]["lag_weeks"] == 0].set_index("fold")
+        n_pos = sum(1 for f in pr3["folds"] if p0.loc[f, "delong_delta_auc"] > 0)
+        L += [f"- 多时间窗口向前回放：{len(pr3['folds'])} 个开发折中冠军外层 AUC 高于 V1 的有 {n_pos} 折，平均 ΔAUC {sg(pr3['mean_delta_auc'])}；"
+              "77–91 周已被多次查看，不再是新的盲测。"]
+    L += [""]
+    cal = po.get("calibration")
+    if cal:
+        rows = {(r["model"], r["calibrator"]): r for r in cal["metrics"]}
+        raw = rows[("gbdt", "raw")]
+        off = abs(raw["oot_mean_pred"] - raw["oot_actual"]) > 0.25 * raw["oot_actual"]          # 平均概率偏离实际超过四分之一
+        L += ["## 校准与决策阈值", "",
+              f"- 冠军原始概率在 OOT 上平均 {pct(raw['oot_mean_pred'])}，实际违约率 {pct(raw['oot_actual'])}"
+              + ("，不能直接当违约概率；" if off else "；")
+              + f"Valid 上拟合的 Platt 校准后平均 {pct(rows[('gbdt', 'platt')]['oot_mean_pred'])}。违约水平随时间变化，需定期重校准。"]
+        fz = po.get("frozen_threshold") or {}
+        if fz.get("status") == "ok":
+            o = fz["oot_overall"]
+            L += [f"- 冻结阈值（只在 Valid 拟合）：评分卡按 {pct(fz['thresholds']['rate'], 0)} 通过率，冠军在评分卡坏账率上限内最大化批准数；OOT 上评分卡通过率 "
+                  f"{pct(o['lr']['approval_rate'])}、坏账率 {pct(o['lr']['bad_rate'])}，冠军通过率 {pct(o['gbdt']['approval_rate'])}、坏账率 {pct(o['gbdt']['bad_rate'])}，"
+                  f"批准客群违约笔数 {fz['delta']['bads']:+,}。坏账率上限按比例定义，不控制违约总笔数。"]
+        L += [""]
+    cfm = (sup.get("champion_fairness") or {}).get("main")
+    cgp = {x["calibrator"]: x for x in CA.get("group_gaps", []) if x["metric"] == "calibration_gap"}
+    if cfm or "platt" in cgp:
+        L += ["## 公平性审计（性别列只用于事后审计）", ""]
+        if cfm:
+            L += [f"- OOT {pct((ab.get('E_compliance_fairness') or {}).get('fairness', {}).get('approval_rate', 0.8), 0)} 通过率下，冠军的性别批准率比（DIR）为 {cfm['disparate_impact_ratio']:.4f}。"]
+        if "platt" in cgp:
+            g = cgp["platt"]
+            L += [f"- Platt 校准后“预测 − 实际”的组间差（{GROUP_NAME.get(g['group_a'], g['group_a'])} − {GROUP_NAME.get(g['group_b'], g['group_b'])}）{_pp(g['estimate'])}，"
+                  f"{CA['bootstrap']['block_weeks']} 周分块 95% 区间 [{_pp(g['ci_low'])}, {_pp(g['ci_high'])}]。群体差异不能直接推出法律合规结论。"]
+        L += [""]
+    D = ab["D_drift_governance"]
+    L += ["## 稳定性与漂移", "", f"- 冠军 OOT 逐周 Gini 斜率 {sg(c['oot_slope_a'])}。"]
+    if D.get("n_dropped"):
+        nj = ((D.get("d1") or {}).get("counts") or {}).get("drift_coverage_switch")
+        if nj is not None:
+            L += [f"- Train→Valid 识别出 {D['n_dropped']} 个漂移特征，其中 {nj} 个伴随缺失率突变"
+                  + ("，漂移以数据源覆盖切换为主" if nj > D["n_dropped"] / 2 else "") + "（报告第 6 节 D、H）。"]
+    if "DS" in B3:
+        dsn = B3["DS"]["decisions"]
+        ok = [a for a in ("D1", "D2", "D3", "D4", "D5") if dsn[a]["acceptable_stability_improvement"]]
+        d1 = dsn["D1"]["mean_delta"]
+        L += ["- 漂移治理消融（开发折平均，相对全特征）：删除全部漂移特征 ΔAUC " + sg(d1["outer_auc"]) + "、Δ模型分 PSI " + sg(d1["outer_psi_vs_train"])
+              + "、ΔGini Stability " + sg(d1["outer_stability"]) + "；" + ("满足事先规定的组为 " + "、".join(_acceptable_short(a, dsn) for a in ok) if ok
+                                                                       else "没有一个组满足事先规定的可接受范围") + "。"]
+    lim = ["- 违约标签的观察期与回传延迟在数据中没有说明；标签延迟只做了 0 / 4 / 8 / 12 周的假设性敏感性分析。",
+           "- 利润与 LGD 等单位经济参数是人工设定的假设，只能用于相对比较。"]
+    if "RP" in B3:
+        p0 = B3["RP"][B3["RP"]["lag_weeks"] == 0].set_index("fold")
+        dev = [f for f in B3["RS"]["primary_lag0"]["folds"] if p0.loc[f, "status"] == "ok"]
+        over = [f for f in dev if 2 * max(p0.loc[f, "V1_weeks_over_policy_limit"], p0.loc[f, "champion_weeks_over_policy_limit"]) >= p0.loc[f, "n_weeks"]]
+        if over:
+            lim.append(f"- 冻结阈值在开发折 {'、'.join(over)} 有一半及以上的周超过策略窗的坏账率上限，上线需要逐周监控与重新拟合规则（报告第 6 节 G）。")
+    lim.append("- 评分包从特征表的一行开始打分，不重放原始多表 SQL；线上使用需要同一套特征计算与可用性规则。")
+    L += ["", "## 已知局限", "", *lim, ""]
+    if S:
+        rp, dr = S["replay"], S["decision_replay_full_oot"]
+        worst = max(v for blk in ("batch_vs_pipeline", "single_vs_batch", "shuffled_vs_batch") for v in rp[blk]["max_abs_diff"].values())
+        L += ["## 评分包与复现", "",
+              f"- 评分包（`13_scoring_replay.py` 导出到本地 `{S['package']['dir']}`）：评分卡分箱与系数、冠军模型与编码字典、Platt 参数、冻结阈值、内容哈希。"
+              f"批量、逐行与打乱顺序打分相互之间、以及与训练流水线之间的最大绝对差 {_e(worst)}"
+              + (f"；OOT 全部 {dr['n_oot']:,} 笔的冻结阈值决策与 06 阶段{'完全一致' if dr.get('equal') else '不一致'}" if dr.get("equal") is not None else "") + "。",
+              "- 复现：`bash scripts/run_all.sh --full`（原始数据见 `scripts/download_instructions.md`）；交付门禁 `python scripts/verify_traceability.py --full`。", ""]
+    return "\n".join(L)
 
 
 README_START, README_END = "<!-- KEY_RESULTS_START -->", "<!-- KEY_RESULTS_END -->"
@@ -1730,12 +1910,13 @@ def readme_block(art: Path) -> str:
          '  D --> E["V0–V4 模型演进<br/>WOE 评分卡 → LightGBM / XGBoost / CatBoost"]',
          '  E --> F["稳定性治理<br/>Gini Stability · PSI/CSI<br/>多窗口向前回放 · 漂移消融矩阵"]',
          '  E --> G["Fair Lending 与代理审计<br/>三档对照 · 性别 DIR · 代理检测"]',
-         '  E --> H["概率校准与策略仿真<br/>Platt / Isotonic · 单笔 EV · Swap-in/out"]', "```", "",
+         '  E --> H["概率校准与策略仿真<br/>Platt / Isotonic · 单笔 EV · Swap-in/out"]',
+         '  H --> I["离线评分包与回放<br/>评分卡 · 冠军 · 校准器 · 冻结阈值<br/>批量 / 逐行打分一致"]', "```", "",
          "## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）", "",
          f"1. **模型演进**：OOT AUC 评分卡 V0 {f4(ld['V0']['oot_auc'])} → 多表评分卡 V1 {f4(ld['V1']['oot_auc'])} → 冠军 {champ}（{ld[champ]['model']}）"
          f"{f4(ld[champ]['oot_auc'])}；OOT Gini Stability {f4(ld['V1']['oot_stability'])} → {f4(ld[champ]['oot_stability'])}" + _readme_primary(art) + _readme_rolling(art) + "。",
-         f"2. **业务价值**：固定 80% 通过率，坏账率 {pct(sw['same_approval']['base_bad_rate'])}（评分卡）→ {pct(sw['same_approval']['challenger_bad_rate'])}（GBDT）；"
-         f"坏账率持平时通过率 +{sw['same_bad_rate']['abs_change'] * 100:.2f} 个百分点"
+         f"2. **业务价值**：固定 80% 通过率，坏账率 {pct(sw['same_approval']['base_bad_rate'])}（评分卡）→ {pct(sw['same_approval']['challenger_bad_rate'])}（GBDT）"
+         + _readme_frozen(po) + f"；事后等坏账率曲线上通过率 +{sw['same_bad_rate']['abs_change'] * 100:.2f} 个百分点，需要事先知道 OOT 标签，只作描述"
          + (f"。冠军原始概率 OOT 平均 {pct(rows[('gbdt', 'raw')]['oot_mean_pred'])}、实际 {pct(rows[('gbdt', 'raw')]['oot_actual'])}，"
             f"Valid 上 Platt 校准后 {pct(rows[('gbdt', 'platt')]['oot_mean_pred'])}，再用于单笔 EV 决策。" if rows else "。")]
     if S:
@@ -1779,6 +1960,11 @@ if __name__ == "__main__":
     check_rendered(md, load_config())
     out.write_text(md, encoding="utf-8")
     print("written", out)
+    card = model_card(art, mode)
+    check_rendered(card, load_config())
+    card_out = ROOT / "reports" / "model_card.md" if mode == "full" else art / "model_card_preview.md"
+    card_out.write_text(card, encoding="utf-8")
+    print("written", card_out)
     block = readme_block(art)
     check_rendered(block, load_config())
     if mode == "full":
