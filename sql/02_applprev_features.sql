@@ -13,9 +13,12 @@ SELECT case_id,
        count(*) FILTER (WHERE CAST(status_219L AS VARCHAR) = 'D' AND creationdate_885_DAYS <= 365) AS APP_STATUS_D_CNT_W365,
        avg(credamount_590A / NULLIF(annuity_853A, 0))                  AS APP_CREDIT_ANNUITY_RATIO_MEAN,
        min(creationdate_885_DAYS)                                       AS APP_DAYS_SINCE_LAST,
-       -- 最近一次申请：创建日相同时按 num_group1 稳定排序，金额与逾期天数取自同一条记录
-       arg_min(credamount_590A, CASE WHEN creationdate_885_DAYS IS NOT NULL THEN [creationdate_885_DAYS, num_group1] END) AS APP_LAST_CREDAMOUNT,
-       arg_min(actualdpd_943P,  CASE WHEN creationdate_885_DAYS IS NOT NULL THEN [creationdate_885_DAYS, num_group1] END) AS APP_LAST_ACTUALDPD,
+       -- 最近一次申请：先选整条记录（创建日最近；同日按 num_group1 稳定排序；创建日缺失的记录不参与），再取字段。
+       -- 金额与逾期天数必然来自同一条记录，最近记录的字段为空时保持为空，不回退到更早的申请（逐字段 arg_min 会跳过空值）。
+       struct_extract(arg_min(struct_pack(amount := credamount_590A, dpd := actualdpd_943P), [creationdate_885_DAYS, num_group1])
+                      FILTER (WHERE creationdate_885_DAYS IS NOT NULL), 'amount') AS APP_LAST_CREDAMOUNT,
+       struct_extract(arg_min(struct_pack(amount := credamount_590A, dpd := actualdpd_943P), [creationdate_885_DAYS, num_group1])
+                      FILTER (WHERE creationdate_885_DAYS IS NOT NULL), 'dpd')    AS APP_LAST_ACTUALDPD,
        count(*)                                                        AS APP_CNT,
        max(TRY_CAST(COLUMNS('^(.+_\d+P)$') AS DOUBLE))                AS 'APP_\1_max',
        avg(TRY_CAST(COLUMNS('^(.+_\d+P)$') AS DOUBLE))                AS 'APP_\1_mean',
