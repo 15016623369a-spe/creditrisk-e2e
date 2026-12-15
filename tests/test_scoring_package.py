@@ -7,7 +7,7 @@ import pytest
 from src.models.calibration import PlattCalibrator
 from src.models.gbdt_trainer import CategoryEncoder, save_fitted, train_lgb
 from src.models.scorecard_lr import ScorecardModel, scale_params
-from src.scoring.package import PackageIntegrityError, ScoringPackage, export_package, scorecard_to_dict, sha256
+from src.scoring.package import PackageIntegrityError, ScoringPackage, export_package, platt_transform, scorecard_to_dict, sha256
 from src.utils.config import load_config
 
 CFG = load_config()
@@ -147,3 +147,12 @@ def test_loading_requires_the_registered_digest(built):
         ScoringPackage(out, "")
     with pytest.raises(PackageIntegrityError):
         ScoringPackage(out, "0" * 64)
+
+
+def test_platt_matches_training_calibrator_for_float32_scores():
+    """XGBoost 输出 float32：评分包的 Platt 必须先转 float64，与训练时的校准器逐值一致（曾在 float32 下相差约 1e-8）。"""
+    rng = np.random.default_rng(5)
+    p32 = rng.uniform(0.001, 0.4, 5000).astype("float32")
+    y = (rng.uniform(size=5000) < p32).astype(int)
+    pl = PlattCalibrator().fit(p32, y)
+    assert np.max(np.abs(platt_transform(p32, pl.slope, pl.intercept) - pl.predict(p32))) < 1e-15

@@ -106,6 +106,12 @@ def verify_package(root: Path, expected_delivery_sha256: str) -> tuple[dict[str,
 
 
 # ---------------- 加载与打分 ----------------
+def platt_transform(p: np.ndarray, slope: float, intercept: float) -> np.ndarray:
+    """Platt 映射（与 src/models/calibration.PlattCalibrator.predict 相同：先转 float64、截断到 [1e-9, 1 − 1e-9] 再取 logit）。"""
+    q = np.clip(np.asarray(p, dtype="float64"), 1e-9, 1 - 1e-9)
+    return 1 / (1 + np.exp(-(slope * np.log(q / (1 - q)) + intercept)))
+
+
 class ScoringPackage:
     """只依赖评分包目录：load → validate → score。"""
 
@@ -154,10 +160,10 @@ class ScoringPackage:
         x = self.validate(df)
         logit = self._woe_matrix(x) @ np.asarray(self.sc["coef"]) + self.sc["intercept"]
         v1 = 1.0 / (1.0 + np.exp(-logit))
-        raw = self.champion.predict(self.encoder.transform(x, self.champion.features))    # 编码器按字符串取值映射
+        # XGBoost 等模型输出 float32：先转 float64 再校准，与训练时的 PlattCalibrator 一致（否则 logit 在 float32 精度下计算）
+        raw = np.asarray(self.champion.predict(self.encoder.transform(x, self.champion.features)), dtype="float64")
         cal = self.manifest["calibration"]
-        lp = np.clip(raw, 1e-9, 1 - 1e-9)
-        platt = 1 / (1 + np.exp(-(cal["slope"] * np.log(lp / (1 - lp)) + cal["intercept"])))
+        platt = platt_transform(raw, cal["slope"], cal["intercept"])
         th = self.manifest["thresholds"]
         out = pd.DataFrame({"v1_pd": v1, "v1_points": self.sc["scale_offset"] - self.sc["scale_factor"] * logit,
                             "champion_pd_raw": raw, "champion_pd_platt": platt}, index=df.index)
