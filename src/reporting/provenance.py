@@ -230,8 +230,12 @@ def sha16(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
-def inputs_fingerprint(claims: list[Claim], art: Path, extra: dict[str, Path], mode: str) -> dict[str, Any]:
-    """被引用产物必须同属一次运行（mode / 数据源 / 数据集 / 种子一致；full 必须是真实全量）；记录内容哈希。"""
+def inputs_fingerprint(claims: list[Claim], art: Path, mode: str, current: dict[str, str] | None) -> dict[str, Any]:
+    """被引用产物必须同属一次运行（mode / 数据源 / 数据集 / 种子一致；full 必须是真实全量）。
+    current 非空时，产物目录下每个带 _meta 的 JSON 产物记录的输入清单都要与当前输入（配置、规则、原始数据、代码）一致——
+    比对的是产物生成时已记录的清单，不按当前文件重新签发。run_id 也由已记录的清单得出。"""
+    from src.utils import lineage
+
     files = sorted({c.source_file for c in claims})
     metas, hashes, problems = {}, {}, []
     for f in files:
@@ -248,15 +252,21 @@ def inputs_fingerprint(claims: list[Claim], art: Path, extra: dict[str, Path], m
         problems.append(f"被引用产物的运行信息不一致：{sorted(distinct)}")
     if mode == "full" and any(m["mode"] != "full" or m["data_source"] != "kaggle" for m in metas.values()):
         problems.append("正式报告引用了非真实全量产物")
-    ext = {k: sha16(v) for k, v in extra.items() if v.exists()}
-    run_id = hashlib.sha256(json.dumps({"inputs": hashes, "extra": ext}, sort_keys=True).encode()).hexdigest()[:12]
-    return {"run_id": run_id, "run_meta": json.loads(next(iter(distinct))) if len(distinct) == 1 else None,
-            "inputs_sha256_16": hashes, "config_sha256_16": ext, "problems": problems}
+    all_meta = {}
+    for p in sorted(art.glob("*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and "_meta" in d:
+            all_meta[p.name] = d["_meta"]
+    if current is not None:
+        problems += lineage.check(all_meta, current)
+    return {"run_id": lineage.run_id(all_meta), "run_meta": json.loads(next(iter(distinct))) if len(distinct) == 1 else None,
+            "inputs_sha256_16": hashes, "lineage_current": current, "n_artifacts_with_lineage": sum(bool(m.get("lineage")) for m in all_meta.values()),
+            "n_artifacts_checked": len(all_meta), "problems": problems}
 
 
 def sidecar(results: list[Result], fp: dict[str, Any]) -> dict[str, Any]:
     return {"run_id": fp["run_id"], "run_meta": fp["run_meta"], "inputs_sha256_16": fp["inputs_sha256_16"],
-            "config_sha256_16": fp["config_sha256_16"],
+            "lineage_current": fp["lineage_current"], "n_artifacts_checked": fp["n_artifacts_checked"],
             "n_claims": len(results), "n_failed": sum(not r.ok for r in results),
             "claims": [{**{k: v for k, v in asdict(r.claim).items()}, "run_id": fp["run_id"], "value": r.value,
                         "rendered": r.expected, "status": r.kind} for r in results]}

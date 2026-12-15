@@ -10,6 +10,8 @@
 """
 from __future__ import annotations
 
+import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -25,7 +27,7 @@ from src.data.dataset import assert_fresh, load_model_data
 from src.models.calibration import PlattCalibrator
 from src.models.gbdt_trainer import CategoryEncoder, load_fitted, rank_average
 from src.models.scorecard_lr import ScorecardModel, scale_params
-from src.scoring.package import ScoringPackage, export_package, scorecard_to_dict, sha16
+from src.scoring.package import PackageIntegrityError, ScoringPackage, export_package, scorecard_to_dict, sha16
 from src.utils.config import ROOT, context_from_cli
 from src.utils.reproducibility import load_json, track_stage
 
@@ -102,11 +104,43 @@ def main() -> None:
         th = {k: thr.get(k) for k in ("base_cut", "challenger_cut", "rate", "target_bad_rate", "fit_split", "fit_weeks", "score_scale", "tie_policy", "models")}
         a_b = scale_params(cfg["scorecard"]["base_score"], cfg["scorecard"]["base_odds"], cfg["scorecard"]["pdo"])
         pkg_dir = ctx.processed / "scoring_package"
-        man = export_package(pkg_dir, scorecard=scorecard_to_dict(sc, a_b), champion_key=champ, model_dir=mdir,
-                             platt=(platt.slope, platt.intercept), thresholds=th, input_schema=types, provenance=prov)
+        man, delivery_sha = export_package(pkg_dir, scorecard=scorecard_to_dict(sc, a_b), champion_key=champ, model_dir=mdir,
+                                           platt=(platt.slope, platt.intercept), thresholds=th, input_schema=types, provenance=prov)
 
-        # 3. 只从评分包目录加载并回放
-        pkg = ScoringPackage(pkg_dir)
+        # 完整性：篡改任一模型文件、阈值、校准或清单版本后，加载必须在解析前被拒绝
+        def _edit_json(path: Path, fn) -> None:
+            d = json.loads(path.read_text(encoding="utf-8"))
+            fn(d)
+            path.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        probes = {"scorecard_intercept_plus_0.1": lambda r: _edit_json(r / "scorecard.json", lambda d: d.update(intercept=d["intercept"] + 0.1)),
+                  "threshold_changed": lambda r: _edit_json(r / "delivery.json", lambda d: d["thresholds"].update(rate=0.81)),
+                  "calibration_changed": lambda r: _edit_json(r / "delivery.json", lambda d: d["calibration"].update(slope=d["calibration"]["slope"] + 0.01)),
+                  "encoder_changed": lambda r: _edit_json(r / "category_encoder.json", lambda d: d.update(max_levels=d["max_levels"] + 1)),
+                  "model_file_changed": lambda r: (r / man["champion"]["file"]).write_bytes((r / man["champion"]["file"]).read_bytes() + b"\n"),
+                  "model_meta_changed": lambda r: _edit_json(r / f"{champ}.meta.json", lambda d: d.update(best_iter=d["best_iter"] - 1)),
+                  "manifest_version_changed": lambda r: _edit_json(r / "manifest.json", lambda d: d.update(package_version=1))}
+        tamper = {}
+        tmpd = ctx.processed / "scoring_package_tamper_check"
+        for name, fn in probes.items():
+            shutil.rmtree(tmpd, ignore_errors=True)
+            shutil.copytree(pkg_dir, tmpd)
+            fn(tmpd)
+            try:
+                ScoringPackage(tmpd, delivery_sha)
+                tamper[name] = False
+            except PackageIntegrityError:
+                tamper[name] = True
+        shutil.rmtree(tmpd, ignore_errors=True)
+        try:
+            ScoringPackage(pkg_dir, "0" * 64)
+            tamper["wrong_expected_digest"] = False
+        except PackageIntegrityError:
+            tamper["wrong_expected_digest"] = True
+        if not all(tamper.values()):
+            raise ValueError(f"评分包完整性校验未拦截篡改：{tamper}")
+
+        # 3. 只从评分包目录加载并回放（按登记的交付清单摘要校验后才解析）
+        pkg = ScoringPackage(pkg_dir, delivery_sha)
         need = man["input"]["features"]
         t0 = time.perf_counter()
         full_oot = pkg.score(df.loc[o, need])
@@ -209,6 +243,8 @@ def main() -> None:
                               "scorecard_features": man["scorecard"]["n_features"], "champion": man["champion"],
                               "calibration": man["calibration"], "thresholds": man["thresholds"], "provenance": prov,
                               "input_boundary": man["input"]["note"]},
+                  "integrity": {"delivery_sha256": delivery_sha, "files_sha256_16": {k: v[:16] for k, v in man["files_sha256"].items()},
+                                "tamper_rejected": tamper},
                   "checks": checks | {"V1_refit_seconds": refit_seconds}, "decision_replay_full_oot": decision, "replay": replay,
                   "robustness": robust, "rank_average_batch_dependence": ra,
                   "notes": ["评分包只含训练流水线已拟合的对象，导出前逐值核对 03 / 04 / 06 的结果",

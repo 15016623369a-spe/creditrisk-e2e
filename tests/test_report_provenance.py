@@ -112,10 +112,10 @@ def test_self_injection_picks_all_three_faults_and_each_is_caught(case):
 
 def test_inputs_from_different_runs_are_flagged(case, tmp_path):
     art, md, claims = case
-    fp = inputs_fingerprint(claims, art, {}, "full")
-    assert fp["problems"] == [] and len(fp["run_id"]) == 12
+    fp = inputs_fingerprint(claims, art, "full", None)
+    assert fp["problems"] == []
     p = json.loads((art / "policy.json").read_text())
     p["_meta"]["mode"] = "smoke"
     (art / "policy.json").write_text(json.dumps(p))
-    fp2 = inputs_fingerprint(claims, art, {}, "full")
-    assert any("不一致" in x for x in fp2["problems"]) and fp2["run_id"] != fp["run_id"]
+    fp2 = inputs_fingerprint(claims, art, "full", None)
+    assert any("不一致" in x for x in fp2["problems"])

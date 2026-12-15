@@ -196,10 +196,13 @@ def semantic(art: Path, mode: str, docs: dict[str, str], ok_vals: set[str]) -> b
           f"模型说明书 {sum(r.claim.doc == 'model_card' for r in res)}），不一致 {len(bad)} 个")
     for r in bad[:20]:
         print(f"  ✗ {r.claim.metric_id}（{r.kind}）：期望 {r.expected}，实际 {r.actual} {r.detail}")
-    fp = inputs_fingerprint(claims, art, {"config.yaml": ROOT / "configs" / "config.yaml",
-                                          "feature_availability.yaml": ROOT / "configs" / "feature_availability.yaml"}, mode)
-    print(f"同一次运行：引用产物 {len(fp['inputs_sha256_16'])} 个，run_id {fp['run_id']}，问题 {len(fp['problems'])} 个"
-          + ("：" + "；".join(fp["problems"]) if fp["problems"] else ""))
+    from src.utils.config import make_context
+    from src.utils.lineage import current_inputs
+    fp = inputs_fingerprint(claims, art, mode, current_inputs(make_context(mode).raw_dir))
+    print(f"同一次运行与输入清单：检查产物 {fp['n_artifacts_checked']} 个（引用 {len(fp['inputs_sha256_16'])} 个），"
+          f"run_id {fp['run_id']}，问题 {len(fp['problems'])} 个")
+    for x in fp["problems"][:20]:
+        print(f"  ✗ {x}")
     caught = []
     for kind, (desc, rs) in pick_injections(res).items():
         mutated = dict(docs, report=inject(docs["report"], kind, rs))

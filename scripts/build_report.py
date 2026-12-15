@@ -1370,7 +1370,10 @@ def section_scoring(S: dict[str, Any], champ: str) -> list[str]:
              ["校准", f"Platt（只在 Valid 上拟合，作用于冠军原始概率）：斜率 {cal['slope']:.4f}、截距 {cal['intercept']:.4f}"],
              ["冻结阈值", (f"评分卡 {th['base_cut']:.8f}、冠军 {th['challenger_cut']:.8f}（原始概率，score <= 阈值即批准；拟合窗口 WEEK_NUM "
                           f"{th['fit_weeks'][0]}–{th['fit_weeks'][1]}）") if th.get("challenger_cut") is not None else "不可行，评分包不输出批准决策"],
-             ["规则与配置", f"审批时可用性规则 `{pk['provenance']['availability_level']}` 级；配置、规则、特征分组、阈值与模型文件的内容哈希写入 manifest"]]), "",
+             ["规则与配置", f"审批时可用性规则 `{pk['provenance']['availability_level']}` 级；配置、规则、特征分组、阈值与模型文件的内容哈希写入 manifest"],
+             *([["完整性", f"冻结阈值与 Platt 参数放在单独的交付清单 delivery.json 中，加载时先核对交付清单摘要（`{S['integrity']['delivery_sha256'][:16]}…`，"
+                          f"登记在 `scoring_replay.json`）、包版本、manifest 摘要与 {len(S['integrity']['files_sha256_16'])} 个模型文件的 SHA-256，任一不符即拒绝加载"]]
+               if S.get("integrity") else [])]), "",
          f"- 导出前核对：评分卡用 03 的代码在 Train 上重拟合，概率最大绝对差 {_e(ck['V1_refit_max_abs_diff_pd'])}、分数 {_e(ck['V1_refit_max_abs_diff_points'])}；"
          f"落盘冠军模型的 OOT 预测与 04 阶段相差 {_e(ck['champion_saved_model_max_abs_diff_oot'])}；Platt 的 OOT 平均概率与 06 阶段相差 {_e(ck['platt_oot_mean_diff_vs_06'])}。"]
     if dr.get("equal") is not None:
@@ -1391,9 +1394,15 @@ def section_scoring(S: dict[str, Any], champ: str) -> list[str]:
         L += [f"- 批次内百分位秩平均（{'、'.join(ra['members'])}，即 V4_rank_avg）依赖批次构成：同样 {ra['shared_rows']:,} 笔申请分别放进两个 {ra['batch_rows']:,} 笔的批次，"
               f"秩平均最大相差 {ra['rank_avg_max_abs_diff_shared']:.4f}，{pct(ra['quota'], 0)} 配额下有 {ra['quota_decision_flips_shared']} 笔的批准决策改变；"
               f"评分包逐行打分在两个批次中的最大差为 {_e(max(ra['package_max_abs_diff_shared'].values()))}。秩平均只适合作批次排序对照，不放进逐行评分包。"]
-    L += ["- 报告溯源：结论摘要、核心表格与 README 结论区块中的关键数字登记了来源文件与键、模型、切分、策略、单位与小数位"
-          "（`src/reporting/claims.py`）；门禁从产物重新取值、渲染后到指定行列或标签处核对，检查被引用产物属于同一次运行，"
-          "并对本报告注入“互换模型”“Valid 值填入 OOT 列”“相对变化写成百分点”三类错误，确认都能检出；逐项结果写入 `report_provenance.json`。", ""]
+    tam = (S.get("integrity") or {}).get("tamper_rejected") or {}
+    if tam:
+        L += [f"- 篡改测试（在评分包副本上）：评分卡截距 +0.1、改阈值、改校准、改编码字典、改树模型文件、改模型元数据、改清单版本、登记摘要错误，"
+              f"共 {len(tam)} 项，{'全部在解析模型文件、打分之前被拒绝' if all(tam.values()) else '有未被拦截的项'}。"]
+    L += ["- 报告溯源：结论摘要、核心表格、README 结论区块与模型说明书中的关键数字登记了来源文件与键、模型、切分、策略、单位与小数位"
+          "（`src/reporting/claims.py`）；门禁从产物重新取值、渲染后到指定行列或标签处核对，并对本报告注入“互换模型”“Valid 值填入 OOT 列”"
+          "“相对变化写成百分点”三类错误，确认都能检出；逐项结果写入 `report_provenance.json`。",
+          "- 输入清单：每个产物在生成时记录配置、可用性规则、原始数据内容、共享代码与所属阶段脚本的摘要（`_meta.lineage`）；门禁读取这些已记录的清单"
+          "与当前输入比对，不按当前文件重新签发。配置、规则、原始数据或代码改变而产物没有重新生成时，门禁失败；复用未改动的阶段不受影响。", ""]
     return L
 
 
@@ -1501,7 +1510,8 @@ def model_card(art: Path, mode: str) -> str:
         rp, dr = S["replay"], S["decision_replay_full_oot"]
         worst = max(v for blk in ("batch_vs_pipeline", "single_vs_batch", "shuffled_vs_batch") for v in rp[blk]["max_abs_diff"].values())
         L += ["## 评分包与复现", "",
-              f"- 评分包（`13_scoring_replay.py` 导出到本地 `{S['package']['dir']}`）：评分卡分箱与系数、冠军模型与编码字典、Platt 参数、冻结阈值、内容哈希。"
+              f"- 评分包（`13_scoring_replay.py` 导出到本地 `{S['package']['dir']}`）：评分卡分箱与系数、冠军模型与编码字典、Platt 参数、冻结阈值、内容哈希；"
+              "加载前核对交付清单摘要与每个模型文件的 SHA-256，篡改任一文件、阈值或校准参数都会被拒绝。"
               f"批量、逐行与打乱顺序打分相互之间、以及与训练流水线之间的最大绝对差 {_e(worst)}"
               + (f"；OOT 全部 {dr['n_oot']:,} 笔的冻结阈值决策与 06 阶段{'完全一致' if dr.get('equal') else '不一致'}" if dr.get("equal") is not None else "") + "。",
               "- 复现：`bash scripts/run_all.sh --full`（原始数据见 `scripts/download_instructions.md`）；交付门禁 `python scripts/verify_traceability.py --full`。", ""]
