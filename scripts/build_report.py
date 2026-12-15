@@ -1335,7 +1335,7 @@ def _readme_drift_v2(art: Path) -> str:
     c = _d3_vs_d4(dsn)
     txt = "；多时间窗口消融（报告第 6 节 H）中" + ("满足事先规定可接受范围的组为 " + "、".join(_acceptable_short(a, dsn) for a in ok) if ok else "没有一个组在事先规定的可接受范围内改善稳定性")
     if c:
-        txt += f"，同数量放回时按重要度挑选相对随机保留的平均 ΔAUC {sg(c['dd']['outer_auc'])}（{c['count'].split('；')[0]}）"
+        txt += f"，同数量放回时按重要度挑选相对随机保留的 {c['mean']}，{c['count'].split('；')[0]}"
     return txt
 
 
@@ -1602,8 +1602,11 @@ def section_rolling(B: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
           table(["折", "冠军 Platt 平均预测 / 实际", "V1 冻结通过率", "冠军冻结通过率", "通过率差（冠军 − V1）", "坏账率 V1 / 冠军",
                  "违约笔数差（冠军 − V1）", "坏账率超过策略窗上限的周数 V1 / 冠军"], rows), ""]
     lt = RS["lag_sensitivity"]
+    lp = c.get("lag_protocol") or {}
     L += [f"**假设性标签延迟（开发折平均；lag > 0 只比较不调参的 V1 与 V2）**：label_available_at = 决策周 + lag，所有拟合窗只用决策周 < 外层起点 − lag 的申请。"
-          "lag 只是敏感性假设，不代表数据集真实的违约观察期与回传延迟。", "",
+          + (f"时间口径为“{lp['label']}”：训练、选模、校准与策略拟合都在外层起点回顾性完成，lag 只改变历史数据的可用截点；"
+             "不模拟逐阶段按真实日期部署（例如 lag 较大时训练窗末周的标签要到选模窗之后才可见）。" if lp else "")
+          + "lag 只是敏感性假设，不代表数据集真实的违约观察期与回传延迟。", "",
           table(["lag（周）", "可估计折", "V1 平均外层 AUC", "V2 平均外层 AUC", "V2 Platt 平均预测 − 实际", "V1 冻结通过率 − 目标"],
                 [[str(x["lag_weeks"]), "、".join(x["folds"]), f4(x["V1"]["mean_outer_auc"]), f4(x["V2"]["mean_outer_auc"]),
                   _pp(x["V2"]["mean_platt_gap_pp"] / 100), _pp(x["V1_frozen_mean_approval_gap_pp"] / 100)] for x in lt]), ""]
@@ -1757,19 +1760,18 @@ def _d3_vs_d4(dsn: dict[str, Any]) -> dict[str, Any]:
     n_cmp = len(dd["folds"]) - len(same)
     lower = dd.get("folds_D3_auc_lower", n_cmp - dd["folds_D3_auc_higher"])
     better = dd["outer_auc"] > 0 and dd["folds_D3_auc_higher"] > n_cmp / 2
-    gain = dsn["D3"]["mean_delta"]["outer_auc"] - dsn["D1"]["mean_delta"]["outer_auc"]         # D3 相对全部删除（D1）的增益
     if better:
         why = "按重要度挑选在多数可比较的折上优于同数量的随机保留。"
-    elif gain > 0 and dd["outer_auc"] <= 0:
-        why = "D3 相对全部删除（D1）的 AUC 回升，同数量随机保留（D4）同样能得到且不更小：回升来自多保留了特征，而不是按重要度挑选。"
-    elif gain > 0 and dd["outer_auc"] < 0.5 * gain:
-        why = "相对全部删除（D1）的 AUC 回升大部分在同数量随机保留时也能得到，主要来自多保留了特征，而不是挑选方式。"
     else:
-        why = "挑选方式的作用在这些折上不稳定。"
+        why = ("在同数量、同来源的随机保留对照下，未观察到按 SHAP 重要度挑选的稳定额外收益；有区分度的折只有 "
+               f"{n_cmp} 个，不足以把 D3 相对全部删除的差别归因于某一个原因。")
     cnt = f"可比较的 {n_cmp} 折中 D3 的 AUC 更高 {dd['folds_D3_auc_higher']} 折、更低 {lower} 折"
     if same:
         cnt += f"；{'、'.join(same)} 折各来源表的允许保留池只剩 D3 要放回的数量，D4 没有随机余地、与 D3 特征集合相同，不计入"
-    return {"dd": dd, "better": better, "why": why, "count": cnt}
+    cm = (dd.get("comparable_mean") or {}).get("outer_auc")
+    mean = f"ΔAUC {sg(dd['outer_auc'])}（{len(dd['folds'])} 折平均"
+    mean += f"，含特征集合相同的 {'、'.join(same)} 折）、{sg(cm)}（可比较的 {n_cmp} 折平均）" if same and cm is not None else "）"
+    return {"dd": dd, "better": better, "why": why, "count": cnt, "mean": mean}
 
 
 def _acceptable_caveat(a: str, dsn: dict[str, Any], fac: pd.DataFrame) -> str:
@@ -1805,7 +1807,7 @@ def _drift_v2_reading(DS: dict[str, Any], fac: pd.DataFrame) -> list[str]:
     c = _d3_vs_d4(dsn)
     if c:
         dd, r = c["dd"], dsn["D4"]["seed_delta_auc_range"]
-        out.append(f"- 同数量放回：D3（按重要度）− D4（随机，种子平均）的开发折平均 ΔAUC {sg(dd['outer_auc'])}、ΔGini Stability {sg(dd['outer_stability'])}、"
+        out.append(f"- 同数量放回：D3（按重要度）− D4（随机，种子平均）的 {c['mean']}；开发折平均 ΔGini Stability {sg(dd['outer_stability'])}、"
                    f"Δ模型分 PSI {sg(dd['outer_psi_vs_train'])}；{c['count']}。开发折平均 ΔAUC（相对 D0）：D1 {sg(dsn['D1']['mean_delta']['outer_auc'])}、"
                    f"D3 {sg(dsn['D3']['mean_delta']['outer_auc'])}、D4 {sg(dsn['D4']['mean_delta']['outer_auc'])}；D4 各开发折、各种子的 ΔAUC 在 {sg(r[0])} 到 {sg(r[1])} 之间。"
                    + c["why"])
@@ -1837,7 +1839,7 @@ def _batch3_summary(B: dict[str, Any]) -> list[str]:
         ok = [a for a in ("D1", "D2", "D3", "D4", "D5") if dsn[a]["acceptable_stability_improvement"]]
         dd = dsn.get("D3_minus_D4") or {}
         out.append("- 新版漂移消融（第 6 节 H，开发折平均）：" + ("按事先规定的可接受范围，满足的组为 " + "、".join(_acceptable_short(a, dsn) for a in ok) if ok else "按事先规定的可接受范围，没有一个组满足")
-                   + (f"；同数量放回时按重要度挑选（D3）相对随机（D4）的 ΔAUC {sg(dd['outer_auc'])}，" + _d3_vs_d4(dsn)["why"] if dd else "。"))
+                   + (f"；同数量放回时按重要度挑选（D3）相对随机（D4）的 {_d3_vs_d4(dsn)['mean']}，" + _d3_vs_d4(dsn)["why"] if dd else "。"))
     return out
 
 
@@ -1872,7 +1874,7 @@ def _batch3_negatives(B: dict[str, Any]) -> list[str]:
         dsn = B["DS"]["decisions"]
         c = _d3_vs_d4(dsn)
         if c and not c["better"]:
-            out.append(f"漂移治理的挑选方式（第 6 节 H）：同数量放回时，按重要度挑选（D3）相对随机挑选（D4）的开发折平均 ΔAUC {sg(c['dd']['outer_auc'])}，"
+            out.append(f"漂移治理的挑选方式（第 6 节 H）：同数量放回时，按重要度挑选（D3）相对随机挑选（D4）的 {c['mean']}，"
                        f"{c['count']}；" + c["why"])
         for a in [a for a in ("D1", "D2", "D3", "D4", "D5") if dsn[a]["acceptable_stability_improvement"]]:
             r4 = dsn["D4"].get("seed_delta_stability_range")

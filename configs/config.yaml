@@ -163,7 +163,8 @@ rolling:
   window_weeks: {select: 8, calib: 4, policy: 4}
   min_window_events: {smoke: 20, dev: 100, full: 300}
   min_train_weeks: 12
-  label_lags: [0, 4, 8, 12]          # 假设性总标签延迟（周）：label_available_at = 决策周 + lag；不代表数据集真实观察期
+  label_lags: [0, 4, 8, 12]          # 假设性总标签延迟（周）：label_available_at = 决策周 + lag；不代表数据集真实观察期。
+                                     # 口径为外层截点统一拟合（各内部窗口在外层起点回顾性拟合），不模拟逐阶段部署
   lag_models: [V1, V2]               # lag > 0 时只比较不调参的两个模型（控制计算量）；lag = 0 另含折内 Optuna 调参的 V3
   primary: [champion, V1]            # 事先指定：每折冠军（选模窗 Gini Stability 最高的 GBDT）相对评分卡 V1
 
