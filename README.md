@@ -11,16 +11,16 @@ flowchart LR
   B --> C["硬门禁<br/>时间列 / 原始日期 / 受保护属性<br/>残障枚举值归并"]
   C --> D["真时间切分<br/>Train ≤63 · Valid ≤76 · OOT"]
   D --> E["V0–V4 模型演进<br/>WOE 评分卡 → LightGBM / XGBoost / CatBoost"]
-  E --> F["稳定性治理<br/>Gini Stability · PSI/CSI<br/>CSI×SHAP 分级 · 时间衰减加权"]
+  E --> F["稳定性治理<br/>Gini Stability · PSI/CSI<br/>多窗口向前回放 · 漂移消融矩阵"]
   E --> G["Fair Lending 与代理审计<br/>三档对照 · 性别 DIR · 代理检测"]
   E --> H["概率校准与策略仿真<br/>Platt / Isotonic · 单笔 EV · Swap-in/out"]
 ```
 
 ## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）
 
-1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7843 → 冠军 V3（lgb_tuned）0.8692；OOT Gini Stability 0.5279 → 0.7150；事先指定的主比较 V3 − V1：OOT ΔAUC +0.0849，配对 DeLong 95% 区间 [0.0791, 0.0908]、2 周分块 [0.0770, 0.0950]。
+1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7843 → 冠军 V3（lgb_tuned）0.8692；OOT Gini Stability 0.5279 → 0.7150；事先指定的主比较 V3 − V1：OOT ΔAUC +0.0849，配对 DeLong 95% 区间 [0.0791, 0.0908]、2 周分块 [0.0770, 0.0950]；向前回放的 4 个开发折中冠军外层 AUC 高于 V1 的有 4 折（DeLong 区间下限 > 0 的 4 折，平均 ΔAUC +0.0662）。
 2. **业务价值**：固定 80% 通过率，坏账率 1.08%（评分卡）→ 0.65%（GBDT）；坏账率持平时通过率 +10.98 个百分点。冠军原始概率 OOT 平均 4.24%、实际 2.14%，Valid 上 Platt 校准后 2.57%，再用于单笔 EV 决策。
-3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7079），模型分 PSI 由基准 0.0494 降至最低 0.0012；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7008 vs 0.6967）。
+3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7079），模型分 PSI 由基准 0.0494 降至最低 0.0012；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7008 vs 0.6967）；多时间窗口消融（报告第 6 节 H）中满足事先规定可接受范围的组为 D5（ΔAUC +0.0003、Δ模型分 PSI -0.0009、ΔGini Stability +0.0278，稳定性改善落在同数量随机特征集合的波动范围内，证据弱），同数量放回时按重要度挑选相对随机保留的平均 ΔAUC -0.0003（可比较的 3 折中 D3 的 AUC 更高 1 折、更低 2 折）。
 4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后（R0 → R2），XGBoost 的性别 DIR（80% 通过率）0.8766 → 0.9633，OOT AUC 变化 -0.0039；主流程冠军 V3 的 DIR 0.9557；代理检测显示合规特征仍能以 AUC 0.8168 还原性别，但冠军模型分对性别的 AUC 仅 0.5364。
 
 | OOT 逐周 Gini | 冠军 SHAP | Swap-in / Swap-out |
@@ -72,6 +72,8 @@ bash scripts/run_all.sh --full
 | `08_availability_comparison.py` | 审批时可用性规则四级别对照（冻结算法参数，只改数据规则） | `availability_audit.csv`、`feature_delta_by_split.csv`、`retrain_comparison.csv` |
 | `09_paired_uncertainty.py` | 模型差异的配对区间：配对 DeLong + 按连续周的移动块自助法（多种块长），逐周胜负、最差周、逐周剔除；主比较事先指定，只对已落盘预测重采样 | `paired_comparisons.csv`、`paired_weekly.csv`、`uncertainty_summary.json`、`paired_auc_intervals.png` |
 | `10_calibration_group_audit.py` | 分群校准、三种策略下的分组误拒率与风险拦截率、盈亏平衡点附近分段、单位经济、`scale_pos_weight` 对照（分组列只用于事后审计） | `calibration_audit.json`、`group_calibration.csv`、`group_error_rates.csv`、`breakeven_bands.csv`、`policy_economics.csv`、`calibration_group_audit.png` |
+| `11_rolling_backtest.py` | 多时间窗口向前回放：每折分开训练、选模（早停 / 调参 / 冠军）、校准与策略拟合窗口，外层只做评估；假设性标签延迟 0 / 4 / 8 / 12 周；原三段切分上逐值复现主流程 | `rolling_folds.csv`、`rolling_metrics.csv`、`rolling_policy.csv`、`rolling_weekly.csv`、`rolling_summary.json`、`rolling_backtest.png` |
+| `12_drift_factorial.py` | 新版漂移消融矩阵 D0–D5（同参数、同折、同特征预算，随机保留对照）与覆盖 / 已观测取值 / 客群内漂移拆解 | `drift_factorial_v2.csv`、`drift_factorial_summary.json`、`drift_decomposition.csv`、`drift_segments.csv`、`drift_segment_outcomes.csv`、`drift_factorial_v2.png` |
 | `scripts/derive_report_supplement.py` | 由已落盘产物派生报告补充统计（不训练模型） | `report_supplement.json` |
 | `scripts/build_report.py` | 生成复盘报告与本 README 的结论区块，并自检未渲染占位符 | `reports/risk_modeling_report.md` |
 
@@ -100,4 +102,6 @@ bash scripts/run_all.sh --full
 - **概率与决策分离**：GBDT 原始概率不直接用于定价；EV 决策使用在 Valid 上校准后的概率。
 - **模型差异带区间**：主比较（冠军 vs 评分卡 V1）事先指定；ΔAUC 同时给出配对 DeLong 与按连续周的移动块自助法区间，所有模型共用同一批周抽样，策略指标先配对求差再取分位数；探索性对照做 Holm 校正，区间跨零不解读为等效。
 - **分群诊断不回流**：性别列只用于事后审计；分群校准、误拒率（P(拒绝 | 未违约, 组)）与风险拦截率（P(拒绝 | 违约, 组)）只作诊断，不进入模型、校准器或阈值。
+- **一个窗口不承担全部选择**：向前回放的每折依次排出训练、选模、校准、策略拟合与外层回放窗口，窗口违约数不足时按事先规定的规则扩窗，不事后挑切法；77–91 已被多次查看，复查折不当作新的盲测。
+- **漂移治理拆开因素**：同参数、同折下比较删除、只删覆盖变化、按重要度放回与同数量随机放回、时间衰减，可接受性按事先写入配置的损失上限判断；拆解只描述覆盖与取值变化，不推断原因。
 - **`ieee_cis`** 为可选扩展：按交易周次比例切分，没有多表 SQL，报告模板未针对它定制。

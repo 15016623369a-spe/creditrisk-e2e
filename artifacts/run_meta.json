@@ -55,6 +55,14 @@
     "10_calibration_group_audit": {
       "seconds": 627.7170563339987,
       "peak_rss_gb": 6.539526144
+    },
+    "11_rolling_backtest": {
+      "seconds": 10811.670207416002,
+      "peak_rss_gb": 8.760786944
+    },
+    "12_drift_factorial": {
+      "seconds": 4240.652624000002,
+      "peak_rss_gb": 7.203340288
     }
   },
   "hardware": {

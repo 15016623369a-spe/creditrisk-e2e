@@ -498,6 +498,7 @@ def build(art: Path, mode: str) -> str:
     if (art / "calibration_audit.json").exists():
         assert_fresh(art / "calibration_audit.json", art / "gbdt_metrics.json", art / "policy_summary.json")
         CA = load_json(art / "calibration_audit.json")
+    B3 = _load_batch3(art)
     meta = load_json(art / "run_meta.json") if (art / "run_meta.json").exists() else {}
     champ = s4["champion"]
     ld = {r["version"]: r for r in ab["C_ladder"]["rows"]}
@@ -554,6 +555,7 @@ def build(art: Path, mode: str) -> str:
     if S:
         L += ["- 稳定性治理（第 6 节 D，OOT 事后评估）：" + "；".join(
             f"{v['label']} Gini Stability {f4(v['oot']['stability'])}、PSI {f4(v['oot']['psi_vs_train'])}" for v in S.values()) + "。"]
+    L += _batch3_summary(B3)
     cal = po.get("calibration")
     if cal:
         rows = {(r["model"], r["calibrator"]): r for r in cal["metrics"]}
@@ -718,6 +720,8 @@ def build(art: Path, mode: str) -> str:
           + "、".join(f"`{r.feature}`（{r.csi:.2f}）" for r in csi_top.itertuples()) + "（见 `csi_train_vs_oot_monitor.csv`）。", ""]
     L += section_e(ab.get("E_compliance_fairness") or {"skipped": "ablation_summary.json 中无对照 E"}, sup)
     L += section_f(P, cfg, sup)
+    L += section_rolling(B3, cfg)
+    L += section_drift_v2(B3, cfg)
 
     b = po["profit_base_case"]
     L += ["## 7. 策略仿真（OOT）", "", f"冠军模型：{champ}；放款额字段：`{po['assumptions']['amount_column']}`。", "",
@@ -736,7 +740,7 @@ def build(art: Path, mode: str) -> str:
     L += section_policy_views(po)
     L += section_calibration(po, s4, champ, _spw_rows(CA, art) is not None)
     L += section_group_audit(CA, art, U)
-    neg = _negatives(da, fa, s4, ab, ld, c, champ, art, sup, P, SP, po)
+    neg = _negatives(da, fa, s4, ab, ld, c, champ, art, sup, P, SP, po, B3)
     L += ["## 8. 负结果、权衡与局限", "", *[f"{i}. {t}" for i, t in enumerate(neg, 1)], ""]
 
     if meta:
@@ -1085,7 +1089,7 @@ def _batch2_negatives(art: Path) -> list[str]:
 
 def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: dict[str, Any], ld: dict[str, Any],
                c: dict[str, Any], champ: str, art: Path, sup: dict[str, Any], P: dict[str, Any], SP: dict[str, Any],
-               po: dict[str, Any]) -> list[str]:
+               po: dict[str, Any], B3: dict[str, Any] | None = None) -> list[str]:
     """负结果与权衡：每条按产物数值的方向选择措辞，不预设结论。"""
     A, B, D = ab["A_leakage"], ab["B_random_vs_oot"], ab["D_drift_governance"]
     dd, ra = s4["depth2_decision"], s4["rank_avg_gain"]
@@ -1260,6 +1264,7 @@ def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: d
                    f"{f4(rows[('gbdt', 'raw')]['oot_ece_quantile'])} → {f4(rows[('gbdt', best)]['oot_ece_quantile'])}。"
                    f"但 Valid 违约率 {pct(g['valid_actual'])} 与 OOT {pct(g['oot_actual'])} 仍不同，校准器本身也会随先验继续漂移，上线后需定期重校准。")
     neg += _batch2_negatives(art)
+    neg += _batch3_negatives(B3 or {})
     neg.append("样本均为已放款客户，Swap-in 坏账率是在已放款人群内模拟得到的，存在拒绝推断偏差，上线前需小流量验证。")
 
     iv = fa["high_iv_audit"]
@@ -1297,7 +1302,410 @@ def _readme_primary(art: Path) -> str:
             f"{f4(pr['block_bootstrap']['auc']['ci_high'])}]")
 
 
+def _readme_rolling(art: Path) -> str:
+    """README 结论 1 的补充：多时间窗口向前回放的主比较（来自 11）。"""
+    B = _load_batch3(art)
+    if "RS" not in B:
+        return ""
+    pr = B["RS"]["primary_lag0"]
+    p0 = B["RP"][B["RP"]["lag_weeks"] == 0].set_index("fold")
+    n_pos = sum(1 for f in pr["folds"] if p0.loc[f, "delong_delta_auc"] > 0)
+    return (f"；向前回放的 {len(pr['folds'])} 个开发折中冠军外层 AUC 高于 V1 的有 {n_pos} 折（DeLong 区间下限 > 0 的 "
+            f"{pr['folds_ci_excludes_zero_positive']} 折，平均 ΔAUC {sg(pr['mean_delta_auc'])}）")
+
+
+def _readme_drift_v2(art: Path) -> str:
+    """README 结论 3 的补充：新版漂移消融（来自 12）对“分级治理优于一刀切”的限定。"""
+    B = _load_batch3(art)
+    if "DS" not in B:
+        return ""
+    dsn = B["DS"]["decisions"]
+    ok = [a for a in ("D1", "D2", "D3", "D4", "D5") if dsn[a]["acceptable_stability_improvement"]]
+    c = _d3_vs_d4(dsn)
+    txt = "；多时间窗口消融（报告第 6 节 H）中" + ("满足事先规定可接受范围的组为 " + "、".join(_acceptable_short(a, dsn) for a in ok) if ok else "没有一个组在事先规定的可接受范围内改善稳定性")
+    if c:
+        txt += f"，同数量放回时按重要度挑选相对随机保留的平均 ΔAUC {sg(c['dd']['outer_auc'])}（{c['count'].split('；')[0]}）"
+    return txt
+
+
 README_START, README_END = "<!-- KEY_RESULTS_START -->", "<!-- KEY_RESULTS_END -->"
+
+
+# ---------------- 第 3 批：多时间窗口向前回放（11）与新版漂移消融矩阵（12） ----------------
+FOLD_DESC = {"R": "R（77–91，分开窗口）", "O": "O（原三段切分）"}
+ARM_DEF = {"D0": "全特征基准（LightGBM 默认参数，同该折 V2）", "D1": "删除全部漂移特征", "D2": "只删除缺失率突变（覆盖变化）的漂移特征",
+           "D3": "删除漂移特征后，从允许保留池按选模窗平均绝对 SHAP 放回前 K 个", "D4": "与 D3 同数量、同来源表构成，随机放回（多种子平均）",
+           "D5": "全特征 + 时间衰减加权（gamma 只按选模窗选择）"}
+
+
+def _wk(lo: Any, hi: Any) -> str:
+    return "-" if lo is None or lo != lo else f"{int(lo)}–{int(hi)}"
+
+
+def _fold_name(f: str) -> str:
+    return FOLD_DESC.get(f, f)
+
+
+def _load_batch3(art: Path) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if (art / "rolling_summary.json").exists():
+        assert_fresh(art / "rolling_summary.json", art / "gbdt_metrics.json", art / "policy_summary.json")
+        out |= {"RS": load_json(art / "rolling_summary.json"), "RM": pd.read_csv(art / "rolling_metrics.csv"),
+                "RP": pd.read_csv(art / "rolling_policy.csv"), "RF": pd.read_csv(art / "rolling_folds.csv")}
+    if (art / "drift_factorial_summary.json").exists():
+        assert_fresh(art / "drift_factorial_summary.json", art / "rolling_summary.json", art / "ablation_summary.json")
+        out |= {"DS": load_json(art / "drift_factorial_summary.json"), "FAC": pd.read_csv(art / "drift_factorial_v2.csv"),
+                "SO": pd.read_csv(art / "drift_segment_outcomes.csv"), "DEC": pd.read_csv(art / "drift_decomposition.csv")}
+    return out
+
+
+def _ext(r: Any) -> str:
+    parts = [f"{n}窗 +{int(r[f'{k}_extended_weeks'])} 周" for k, n in (("select", "选模"), ("calib", "校准"), ("policy", "策略"))
+             if r[f"{k}_extended_weeks"] and r[f"{k}_extended_weeks"] == r[f"{k}_extended_weeks"]]
+    return "；".join(parts) or "-"
+
+
+def section_rolling(B: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    if "RS" not in B:
+        return []
+    RS, met, pol, fo = B["RS"], B["RM"], B["RP"], B["RF"]
+    c, pr = RS["config"], RS["primary_lag0"]
+    dev = pr["folds"]
+    f0 = fo[fo["lag_weeks"] == 0].set_index("fold")
+    m0, p0 = met[met["lag_weeks"] == 0], pol[pol["lag_weeks"] == 0].set_index("fold")
+    order = [f for f in dev] + [f for f in ("R", "O") if f in p0.index]
+    L = ["### G. 多时间窗口向前回放与标签延迟敏感性（`11_rolling_backtest.py`）", "",
+         "每折从外层回放起点往回依次排出 策略拟合窗 → 校准窗 → 选模窗 → 训练窗（从最早一周开始），四段互不重叠："
+         "特征初筛与高 IV 拦截、评分卡分箱、类别编码和模型拟合只用训练窗；早停、Depth=2 取舍、Optuna 调参与冠军选择只用选模窗"
+         f"（冠军 = 选模窗 Gini Stability 最高的 GBDT，候选为 V2 与折内调参的 V3，每折 {c['optuna_trials']} 轮）；Platt 校准只在校准窗拟合；"
+         f"冻结阈值只在策略窗拟合（V1 取 {pct(c['frozen_rate'], 0)} 通过率，冠军在 V1 坏账率上限内最大化批准数）；外层回放只做事后评估。"
+         f"窗口违约数少于 {c['min_window_events']:,} 笔时，按事先规定把该窗口起点逐周前移，训练窗短于 {c['min_train_weeks']} 周则该折记为不可估计。",
+         "",
+         f"开发折为 {'、'.join(dev)}，结论只看这些折。R 用分开的窗口回放 77–91，O 是原三段切分（Valid 一段同时承担选模、校准与策略拟合）；"
+         "77–91 已在此前分析中被多次查看，R、O 只是历史复查，不是新的盲测。每折的周次、样本数与违约数见 `rolling_folds.csv`。", "",
+         table(["折", "训练窗", "选模窗", "校准窗", "策略窗", "外层回放", "外层申请数 / 违约数", "按规则扩窗"],
+               [[_fold_name(f), _wk(r["train_start"], r["train_end"]), _wk(r["select_start"], r["select_end"]),
+                 _wk(r["calib_start"], r["calib_end"]), _wk(r["policy_start"], r["policy_end"]), _wk(r["outer_start"], r["outer_end"]),
+                 f"{int(r['outer_rows']):,} / {int(r['outer_events']):,}", _ext(r)] for f, r in f0.loc[[x for x in order if x in f0.index]].iterrows()]), ""]
+    ck = RS["checks"]
+    L += [f"- 折内代码核对（折 O）：初筛后的特征清单与主流程{'相同' if ck['O_screening_equals_main'] else '不同'}；V1、V2 预测与主流程的最大绝对差分别为 "
+          f"{ck['O_V1_max_abs_diff']:.1e}、{ck['O_V2_max_abs_diff']:.1e}；用同一套代码在 Valid 上重拟合的冻结阈值"
+          f"{'与 06 阶段相同' if ck['O_frozen_cuts_equal_main'] else '与 06 阶段不同'}。", ""]
+
+    def auc(f: str, mdl: str) -> str:
+        t = m0[(m0["fold"] == f) & (m0["model"] == mdl)]
+        return f4(t["outer_auc"].iloc[0]) if len(t) else "-"
+
+    rows = []
+    for f in order:
+        p = p0.loc[f]
+        ch = p["champion"]
+        st = {k: m0[(m0["fold"] == f) & (m0["model"] == k)]["outer_stability"].iloc[0] for k in ("V1", ch)}
+        rows.append([_fold_name(f), ch, auc(f, "V1"), auc(f, "V2"), auc(f, "V3"),
+                     f"{sg(p['delong_delta_auc'])} {_ci(p['delong_ci_low'], p['delong_ci_high'])}",
+                     f"{int(p['weeks_champion_higher_gini'])} / {int(p['n_weeks'])}", f"{f4(st['V1'])} / {f4(st[ch])}"])
+    L += ["**排序能力（lag = 0，外层回放）**：", "",
+          table(["折", "冠军", "V1 AUC", "V2 AUC", "V3 AUC", "冠军 − V1 ΔAUC（DeLong 95% 区间）", "逐周 Gini 冠军更高 / 周数", "Gini Stability V1 / 冠军"], rows), "",
+          "> 折 O 的 V2、V3 与冠军来自主流程（04 阶段，冠军在 V2、V3、XGBoost、CatBoost 中选择）；其他折只在 V2 与折内调参的 V3 中选择。", ""]
+    rows = []
+    for f in order:
+        p = p0.loc[f]
+        mc = m0[(m0["fold"] == f) & m0["is_champion"]].iloc[0]
+        if p["status"] != "ok":
+            rows.append([_fold_name(f), f"{pct(mc['outer_platt_mean_pred'])} / {pct(mc['outer_actual'])}", "不可行", "-", "-", "-", "-", "-"])
+            continue
+        rows.append([_fold_name(f), f"{pct(mc['outer_platt_mean_pred'])} / {pct(mc['outer_actual'])}",
+                     pct(p["V1_approval_rate"]), pct(p["champion_approval_rate"]), f"{p['approval_delta_pp']:+.2f}pp",
+                     f"{pct(p['V1_bad_rate'])} / {pct(p['champion_bad_rate'])}", f"{int(p['bads_delta']):+,}" if p["bads_delta"] else "0",
+                     f"{int(p['V1_weeks_over_policy_limit'])} / {int(p['champion_weeks_over_policy_limit'])}（共 {int(p['n_weeks'])} 周）"])
+    L += ["**校准与冻结阈值（lag = 0，外层回放）**：", "",
+          table(["折", "冠军 Platt 平均预测 / 实际", "V1 冻结通过率", "冠军冻结通过率", "通过率差（冠军 − V1）", "坏账率 V1 / 冠军",
+                 "违约笔数差（冠军 − V1）", "坏账率超过策略窗上限的周数 V1 / 冠军"], rows), ""]
+    lt = RS["lag_sensitivity"]
+    L += [f"**假设性标签延迟（开发折平均；lag > 0 只比较不调参的 V1 与 V2）**：label_available_at = 决策周 + lag，所有拟合窗只用决策周 < 外层起点 − lag 的申请。"
+          "lag 只是敏感性假设，不代表数据集真实的违约观察期与回传延迟。", "",
+          table(["lag（周）", "可估计折", "V1 平均外层 AUC", "V2 平均外层 AUC", "V2 Platt 平均预测 − 实际", "V1 冻结通过率 − 目标"],
+                [[str(x["lag_weeks"]), "、".join(x["folds"]), f4(x["V1"]["mean_outer_auc"]), f4(x["V2"]["mean_outer_auc"]),
+                  _pp(x["V2"]["mean_platt_gap_pp"] / 100), _pp(x["V1_frozen_mean_approval_gap_pp"] / 100)] for x in lt]), ""]
+    L += _rolling_reading(RS, m0, p0, dev, cfg, pol)
+    return L
+
+
+def _lag_spread(pol: pd.DataFrame, dev: list[str], lag: int) -> str:
+    """各开发折 V1 冻结通过率偏离目标的范围（lag 0 与最长 lag），平均值会掩盖折间方向不同。"""
+    def rng(L: int) -> pd.Series:
+        t = pol[(pol["lag_weeks"] == L) & pol["fold"].isin(dev) & (pol["status"] == "ok")]
+        return t["approval_gap_vs_target_V1_pp"]
+    a, b = rng(0), rng(lag)
+    if not len(a) or not len(b):
+        return ""
+    return (f"逐折看，V1 冻结通过率偏离目标在 lag 0 为 {a.min():+.2f}pp 到 {a.max():+.2f}pp，lag {lag} 为 {b.min():+.2f}pp 到 {b.max():+.2f}pp"
+            + ("，各折偏离方向不同，平均值会掩盖折间差异。" if b.min() < 0 < b.max() else "。"))
+
+
+def _rolling_reading(RS: dict[str, Any], m0: pd.DataFrame, p0: pd.DataFrame, dev: list[str], cfg: dict[str, Any],
+                     pol_all: pd.DataFrame) -> list[str]:
+    pr, out = RS["primary_lag0"], []
+    n_pos = sum(1 for f in dev if p0.loc[f, "delong_delta_auc"] > 0)
+    out.append(f"- 主比较（事先指定）：{len(dev)} 个开发折中冠军外层 AUC 高于 V1 的有 {n_pos} 折，DeLong 区间下限 > 0 的有 {pr['folds_ci_excludes_zero_positive']} 折，"
+               f"平均 ΔAUC {sg(pr['mean_delta_auc'])}。" + ("单个时间窗口得到的“GBDT 优于评分卡”在各开发折上方向一致。" if n_pos == len(dev) else "方向在各折之间不一致。"))
+    good = []
+    for f in dev:
+        t = m0[(m0["fold"] == f) & m0["model"].isin(["V2", "V3"])].set_index("model")
+        if {"V2", "V3"} <= set(t.index):
+            good.append(t["outer_auc"].idxmax() == p0.loc[f, "champion"])
+    if good:
+        champs = "、".join(f"{f} {p0.loc[f, 'champion']}" for f in dev)
+        out.append(f"- 冠军选择：选模窗按 Gini Stability 选出的 GBDT，在外层 AUC 上也是两者中较高者的有 {sum(good)} / {len(good)} 折；各折冠军：{champs}。")
+    ok = [f for f in dev if p0.loc[f, "status"] == "ok"]
+    if ok:
+        v1 = p0.loc[ok, "V1_approval_rate"]
+        dpos = [f for f in ok if p0.loc[f, "bads_delta"] > 0]
+        out.append(f"- 冻结阈值：V1 阈值在策略窗按 {pct(RS['config']['frozen_rate'], 0)} 通过率拟合，外层实际通过率在 {pct(v1.min())} 到 {pct(v1.max())} 之间；"
+                   f"冠军相对 V1 的通过率差在 {p0.loc[ok, 'approval_delta_pp'].min():+.2f}pp 到 {p0.loc[ok, 'approval_delta_pp'].max():+.2f}pp 之间。"
+                   + (f"批准客群违约笔数增加的折：{'、'.join(dpos)}（坏账率上限按比例定义，批准更多时违约笔数可以增加）。" if dpos else "各开发折冠军的批准客群违约笔数都不多于 V1。"))
+        over = [f for f in ok if 2 * max(p0.loc[f, "V1_weeks_over_policy_limit"], p0.loc[f, "champion_weeks_over_policy_limit"]) >= p0.loc[f, "n_weeks"]]
+        if over:
+            out.append("- 冻结阈值的坏账率上限：外层逐周检查，坏账率超过策略窗上限的周数达到一半及以上的折："
+                       + "；".join(f"{f}（V1 {int(p0.loc[f, 'V1_weeks_over_policy_limit'])} / {int(p0.loc[f, 'n_weeks'])} 周、冠军 "
+                                  f"{int(p0.loc[f, 'champion_weeks_over_policy_limit'])} / {int(p0.loc[f, 'n_weeks'])} 周）" for f in over)
+                       + "。V1 与冠军在同一折同时超限：阈值冻结后不随整体违约水平调整，比例上限在外层不一定守得住。")
+    mc = m0[m0["is_champion"] & m0["fold"].isin(dev)].set_index("fold")
+    if len(mc):
+        gap = (mc["outer_platt_mean_pred"] - mc["outer_actual"]).abs()
+        w = gap.idxmax()
+        out.append(f"- 校准：Platt 只在校准窗（{RS['config']['window_weeks']['calib']} 周）拟合，开发折中外层平均预测与实际相差最大的是 {w} 折"
+                   f"（{pct(mc.loc[w, 'outer_platt_mean_pred'])} vs {pct(mc.loc[w, 'outer_actual'])}）；校准窗到外层的违约水平变化会直接传到概率上，上线后需定期重校准。")
+    rvo = RS.get("review_vs_original") or {}
+    if "champion_outer_auc" in rvo:
+        a, g = rvo["champion_outer_auc"], rvo.get("champion_platt_gap_pp", {})
+        out.append(f"- 同一 77–91 上，分开窗口（R，冠军 {rvo['champions']['R']}）与原三段切分（O，冠军 {rvo['champions']['O']}）：冠军 AUC {f4(a['R'])} vs {f4(a['O'])}，"
+                   f"Platt 平均预测 − 实际 {_pp(g.get('R', float('nan')) / 100)} vs {_pp(g.get('O', float('nan')) / 100)}。两者的训练截止周、调参窗口与冠军候选都不同，"
+                   "差别混合了训练历史长度与协议本身，不能只归因于“分开窗口”。")
+    lt = RS["lag_sensitivity"]
+    if len(lt) > 1:
+        z = lt[-1]["change_vs_lag0"]
+        out.append(f"- 标签延迟：lag {lt[-1]['lag_weeks']} 周相对 lag 0，开发折平均外层 AUC 变化 V1 {sg(z['V1_mean_outer_auc'])}、V2 {sg(z['V2_mean_outer_auc'])}，"
+                   f"V2 Platt 平均预测 − 实际变化 {_pp(z['V2_mean_platt_gap_pp'] / 100)}，V1 冻结通过率偏离目标的变化 {_pp(z['V1_frozen_mean_approval_gap_pp'] / 100)}。"
+                   + _lag_spread(pol_all, dev, lt[-1]["lag_weeks"]) + "延迟越长，拟合窗离外层越远；变化的方向与幅度只对这些假设成立。")
+    out += [f"- {n}。" for n in RS["notes"]]
+    return out + [""]
+
+
+def section_drift_v2(B: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
+    if "DS" not in B:
+        return []
+    DS, fac, so, dec = B["DS"], B["FAC"], B["SO"], B["DEC"]
+    c, dev, info, dsn = DS["config"], DS["development_folds"], DS["fold_info"], DS["decisions"]
+    acc = c["acceptable"]
+    L = ["### H. 漂移治理拆解：新版消融矩阵 D0–D5（`12_drift_factorial.py`）", "",
+         "每折沿用 G 节的折定义与折内特征，全部组使用 LightGBM 默认参数，只改变入模特征或训练样本权重。漂移判定与对照 D 相同，但只看该折 训练窗 → 选模窗："
+         f"CSI > {c['csi_threshold']} 或选模窗任一周 PSI > {c['weekly_psi_threshold']}。编号与对照 D 的 D1 / D2 无关。", "",
+         table(["组", "定义"], [[k, v] for k, v in ARM_DEF.items()]), "",
+         f"允许保留池 = 漂移特征 − 缺失率突变的 − 系统时间戳派生的；K = 对照 D 的分级规则在该折保留的数量（重要度排名位于前 {pct(1 - cfg['ablation']['d1_low_importance_share'], 0)}），"
+         f"D3 与 D4 因此保留同样多的漂移特征，用来区分“保留多少”与“怎样选”。D4 重复 {c['d4_seeds']} 个种子。"
+         f"事先规定的可接受范围（开发折平均，相对 D0）：模型分 PSI 下降，且 AUC 损失不超过 {c['acceptable']['max_auc_loss']}、Gini Stability 损失不超过 {acc['max_stability_loss']}。", ""]
+    if "O" in DS["checks"]:
+        o = DS["checks"]["O"]
+        L += [f"- 核对（折 O，即原三段切分）：漂移特征集合{'与' if o['drift_set_equal'] else '不同于'}对照 D 相同；D3 放回的特征{'与' if o['D3_equals_old_d1_kept'] else '不同于'}对照 D 分级治理保留的相同；"
+              "D0、D1" + ("、D3" if "D3_auc_diff" in o else "") + ("、D5" if "D5_auc_diff" in o else "") + " 的 OOT AUC 与对照 D 对应方案的差为 0。", ""]
+    L += ["**各折漂移规模**：", "",
+          table(["折", "入模特征", "漂移特征", "其中缺失率突变", "允许保留池", "K", "D5 选中 gamma"],
+                [[_fold_name(f), str(v["n_features"]), str(v["n_drift"]), str(v["n_coverage_jump"]), str(v["n_retain_pool"]), str(v["K"]), f"{v['gamma_selected']:g}"]
+                 for f, v in info.items()]), ""]
+    rows = []
+    for a in ("D1", "D2", "D3", "D4", "D5"):
+        md = dsn[a]["mean_delta"]
+        nf = fac[(fac["family"] == a) & fac["fold"].isin(dev)]["n_features"]
+        rows.append([a, f"{int(nf.min())}–{int(nf.max())}" if nf.min() != nf.max() else str(int(nf.min())), sg(md["outer_auc"]), sg(md["outer_ks"]),
+                     sg(md["outer_stability"]), sg(md["outer_slope_a"]), sg(md["outer_psi_vs_train"]), f"{md['outer_platt_brier']:+.5f}",
+                     _pp(md["fixed_cut_bad_rate"]), f"{dsn[a]['folds_psi_down']} / {len(dsn[a]['folds'])}", "是" if dsn[a]["acceptable_stability_improvement"] else "否"])
+    L += ["**开发折平均变化（相对 D0；D4 先在种子内平均）**：策略窗阈值 = 各组用自己的分数在策略窗取目标通过率的阈值，冻结后用于外层回放。", "",
+          table(["组", "特征数（各折）", "ΔAUC", "ΔKS", "ΔGini Stability", "Δ斜率", "Δ模型分 PSI", "ΔBrier（Platt）", "Δ策略窗阈值下坏账率", "PSI 下降的折", "可接受的稳定性改善"], rows), ""]
+    rows = []
+    for f in dev:
+        rows.append([f] + [sg(dsn[a]["per_fold_delta"][f]["outer_auc"]) for a in ("D1", "D2", "D3", "D4", "D5")]
+                    + [sg(dsn[a]["per_fold_delta"][f]["outer_stability"]) for a in ("D1", "D3", "D5")])
+    L += ["**逐折变化（相对 D0）**：", "",
+          table(["折", "ΔAUC D1", "ΔAUC D2", "ΔAUC D3", "ΔAUC D4", "ΔAUC D5", "ΔStability D1", "ΔStability D3", "ΔStability D5"], rows), ""]
+    hist = fac[fac["fold"].isin(["R", "O"]) & fac["family"].isin(["D0", "D1", "D2", "D3", "D5"])]
+    if len(hist):
+        L += ["**历史复查（77–91，不参与可接受性判断）**：", "",
+              table(["折", "组", "特征数", "OOT AUC", "Gini Stability", "模型分 PSI"],
+                    [[_fold_name(r.fold), r.arm, str(r.n_features), f4(r.outer_auc), f4(r.outer_stability), f4(r.outer_psi_vs_train)] for r in hist.itertuples()]), ""]
+    L += _decomp_lines(DS, so, dec, cfg)
+    L += _drift_v2_reading(DS, fac)
+    return L
+
+
+def _decomp_lines(DS: dict[str, Any], so: pd.DataFrame, dec: pd.DataFrame, cfg: dict[str, Any]) -> list[str]:
+    d = DS.get("decomposition")
+    if not d:
+        return []
+    lo, hi = d["csi_levels"]
+    ct = d["crosstab_coverage_shift_x_observed_level"]["valid"]
+    lev = [("lt_0.10", f"< {lo}"), ("0.10_0.25", f"{lo}–{hi}"), ("gt_0.25", f"> {hi}"), ("not_estimable", "不可估计（后期几乎全缺失）")]
+    rows = [[lab, str(ct.get(k, {}).get("True", 0)), str(ct.get(k, {}).get("False", 0))] for k, lab in lev]
+    L = [f"**漂移拆解（折 O：Train 0–63 → Valid 64–76，{d['n_features']} 个漂移特征）**：覆盖差异分开“该表无记录”与“有记录但字段缺失”"
+         f"（`drift_decomposition.csv`）；已观测取值漂移只比较非缺失值，切点来自 Train；客群内漂移按 {'、'.join(d['segments'])} 分层（`drift_segments.csv`）。", "",
+         table(["已观测取值 CSI（Train→Valid）", f"非缺失比例变化 > {d['coverage_jump_threshold']}", "变化不超过"], rows), ""]
+    top = dec.sort_values("csi_total_valid", ascending=False).head(8)
+    L += [table(["特征", "来源", "非缺失 Train / Valid / OOT", "整体 CSI（Valid）", "已观测取值 CSI（Valid）"],
+                [[f"`{r.feature}`", r.source, f"{pct(r.nonmissing_train, 1)} / {pct(r.nonmissing_valid, 1)} / {pct(r.nonmissing_oot, 1)}",
+                  f4(r.csi_total_valid), "不可估计" if r.csi_observed_valid != r.csi_observed_valid else f4(r.csi_observed_valid)] for r in top.itertuples()]), ""]
+    s = so[so["segment"] != "all"]
+    rows = []
+    for g, t in s.groupby("segment", sort=False):
+        t = t.set_index("period")
+        if not {"train", "valid", "oot"} <= set(t.index):
+            continue
+        rows.append([g, f"{pct(t.loc['train', 'share_of_period'], 1)} / {pct(t.loc['valid', 'share_of_period'], 1)} / {pct(t.loc['oot', 'share_of_period'], 1)}",
+                     f"{pct(t.loc['valid', 'actual'])} / {pct(t.loc['oot', 'actual'])}",
+                     f"{f4(t.loc['valid', 'D0_auc'])} / {f4(t.loc['oot', 'D0_auc'])}",
+                     f"{_pp(t.loc['valid', 'D0_gap_pp'] / 100)} / {_pp(t.loc['oot', 'D0_gap_pp'] / 100)}"])
+    L += ["各客群的构成与结果（D0 = 对照 D 基准模型；`drift_segment_outcomes.csv`）：", "",
+          table(["客群", "占比 Train / Valid / OOT", "违约率 Valid / OOT", "D0 AUC Valid / OOT", "D0 原始概率平均 − 实际 Valid / OOT（未校准）"], rows), ""]
+    return L
+
+
+def _d3_vs_d4(dsn: dict[str, Any]) -> dict[str, Any]:
+    """D3（按重要度）与 D4（随机）的比较口径：特征集合相同的折不计入高低比较。"""
+    dd = dsn.get("D3_minus_D4") or {}
+    if not dd:
+        return {}
+    same = dd.get("folds_identical_sets", [])
+    n_cmp = len(dd["folds"]) - len(same)
+    lower = dd.get("folds_D3_auc_lower", n_cmp - dd["folds_D3_auc_higher"])
+    better = dd["outer_auc"] > 0 and dd["folds_D3_auc_higher"] > n_cmp / 2
+    gain = dsn["D3"]["mean_delta"]["outer_auc"] - dsn["D1"]["mean_delta"]["outer_auc"]         # D3 相对全部删除（D1）的增益
+    if better:
+        why = "按重要度挑选在多数可比较的折上优于同数量的随机保留。"
+    elif gain > 0 and dd["outer_auc"] <= 0:
+        why = "D3 相对全部删除（D1）的 AUC 回升，同数量随机保留（D4）同样能得到且不更小：回升来自多保留了特征，而不是按重要度挑选。"
+    elif gain > 0 and dd["outer_auc"] < 0.5 * gain:
+        why = "相对全部删除（D1）的 AUC 回升大部分在同数量随机保留时也能得到，主要来自多保留了特征，而不是挑选方式。"
+    else:
+        why = "挑选方式的作用在这些折上不稳定。"
+    cnt = f"可比较的 {n_cmp} 折中 D3 的 AUC 更高 {dd['folds_D3_auc_higher']} 折、更低 {lower} 折"
+    if same:
+        cnt += f"；{'、'.join(same)} 折各来源表的允许保留池只剩 D3 要放回的数量，D4 没有随机余地、与 D3 特征集合相同，不计入"
+    return {"dd": dd, "better": better, "why": why, "count": cnt}
+
+
+def _acceptable_caveat(a: str, dsn: dict[str, Any], fac: pd.DataFrame) -> str:
+    """满足事先规定的组：说明幅度、逐折来源、随机特征集合带来的 Stability 波动与 77–91 历史复查，避免把小幅、单折驱动的改善写成确定结论。"""
+    d = dsn[a]
+    md, pf = d["mean_delta"], d["per_fold_delta"]
+    st = pd.Series({f: v["outer_stability"] for f, v in pf.items()})
+    txt = (f"- {a} 满足事先规定的可接受范围，但幅度小：开发折平均 ΔAUC {sg(md['outer_auc'])}、Δ模型分 PSI {sg(md['outer_psi_vs_train'])}"
+           f"（PSI 下降的折 {d['folds_psi_down']} / {len(d['folds'])}）、ΔGini Stability {sg(md['outer_stability'])}")
+    top = st.idxmax()
+    if len(st) > 1 and st.sum() > 0 and st[top] > 0.5 * st.sum():            # 单折贡献超过各折合计的一半
+        txt += f"，主要来自 {top} 折（{sg(st[top])}），其余折在 {sg(st.drop(top).min())} 到 {sg(st.drop(top).max())} 之间"
+    txt += "。"
+    r4 = dsn["D4"].get("seed_delta_stability_range")
+    if r4:
+        txt += (f"作为参照，同数量、同来源随机保留（D4）在各开发折、各种子上的 ΔGini Stability 在 {sg(r4[0])} 到 {sg(r4[1])} 之间："
+                "8 周外层窗口的 Gini Stability 对入模特征的小改动很敏感")
+        txt += f"，{a} 的平均改善落在这一波动范围内，不能看作确定的稳定性提升。" if r4[0] <= md["outer_stability"] <= r4[1] else "。"
+    hist = fac[fac["fold"].isin(["R", "O"]) & fac["arm"].isin(["D0", a])].set_index(["fold", "arm"])
+    pairs = [f for f in ("R", "O") if (f, "D0") in hist.index and (f, a) in hist.index]
+    if pairs:
+        lo = [f for f in pairs if hist.loc[(f, a), "outer_stability"] < hist.loc[(f, "D0"), "outer_stability"]]
+        txt += ("77–91 历史复查中 " + "；".join(f"{f} 折 {a} {f4(hist.loc[(f, a), 'outer_stability'])} vs D0 {f4(hist.loc[(f, 'D0'), 'outer_stability'])}" for f in pairs)
+                + ("，Gini Stability 均低于 D0。" if len(lo) == len(pairs) else ("，Gini Stability 均高于 D0。" if not lo else "，方向不一。")))
+    return txt
+
+
+def _drift_v2_reading(DS: dict[str, Any], fac: pd.DataFrame) -> list[str]:
+    dsn, out = DS["decisions"], []
+    ok = [a for a in ("D1", "D2", "D3", "D4", "D5") if dsn[a]["acceptable_stability_improvement"]]
+    out.append("- 按事先规定的可接受范围，" + ("满足的组：" + "、".join(ok) + "。" if ok else "没有一个组满足：降低模型分 PSI 的组都付出了超出允许范围的 AUC 或 Gini Stability 损失，或者 PSI 并未下降。"))
+    out += [_acceptable_caveat(a, dsn, fac) for a in ok]
+    c = _d3_vs_d4(dsn)
+    if c:
+        dd, r = c["dd"], dsn["D4"]["seed_delta_auc_range"]
+        out.append(f"- 同数量放回：D3（按重要度）− D4（随机，种子平均）的开发折平均 ΔAUC {sg(dd['outer_auc'])}、ΔGini Stability {sg(dd['outer_stability'])}、"
+                   f"Δ模型分 PSI {sg(dd['outer_psi_vs_train'])}；{c['count']}。开发折平均 ΔAUC（相对 D0）：D1 {sg(dsn['D1']['mean_delta']['outer_auc'])}、"
+                   f"D3 {sg(dsn['D3']['mean_delta']['outer_auc'])}、D4 {sg(dsn['D4']['mean_delta']['outer_auc'])}；D4 各开发折、各种子的 ΔAUC 在 {sg(r[0])} 到 {sg(r[1])} 之间。"
+                   + c["why"])
+    d1, d2 = dsn["D1"]["mean_delta"], dsn["D2"]["mean_delta"]
+    out.append(f"- 只删除覆盖变化的漂移特征（D2）与全部删除（D1）：开发折平均 ΔAUC {sg(d2['outer_auc'])} vs {sg(d1['outer_auc'])}，Δ模型分 PSI {sg(d2['outer_psi_vs_train'])} vs {sg(d1['outer_psi_vs_train'])}。")
+    d = DS.get("decomposition")
+    if d:
+        ct = d["crosstab_coverage_shift_x_observed_level"]["valid"]
+        low_cov = ct.get("lt_0.10", {}).get("True", 0)
+        out.append(f"- 拆解（折 O）：{d['n_features']} 个漂移特征中，非缺失比例变化超过阈值的 {d['n_coverage_shift_valid']} 个，其中已观测取值 CSI < {d['csi_levels'][0]} 的 {low_cov} 个"
+                   f"——这些特征的漂移主要表现为覆盖变化；已观测取值 CSI > {d['csi_levels'][1]} 的 {d['n_observed_gt_hi_valid']} 个，后期几乎全缺失、无法估计取值漂移的 "
+                   f"{d['n_not_estimable_valid']} 个；在每个客群内已观测取值 CSI 都降到 {d['csi_levels'][0]} 以下的 {len(d['features_drift_gone_within_every_segment_valid'])} 个。"
+                   "覆盖变化、客群构成变化、采集或记录方式改变都可能产生相同表现，拆解只描述现象，不确定原因。")
+    out += [f"- {n}。" for n in DS["notes"]]
+    return out + [""]
+
+
+def _batch3_summary(B: dict[str, Any]) -> list[str]:
+    out = []
+    if "RS" in B:
+        pr = B["RS"]["primary_lag0"]
+        p0 = B["RP"][B["RP"]["lag_weeks"] == 0].set_index("fold")
+        n_pos = sum(1 for f in pr["folds"] if p0.loc[f, "delong_delta_auc"] > 0)
+        out.append(f"- 多时间窗口向前回放（第 6 节 G）：{len(pr['folds'])} 个开发折（外层 {B['RS']['config']['outer_windows'][pr['folds'][0]][0]}–"
+                   f"{B['RS']['config']['outer_windows'][pr['folds'][-1]][1]} 周）中冠军外层 AUC 高于 V1 的有 {n_pos} 折，DeLong 区间下限 > 0 的有 "
+                   f"{pr['folds_ci_excludes_zero_positive']} 折，平均 ΔAUC {sg(pr['mean_delta_auc'])}；折内代码在原三段切分上逐值复现主流程。")
+    if "DS" in B:
+        dsn = B["DS"]["decisions"]
+        ok = [a for a in ("D1", "D2", "D3", "D4", "D5") if dsn[a]["acceptable_stability_improvement"]]
+        dd = dsn.get("D3_minus_D4") or {}
+        out.append("- 新版漂移消融（第 6 节 H，开发折平均）：" + ("按事先规定的可接受范围，满足的组为 " + "、".join(_acceptable_short(a, dsn) for a in ok) if ok else "按事先规定的可接受范围，没有一个组满足")
+                   + (f"；同数量放回时按重要度挑选（D3）相对随机（D4）的 ΔAUC {sg(dd['outer_auc'])}，" + _d3_vs_d4(dsn)["why"] if dd else "。"))
+    return out
+
+
+def _acceptable_short(a: str, dsn: dict[str, Any]) -> str:
+    """摘要用：满足组的幅度与是否落在随机特征集合的 Stability 波动范围内。"""
+    md, r4 = dsn[a]["mean_delta"], dsn["D4"].get("seed_delta_stability_range")
+    txt = f"{a}（ΔAUC {sg(md['outer_auc'])}、Δ模型分 PSI {sg(md['outer_psi_vs_train'])}、ΔGini Stability {sg(md['outer_stability'])}"
+    if r4 and r4[0] <= md["outer_stability"] <= r4[1]:
+        txt += "，稳定性改善落在同数量随机特征集合的波动范围内，证据弱"
+    return txt + "）"
+
+
+def _batch3_negatives(B: dict[str, Any]) -> list[str]:
+    out = []
+    if "RS" in B:
+        p0 = B["RP"][B["RP"]["lag_weeks"] == 0].set_index("fold")
+        dev = B["RS"]["primary_lag0"]["folds"]
+        ok = [f for f in dev if p0.loc[f, "status"] == "ok"]
+        dpos = [f for f in ok if p0.loc[f, "bads_delta"] > 0]
+        if dpos:
+            out.append("多窗口冻结阈值（第 6 节 G）：冠军阈值按“坏账率不高于 V1”在策略窗拟合，外层回放中批准客群违约笔数仍多于 V1 的折："
+                       + "；".join(f"{f}（{int(p0.loc[f, 'bads_delta']):+,} 笔，通过率 {p0.loc[f, 'approval_delta_pp']:+.2f}pp）" for f in dpos)
+                       + "。比例约束不控制违约总笔数。")
+        v1 = p0.loc[ok, "approval_gap_vs_target_V1_pp"] if ok else pd.Series(dtype=float)
+        if len(v1):
+            over = [f for f in ok if 2 * max(p0.loc[f, "V1_weeks_over_policy_limit"], p0.loc[f, "champion_weeks_over_policy_limit"]) >= p0.loc[f, "n_weeks"]]
+            out.append(f"冻结阈值的通过率漂移（第 6 节 G）：V1 阈值在策略窗按目标通过率拟合，开发折外层通过率偏离目标 {v1.min():+.2f}pp 到 {v1.max():+.2f}pp"
+                       + ("；坏账率上限也不一定守得住，" + "、".join(f"{f} 折 V1 {int(p0.loc[f, 'V1_weeks_over_policy_limit'])} / {int(p0.loc[f, 'n_weeks'])} 周、冠军 "
+                                                         f"{int(p0.loc[f, 'champion_weeks_over_policy_limit'])} / {int(p0.loc[f, 'n_weeks'])} 周超过策略窗上限" for f in over) if over else "")
+                       + "；策略窗只有 4 周左右，阈值到外层的漂移需要上线后持续监控。")
+    if "DS" in B:
+        dsn = B["DS"]["decisions"]
+        c = _d3_vs_d4(dsn)
+        if c and not c["better"]:
+            out.append(f"漂移治理的挑选方式（第 6 节 H）：同数量放回时，按重要度挑选（D3）相对随机挑选（D4）的开发折平均 ΔAUC {sg(c['dd']['outer_auc'])}，"
+                       f"{c['count']}；" + c["why"])
+        for a in [a for a in ("D1", "D2", "D3", "D4", "D5") if dsn[a]["acceptable_stability_improvement"]]:
+            r4 = dsn["D4"].get("seed_delta_stability_range")
+            md = dsn[a]["mean_delta"]
+            if r4 and r4[0] <= md["outer_stability"] <= r4[1]:
+                out.append(f"新版漂移消融的“可接受”组证据弱（第 6 节 H）：{a} 按事先规定满足可接受范围（开发折平均 ΔAUC {sg(md['outer_auc'])}、"
+                           f"Δ模型分 PSI {sg(md['outer_psi_vs_train'])}、ΔGini Stability {sg(md['outer_stability'])}），但同数量随机特征集合（D4）在各折各种子上的 "
+                           f"ΔGini Stability 在 {sg(r4[0])} 到 {sg(r4[1])} 之间，{a} 的稳定性改善落在这一波动范围内；8 周外层窗口上的 Gini Stability 噪声大，"
+                           "不足以据此把它定为默认做法。")
+        if not any(dsn[a]["acceptable_stability_improvement"] for a in ("D1", "D2", "D3", "D4", "D5")):
+            out.append("新版漂移消融（第 6 节 H）：没有一个组在事先规定的可接受范围内同时降低模型分 PSI 并守住 AUC 与 Gini Stability；"
+                       "在本数据上，按 训练窗 → 选模窗 漂移删除或降权特征不能作为默认做法。")
+    return out
 
 
 def readme_block(art: Path) -> str:
@@ -1320,12 +1728,12 @@ def readme_block(art: Path) -> str:
          '  B --> C["硬门禁<br/>时间列 / 原始日期 / 受保护属性<br/>残障枚举值归并"]',
          f'  C --> D["真时间切分<br/>Train ≤{da["split_protocol"]["train_max_week"]} · Valid ≤{da["split_protocol"]["valid_max_week"]} · OOT"]',
          '  D --> E["V0–V4 模型演进<br/>WOE 评分卡 → LightGBM / XGBoost / CatBoost"]',
-         '  E --> F["稳定性治理<br/>Gini Stability · PSI/CSI<br/>CSI×SHAP 分级 · 时间衰减加权"]',
+         '  E --> F["稳定性治理<br/>Gini Stability · PSI/CSI<br/>多窗口向前回放 · 漂移消融矩阵"]',
          '  E --> G["Fair Lending 与代理审计<br/>三档对照 · 性别 DIR · 代理检测"]',
          '  E --> H["概率校准与策略仿真<br/>Platt / Isotonic · 单笔 EV · Swap-in/out"]', "```", "",
          "## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）", "",
          f"1. **模型演进**：OOT AUC 评分卡 V0 {f4(ld['V0']['oot_auc'])} → 多表评分卡 V1 {f4(ld['V1']['oot_auc'])} → 冠军 {champ}（{ld[champ]['model']}）"
-         f"{f4(ld[champ]['oot_auc'])}；OOT Gini Stability {f4(ld['V1']['oot_stability'])} → {f4(ld[champ]['oot_stability'])}" + _readme_primary(art) + "。",
+         f"{f4(ld[champ]['oot_auc'])}；OOT Gini Stability {f4(ld['V1']['oot_stability'])} → {f4(ld[champ]['oot_stability'])}" + _readme_primary(art) + _readme_rolling(art) + "。",
          f"2. **业务价值**：固定 80% 通过率，坏账率 {pct(sw['same_approval']['base_bad_rate'])}（评分卡）→ {pct(sw['same_approval']['challenger_bad_rate'])}（GBDT）；"
          f"坏账率持平时通过率 +{sw['same_bad_rate']['abs_change'] * 100:.2f} 个百分点"
          + (f"。冠军原始概率 OOT 平均 {pct(rows[('gbdt', 'raw')]['oot_mean_pred'])}、实际 {pct(rows[('gbdt', 'raw')]['oot_actual'])}，"
@@ -1340,7 +1748,7 @@ def readme_block(art: Path) -> str:
               + (f"；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（{f4(S['d1_tiered']['oot']['stability'])} vs "
                  f"{f4(S['one_cut']['oot']['stability'])}）" if (S['d1_tiered']['oot']['auc'] >= S['one_cut']['oot']['auc']
                                                                 and S['d1_tiered']['oot']['stability'] >= S['one_cut']['oot']['stability']
-                                                                and S['d1_tiered']['oot']['psi_vs_train'] <= S['one_cut']['oot']['psi_vs_train']) else "") + "。"]
+                                                                and S['d1_tiered']['oot']['psi_vs_train'] <= S['one_cut']['oot']['psi_vs_train']) else "") + _readme_drift_v2(art) + "。"]
     if E and "skipped" not in E and "main" in cf:
         mn = E["main"]
         r0, r1 = E["fairness"]["results"]["R0/V4_xgb"], E["fairness"]["results"][f"{mn}/V4_xgb"]
