@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "rule": "基线 V1：Valid 上达到目标通过率的最小阈值（完整并列分组）；冠军：Valid 上坏账率不超过基线批准客群、批准数最多的完整并列分组阈值",
+  "fit_split": "valid",
+  "fit_weeks": [
+    64,
+    76
+  ],
+  "apply_split": "oot",
+  "score_scale": "原始违约概率（未校准），越高风险越高；批准条件 score <= 阈值",
+  "tie_policy": "完整并列分组：同分的申请同批准或同拒绝",
+  "models": {
+    "baseline": "V1",
+    "challenger": "V3"
+  },
+  "calibrator": null,
+  "min_approved_rule": "冠军在 Valid 上的批准数不少于 Valid 样本的 50%",
+  "rate": 0.8,
+  "min_approved": 42558,
+  "base_cut": 0.046471118957827844,
+  "base_fit_approved": 68093,
+  "target_bad_rate": 0.012791329505235486,
+  "challenger_cut": 0.11262481433118368,
+  "challenger_fit_approved": 77410,
+  "status": "ok"
+}

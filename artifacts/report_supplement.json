@@ -21,14 +21,14 @@
     },
     "V1": {
       "n": 159461,
-      "min": 515.3187851890325,
-      "max": 680.3152646484401,
-      "p5": 580.0289651657903,
-      "p25": 613.2325951104424,
-      "p50": 633.2250481467445,
-      "p75": 648.1026468304736,
-      "p95": 662.5320458380457,
-      "oot_auc_recomputed": 0.7842168221472083,
+      "min": 516.0715625646399,
+      "max": 680.4757837967379,
+      "p5": 579.9908476784077,
+      "p25": 613.3134398763281,
+      "p50": 632.9696734982797,
+      "p75": 648.0836476963768,
+      "p95": 662.5372414146954,
+      "oot_auc_recomputed": 0.7842533070649939,
       "score_pd_rank_corr": -1.0
     }
   },
@@ -41,29 +41,30 @@
     "CBA_overdueamountmax2_14A_mean": "depth1",
     "APP_STATUS_D_RATE": "depth1",
     "CBA_numberofoverdueinstlmaxdat_148_DAYS_min": "depth1",
-    "APP_REJECT_REASON_RATE": "depth1",
     "maxdbddpdtollast6m_4187119P": "static",
+    "APP_REJECT_REASON_RATE": "depth1",
     "lastst_736L": "static",
     "avgmaxdpdlast9m_3716943P": "static",
-    "APP_STATUS_D_CNT_W365": "depth1",
     "avgdbdtollast24m_4525197P": "static",
+    "APP_STATUS_D_CNT_W365": "depth1",
     "numinstlallpaidearly3d_817L": "static",
     "avgdbddpdlast3m_4187120P": "static",
     "days120_123L": "static",
     "mobilephncnt_593L": "static",
     "PER0_incometype_1044T": "depth1",
-    "pmtnum_254L": "static",
     "D2CBA_pmts_dpd_303P_mean": "depth2",
-    "CBA_dateofcredstart_739_DAYS_max": "depth1",
+    "pmtnum_254L": "static",
     "DOM_CREDIT_ANNUITY_RATIO": "static",
-    "D2CBA_pmts_dpd_1073P_mean": "depth2",
-    "CBA_residualamount_856A_mean": "depth1",
+    "CBA_dateofcredstart_739_DAYS_max": "depth1",
     "D2CBA_pmts_overdue_1140A_mean": "depth2",
-    "isbidproduct_1095L": "static",
+    "CBA_residualamount_856A_mean": "depth1",
     "TAXA_amount_4527230A_sum": "depth1",
+    "isbidproduct_1095L": "static",
     "PER0_birth_259_DAYS": "depth1",
+    "D2CBA_pmts_dpd_1073P_mean": "depth2",
     "CBA_numberofoverdueinstlmax_1039L_mean": "depth1",
     "annuity_780A": "static",
+    "currdebt_22A": "static",
     "applicationscnt_867L": "static",
     "PER0_language1_981M": "depth1"
   },
@@ -108,101 +109,53 @@
   "champion_fairness": {
     "approval_rate": 0.8,
     "audit_column": "sex_738L",
-    "tier0": {
-      "champion": "V4_xgb",
-      "model": "xgb",
-      "oot_auc": 0.8713413474366579,
-      "groups": {
-        "F": {
-          "n": 103321,
-          "approval_rate": 0.8369547333068785,
-          "bad_rate": 0.01757629136380794,
-          "approved_bad_rate": 0.00593235039028621
-        },
-        "M": {
-          "n": 56140,
-          "approval_rate": 0.7319914499465622,
-          "bad_rate": 0.028428927680798004,
-          "approved_bad_rate": 0.006983987930111452
-        }
-      },
-      "high_group": "F",
-      "low_group": "M",
-      "gap_pp": 10.496328336031635,
-      "disparate_impact_ratio": 0.874589055795649,
-      "n_group_missing": 0
-    },
-    "tier1": {
+    "main": {
       "champion": "V3",
       "model": "lgb_tuned",
-      "oot_auc": 0.8695765909702349,
+      "oot_auc": 0.869160218537483,
       "groups": {
         "F": {
           "n": 103321,
-          "approval_rate": 0.812990582746973,
+          "approval_rate": 0.8126615112126286,
           "bad_rate": 0.01757629136380794,
-          "approved_bad_rate": 0.005404826247931523
+          "approved_bad_rate": 0.005442744000476389
         },
         "M": {
           "n": 56140,
-          "approval_rate": 0.7760954755967224,
+          "approval_rate": 0.7767011043819024,
           "bad_rate": 0.028428927680798004,
-          "approved_bad_rate": 0.00874454900160661
+          "approved_bad_rate": 0.008416659022108064
         }
       },
       "high_group": "F",
       "low_group": "M",
-      "gap_pp": 3.6895107150250572,
-      "disparate_impact_ratio": 0.9546180387162818,
-      "n_group_missing": 0
-    },
-    "tier1_pre_merge": {
-      "champion": "V3",
-      "model": "lgb_tuned",
-      "oot_auc": 0.8689532765946597,
-      "groups": {
-        "F": {
-          "n": 103321,
-          "approval_rate": 0.813455154324871,
-          "bad_rate": 0.01757629136380794,
-          "approved_bad_rate": 0.005342248979737528
-        },
-        "M": {
-          "n": 56140,
-          "approval_rate": 0.7752404702529391,
-          "bad_rate": 0.028428927680798004,
-          "approved_bad_rate": 0.008409540002757227
-        }
-      },
-      "high_group": "F",
-      "low_group": "M",
-      "gap_pp": 3.821468407193196,
-      "disparate_impact_ratio": 0.95302176909353,
+      "gap_pp": 3.596040683072621,
+      "disparate_impact_ratio": 0.9557498339289292,
       "n_group_missing": 0
     }
   },
   "remediation_effect": {
     "before": {
-      "champion": "V3",
-      "champion_oot_auc": 0.8689532765946597,
-      "champion_oot_stability": 0.7172326650735372,
-      "champion_dir": 0.95302176909353,
-      "champion_gap_pp": 3.821468407193196,
-      "xgb_oot_auc": 0.8685526045464558,
-      "xgb_oot_stability": 0.7121063061651653,
-      "xgb_dir": 0.961422586841821,
-      "xgb_gap_pp": 3.1286905233104623
+      "tier": "R1",
+      "V1_auc": 0.7842533070649939,
+      "V1_stability": 0.5279302769678392,
+      "V4_xgb_auc": 0.8676654966651328,
+      "V4_xgb_stability": 0.7124460806605296,
+      "V1_dir": 0.9896259885425817,
+      "V4_xgb_dir": 0.9620245791456161,
+      "V1_gap_pp": 0.8355384789074272,
+      "V4_xgb_gap_pp": 3.079206388747413
     },
     "after": {
-      "champion": "V3",
-      "champion_oot_auc": 0.8695765909702349,
-      "champion_oot_stability": 0.7162600103646953,
-      "champion_dir": 0.9546180387162818,
-      "champion_gap_pp": 3.6895107150250572,
-      "xgb_oot_auc": 0.8676869385504359,
-      "xgb_oot_stability": 0.7105750413035897,
-      "xgb_dir": 0.9606871696013708,
-      "xgb_gap_pp": 3.189171132220847
+      "tier": "R2",
+      "V1_auc": 0.7842533070649939,
+      "V1_stability": 0.5279302769678392,
+      "V4_xgb_auc": 0.8677914133923591,
+      "V4_xgb_stability": 0.7131906446896099,
+      "V1_dir": 0.9896259885425817,
+      "V4_xgb_dir": 0.9632963016761161,
+      "V1_gap_pp": 0.8355384789074272,
+      "V4_xgb_gap_pp": 2.97473988244763
     }
   },
   "scorecard_protected_check": {

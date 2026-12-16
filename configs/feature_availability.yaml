@@ -1,0 +1,62 @@
+# 审批时可用性规则（特征只能使用审批时已可见的信息）。
+# 规则在原始视图层执行（src_<表> = 原始数据，raw_<表> = 规则处理后的数据，所有特征 SQL 只读 raw_<表>）。
+# level 决定启用哪些规则，后一级包含前一级：
+#   old           旧口径：只把晚于审批日的日期字段置空，记录本身仍参与聚合（仅用于对照）
+#   applprev_rows 剔除审批后才创建的历史申请，及其 applprev_2 子记录
+#   full          主流程：再遮罩审批/激活晚于审批日的历史申请结果字段；剔除或遮罩审批所在月之后的征信还款期记录
+#   conservative  保守敏感性：再剔除同日/同月以及时间缺失或无法解析的记录
+level: full
+levels: [old, applprev_rows, full, conservative]
+
+tables:
+  applprev_1:
+    key: [case_id, num_group1]
+    row_event:
+      column: creationdate_885D
+      from: applprev_rows
+      evidence: 字段定义为历史申请创建日，是该条记录自身的事件时间
+    result_mask:
+      fields: [status_219L, rejectreason_755M, cancelreason_3545846M, rejectreasonclient_4145042M]
+      late_times: [approvaldate_319D, dateactivated_425D]
+      known_flag: AVAIL_RESULT_KNOWN
+      from: full
+      evidence: 状态与拒绝/取消原因没有独立时间戳；以审批日、激活日作代理，晚于审批日即视为审批时不可见（代理条件）
+  applprev_2:
+    key: [case_id, num_group1, num_group2]
+    parent:
+      table: applprev_1
+      key: [case_id, num_group1]
+      from: applprev_rows
+      evidence: 父键 (case_id, num_group1) 在 applprev_1 中唯一，且 applprev_2 的父键全部能在 applprev_1 中找到
+  credit_bureau_a_2:
+    key: [case_id, num_group1, num_group2]
+    period_from: full
+    # 年月配对按真实数据的共现结构确定，而不是按字段英文描述：pmts_year_1139T 与 pmts_month_158T 在完全相同的行上非空，
+    # pmts_year_507T 与 pmts_month_706T 在完全相同的行上非空；两组同时出现的行上两个月份列取值相同；各组的逾期天数与逾期金额
+    # 只出现在本组年月非空的行上。数据字典对两个月份列的描述与此相反。preflight 在真实数据上检查这一共现结构，不满足即报错。
+    period_groups:
+      - name: active
+        year: pmts_year_1139T
+        month: pmts_month_158T
+        fields: [pmts_dpd_1073P, pmts_overdue_1140A, pmts_year_1139T, pmts_month_158T]
+      - name: closed
+        year: pmts_year_507T
+        month: pmts_month_706T
+        fields: [pmts_dpd_303P, pmts_overdue_1152A, pmts_year_507T, pmts_month_706T]
+    evidence: 还款年月是每条还款子记录自身的时间；审批所在月之后的还款记录不可能在审批时可见。只有年份时按年比较；同一行两组都在未来（或另一组缺失）时整行剔除，否则只遮罩未来那一组
+  credit_bureau_b_2:
+    key: [case_id, num_group1, num_group2]
+    row_event:
+      column: pmts_date_1107D
+      from: full
+      evidence: 还款日期是每条还款子记录自身的时间
+
+# 无法按行验证可用性的来源：不做行级过滤（其中的日期字段仍按通用规则置空），在报告中单列
+unverified:
+  credit_bureau_a_1: 同一行可同时含在贷与已结清合同字段，num_group1 不是可靠的合同键；开始日列与字段定义的共现关系也不一致。未按父键过滤 credit_bureau_a_2，后者只按自身还款期处理
+  credit_bureau_b_1: 只有在贷合同日期，余额与逾期字段没有独立的快照时间
+  tax_registry_a_1: 记录日系统性晚于审批日 0–14 天（几乎全部记录如此），更像数据拉取时间而非可见时间；按代理条件保留
+  tax_registry_b_1: 扣缴日部分晚于审批日（不超过 14 天），没有独立的可见时间；按代理条件保留
+  tax_registry_c_1: 处理日部分晚于审批日（不超过 14 天），没有独立的可见时间；按代理条件保留
+  static_0: 静态快照字段由数据提供方汇总，无法按行过滤（如最近申请日可能晚于审批日）
+  static_cb_0: 静态快照字段由数据提供方汇总，无法按行过滤

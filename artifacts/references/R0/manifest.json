@@ -1,0 +1,27 @@
+{
+  "inputs": {
+    "variant": "R0",
+    "variant_rules": {
+      "drop_protected": false,
+      "merge_enums": false,
+      "drop_age": false,
+      "label": "保留性别/婚姻/家庭状况，残障枚举不归并（仅隔离审计）"
+    },
+    "mode": "full",
+    "data_source": "kaggle",
+    "seed": 42,
+    "raw_manifest_hash": "18f594f6af916851",
+    "split_hash": "44a0afa42cd56dfa",
+    "feature_rules_hash": "8d66c28bc77c1a65",
+    "code_hash": "0a459428aa5699a4",
+    "model_params_hash": "9bd05aa67bc9ae4d",
+    "depth2_used": true,
+    "environment_hash": "347f16d81fd01b5b"
+  },
+  "git_sha": "ba6b117054bc5b90a8e75c621ea7625a7427b839+dirty",
+  "prediction_hash": "fcf836e224dc143a",
+  "n_rows": 1526659,
+  "status_before_build": "missing",
+  "stale_inputs": [],
+  "seconds": 471.50395533400297
+}

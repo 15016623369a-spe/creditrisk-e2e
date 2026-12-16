@@ -7,7 +7,7 @@
   },
   "n_features": {
     "static": 162,
-    "depth1": 219,
+    "depth1": 220,
     "depth2": 28
   },
   "sql_log": [
@@ -17,15 +17,15 @@
       "n_features": 219,
       "customers": 1526659,
       "coverage": 1.0,
-      "seconds": 14.925250708998647
+      "seconds": 11.342267333999189
     },
     {
       "sql": "02_applprev_features.sql",
       "group": "depth1",
       "n_features": 82,
-      "customers": 1221522,
-      "coverage": 0.8001275988940556,
-      "seconds": 5.0870001669973135
+      "customers": 1208039,
+      "coverage": 0.7912958951540586,
+      "seconds": 4.241904499998782
     },
     {
       "sql": "03_credit_bureau_features.sql",
@@ -33,7 +33,7 @@
       "n_features": 229,
       "customers": 1388889,
       "coverage": 0.909757188736974,
-      "seconds": 21.135851750004804
+      "seconds": 19.795022958001937
     },
     {
       "sql": "04_tax_person_features.sql",
@@ -41,7 +41,7 @@
       "n_features": 57,
       "customers": 1526659,
       "coverage": 1.0,
-      "seconds": 8.839206332995673
+      "seconds": 8.38227525000184
     },
     {
       "sql": "05_other_depth1_features.sql",
@@ -49,15 +49,15 @@
       "n_features": 36,
       "customers": 140965,
       "coverage": 0.0923356165325721,
-      "seconds": 3.5037276670045685
+      "seconds": 3.3633877499996743
     },
     {
       "sql": "06_depth2_features.sql",
       "group": "depth2",
       "n_features": 45,
-      "customers": 1523647,
-      "coverage": 0.9980270643280523,
-      "seconds": 14.509995124986744
+      "customers": 1523523,
+      "coverage": 0.9979458412127397,
+      "seconds": 18.20125891600037
     }
   ],
   "domain_log": {
@@ -72,6 +72,66 @@
     "DOM_EMPLOYED_AGE_RATIO": "PER0_empl_employedfrom_271_DAYS / PER0_birth_259_DAYS",
     "DOM_TAX_INCOME_RATIO": "TAXA_amount_4527230A_mean / PER0_mainoccupationinc_384A",
     "DOM_CB_DEBT_INCOME_RATIO": "CBA_outstandingamount_362A_sum / PER0_mainoccupationinc_384A"
+  },
+  "availability": {
+    "level": "full",
+    "rules_file": "configs/feature_availability.yaml",
+    "tables": [
+      {
+        "table": "applprev_1",
+        "level": "full",
+        "rows_in_cohort": 6525979,
+        "rows_kept": 6385939,
+        "rows_excluded": 140040,
+        "raw_future_rows": 140040,
+        "raw_same_day_rows": 4639,
+        "raw_time_missing_rows": 66,
+        "raw_result_late_rows": 12061,
+        "masked_result_rows": 12061
+      },
+      {
+        "table": "applprev_2",
+        "level": "full",
+        "rows_in_cohort": 14075487,
+        "rows_kept": 13862340,
+        "rows_excluded": 213147,
+        "excluded_parent_missing": 213147
+      },
+      {
+        "table": "credit_bureau_a_2",
+        "level": "full",
+        "rows_in_cohort": 188298452,
+        "rows_kept": 186031760,
+        "rows_excluded": 2266692,
+        "raw_active_period_rows": 66129816,
+        "raw_active_future_rows": 7572976,
+        "raw_active_same_or_unparsed_rows": 17052495,
+        "raw_closed_period_rows": 158729472,
+        "raw_closed_future_rows": 1006044,
+        "raw_closed_same_or_unparsed_rows": 10150259,
+        "masked_active_rows_kept": 6069614,
+        "masked_closed_rows_kept": 100390
+      },
+      {
+        "table": "credit_bureau_b_2",
+        "level": "full",
+        "rows_in_cohort": 1286755,
+        "rows_kept": 1278437,
+        "rows_excluded": 8318,
+        "raw_future_rows": 8318,
+        "raw_same_day_rows": 2120,
+        "raw_time_missing_rows": 0
+      }
+    ],
+    "unverified": {
+      "credit_bureau_a_1": "同一行可同时含在贷与已结清合同字段，num_group1 不是可靠的合同键；开始日列与字段定义的共现关系也不一致。未按父键过滤 credit_bureau_a_2，后者只按自身还款期处理",
+      "credit_bureau_b_1": "只有在贷合同日期，余额与逾期字段没有独立的快照时间",
+      "tax_registry_a_1": "记录日系统性晚于审批日 0–14 天（几乎全部记录如此），更像数据拉取时间而非可见时间；按代理条件保留",
+      "tax_registry_b_1": "扣缴日部分晚于审批日（不超过 14 天），没有独立的可见时间；按代理条件保留",
+      "tax_registry_c_1": "处理日部分晚于审批日（不超过 14 天），没有独立的可见时间；按代理条件保留",
+      "static_0": "静态快照字段由数据提供方汇总，无法按行过滤（如最近申请日可能晚于审批日）",
+      "static_cb_0": "静态快照字段由数据提供方汇总，无法按行过滤"
+    }
   },
   "prescreen": {
     "n_in": 674,
@@ -378,19 +438,9 @@
         "abs_r": 0.9998240171044521
       },
       {
-        "feature": "D2CBA_pmts_overdue_1140A_max",
-        "kept": "CBA_overdueamountmax_155A_max",
-        "abs_r": 1.000000000000003
-      },
-      {
         "feature": "CBA_dpdmax_139P_mean",
         "kept": "CBA_numberofoverdueinstlmax_1039L_mean",
         "abs_r": 0.9826577106297745
-      },
-      {
-        "feature": "D2CBA_pmts_dpd_1073P_max",
-        "kept": "CBA_dpdmax_139P_max",
-        "abs_r": 0.9999984419767692
       },
       {
         "feature": "CBA_overdueamount_659A_max",
@@ -401,6 +451,16 @@
         "feature": "CBA_overdueamount_659A_sum",
         "kept": "CBA_debtoverdue_47A_max",
         "abs_r": 0.9999684815751002
+      },
+      {
+        "feature": "D2CBA_pmts_overdue_1140A_max",
+        "kept": "CBA_overdueamountmax_155A_max",
+        "abs_r": 0.9999861707122271
+      },
+      {
+        "feature": "D2CBA_pmts_dpd_1073P_max",
+        "kept": "CBA_dpdmax_139P_max",
+        "abs_r": 0.9987887790857705
       },
       {
         "feature": "CBA_totaldebtoverduevalue_718A_mean",
@@ -430,7 +490,7 @@
       {
         "feature": "APP_tenor_203L_mean",
         "kept": "APP_pmtnum_8L_mean",
-        "abs_r": 0.9999999999999981
+        "abs_r": 1.0000000000000009
       },
       {
         "feature": "APP_firstnonzeroinstldate_307_DAYS_max",
@@ -445,17 +505,12 @@
       {
         "feature": "APP_currdebt_94A_sum",
         "kept": "APP_currdebt_94A_max",
-        "abs_r": 0.9814485195848522
-      },
-      {
-        "feature": "APP_outstandingdebt_522A_max",
-        "kept": "currdebt_22A",
-        "abs_r": 0.985618719122273
+        "abs_r": 0.9824235875773163
       },
       {
         "feature": "APP_outstandingdebt_522A_sum",
         "kept": "currdebt_22A",
-        "abs_r": 0.9987321442242161
+        "abs_r": 0.9801470490702505
       },
       {
         "feature": "sumoutstandtotal_3546847A",
@@ -510,12 +565,12 @@
       {
         "feature": "D2CBA_pmts_overdue_1152A_max",
         "kept": "CBA_overdueamountmax2_398A_max",
-        "abs_r": 0.9867696093034212
+        "abs_r": 0.9867696065765765
       },
       {
         "feature": "D2CBA_pmts_dpd_303P_max",
         "kept": "CBA_dpdmax_757P_max",
-        "abs_r": 0.9999997772605907
+        "abs_r": 0.9999997474548267
       },
       {
         "feature": "CBA_residualamount_856A_sum",
@@ -588,11 +643,11 @@
         "abs_r": 0.9828877308488918
       }
     ],
-    "n_out": 411
+    "n_out": 412
   },
   "high_iv_audit": {
     "threshold": 0.5,
-    "n_checked": 411,
+    "n_checked": 412,
     "flagged": [
       {
         "feature": "PER0_registaddr_zipcode_184M",
@@ -616,22 +671,22 @@
       "PER0_contaddr_zipcode_807M": 0.6710547371952374,
       "PER0_empladdr_zipcode_114M": 0.3389892157129986,
       "avgdpdtolclosure24_3658938P": 0.32213131454544586,
-      "D2CBA_pmts_dpd_303P_mean": 0.30868509950467077,
+      "D2CBA_pmts_dpd_303P_mean": 0.3088594105455938,
       "pctinstlsallpaidlate1d_3546856L": 0.3004046958557071,
       "CBA_dpdmax_757P_mean": 0.2979233006845396,
       "CBA_numberofoverdueinstlmax_1151L_mean": 0.2907774818627672,
-      "D2CBA_pmts_overdue_1152A_mean": 0.2864061686824811,
-      "D2CBA_pmts_dpd_1073P_mean": 0.28261143352384105,
-      "APP_maxdpdtolerance_577P_mean": 0.2797781210824783,
-      "D2CBA_pmts_overdue_1140A_mean": 0.27959102459760027,
+      "D2CBA_pmts_overdue_1152A_mean": 0.28686789229870663,
+      "D2CBA_pmts_dpd_1073P_mean": 0.2847070208930667,
+      "D2CBA_pmts_overdue_1140A_mean": 0.28115287015043666,
+      "APP_maxdpdtolerance_577P_mean": 0.2803560888624611,
       "pctinstlsallpaidlate4d_3546849L": 0.26647431451508535,
       "CBA_dpdmax_139P_max": 0.2581620740374517,
-      "D2CBA_pmts_overdue_1140A_sum": 0.25261935407003483,
+      "D2CBA_pmts_overdue_1140A_sum": 0.25466616778424095,
       "CBA_dpdmax_757P_max": 0.2517003535584421,
       "maxdbddpdtollast12m_3658940P": 0.24848320556142942,
       "pctinstlsallpaidlate6d_3546844L": 0.24781114504868865,
       "CBA_overdueamountmax_155A_mean": 0.2420967453096638,
-      "APP_maxdpdtolerance_577P_max": 0.2415224136997702
+      "APP_maxdpdtolerance_577P_max": 0.2419697232557755
     },
     "rows_used": 200000
   },
@@ -677,7 +732,7 @@
       "relationshiptoclient_642T": "与客户的关系，可能间接反映婚姻关系",
       "language1_981M": "首选语言，可能是民族/籍贯的代理变量"
     },
-    "note": "Tier 1 主流程：性别/婚姻/家庭状况在 02 阶段剔除；年龄类特征保留，仅在 05 对照 E 的 Tier 2 中剔除"
+    "note": "主流程：性别/婚姻/家庭状况在构建业务特征与初筛之前剔除；年龄类特征保留，仅在对照 E 的 R3 中剔除"
   },
   "missing_rate_jump_valid": [
     {
@@ -696,12 +751,7 @@
       "other_missing": 1.0
     },
     {
-      "feature": "TAXC_pmtamount_36A_mean",
-      "train_missing": 0.6238423127381868,
-      "other_missing": 1.0
-    },
-    {
-      "feature": "TAXC_pmtamount_36A_max",
+      "feature": "TAXC_pmtamount_36A_sum",
       "train_missing": 0.6238423127381868,
       "other_missing": 1.0
     },
@@ -716,7 +766,12 @@
       "other_missing": 1.0
     },
     {
-      "feature": "TAXC_pmtamount_36A_sum",
+      "feature": "TAXC_pmtamount_36A_mean",
+      "train_missing": 0.6238423127381868,
+      "other_missing": 1.0
+    },
+    {
+      "feature": "TAXC_pmtamount_36A_max",
       "train_missing": 0.6238423127381868,
       "other_missing": 1.0
     },
@@ -726,12 +781,12 @@
       "other_missing": 0.24132947976878613
     },
     {
-      "feature": "numinstregularpaidest_4493210L",
+      "feature": "numinstunpaidmaxest_4493212L",
       "train_missing": 0.6121332332877304,
       "other_missing": 0.24132947976878613
     },
     {
-      "feature": "numinstpaidearly5dest_4493211L",
+      "feature": "sumoutstandtotalest_4493215A",
       "train_missing": 0.6121332332877304,
       "other_missing": 0.24132947976878613
     },
@@ -741,17 +796,17 @@
       "other_missing": 0.24132947976878613
     },
     {
-      "feature": "numinstunpaidmaxest_4493212L",
+      "feature": "numinstpaidearly5dest_4493211L",
+      "train_missing": 0.6121332332877304,
+      "other_missing": 0.24132947976878613
+    },
+    {
+      "feature": "numinstregularpaidest_4493210L",
       "train_missing": 0.6121332332877304,
       "other_missing": 0.24132947976878613
     },
     {
       "feature": "numinsttopaygrest_4493213L",
-      "train_missing": 0.6121332332877304,
-      "other_missing": 0.24132947976878613
-    },
-    {
-      "feature": "sumoutstandtotalest_4493215A",
       "train_missing": 0.6121332332877304,
       "other_missing": 0.24132947976878613
     },
@@ -786,12 +841,12 @@
       "other_missing": 0.9139057286526623
     },
     {
-      "feature": "TAXC_processingdate_168_DAYS_max",
+      "feature": "TAXC_processingdate_168_DAYS_min",
       "train_missing": 0.6856534917423378,
       "other_missing": 1.0
     },
     {
-      "feature": "TAXC_processingdate_168_DAYS_min",
+      "feature": "TAXC_processingdate_168_DAYS_max",
       "train_missing": 0.6856534917423378,
       "other_missing": 1.0
     },
@@ -851,12 +906,12 @@
       "other_missing": 0.10174350298416279
     },
     {
-      "feature": "CBA_monthlyinstlamount_674A_max",
+      "feature": "CBA_monthlyinstlamount_674A_sum",
       "train_missing": 0.38565785963768306,
       "other_missing": 0.10174350298416279
     },
     {
-      "feature": "CBA_monthlyinstlamount_674A_sum",
+      "feature": "CBA_monthlyinstlamount_674A_max",
       "train_missing": 0.38565785963768306,
       "other_missing": 0.10174350298416279
     },
@@ -871,12 +926,12 @@
       "other_missing": 0.1003101649513605
     },
     {
-      "feature": "CBA_dpdmax_757P_max",
-      "train_missing": 0.38328827641289714,
-      "other_missing": 0.10009868884816016
+      "feature": "D2CBA_pmts_dpd_303P_mean",
+      "train_missing": 0.3833647145814386,
+      "other_missing": 0.10014568353776024
     },
     {
-      "feature": "D2CBA_pmts_dpd_303P_mean",
+      "feature": "CBA_dpdmax_757P_max",
       "train_missing": 0.38328827641289714,
       "other_missing": 0.10009868884816016
     },
@@ -886,22 +941,22 @@
       "other_missing": 0.10009868884816016
     },
     {
+      "feature": "D2CBA_pmts_overdue_1152A_sum",
+      "train_missing": 0.3833054360017534,
+      "other_missing": 0.10012218619296019
+    },
+    {
+      "feature": "D2CBA_pmts_overdue_1152A_mean",
+      "train_missing": 0.3833054360017534,
+      "other_missing": 0.10012218619296019
+    },
+    {
       "feature": "D2CBA_collater_valueofguarantee_876L_mean",
       "train_missing": 0.38248333569927667,
       "other_missing": 0.09932327646975891
     },
     {
       "feature": "CBA_overdueamountmax_35A_sum",
-      "train_missing": 0.3832289978332119,
-      "other_missing": 0.10007519150336013
-    },
-    {
-      "feature": "D2CBA_pmts_overdue_1152A_mean",
-      "train_missing": 0.3832289978332119,
-      "other_missing": 0.10007519150336013
-    },
-    {
-      "feature": "D2CBA_pmts_overdue_1152A_sum",
       "train_missing": 0.3832289978332119,
       "other_missing": 0.10007519150336013
     },
@@ -931,22 +986,22 @@
       "other_missing": 0.09924103576295878
     },
     {
-      "feature": "CBA_overdueamount_31A_max",
-      "train_missing": 0.38232655945563543,
-      "other_missing": 0.09924103576295878
-    },
-    {
       "feature": "CBA_overdueamount_31A_mean",
       "train_missing": 0.38232655945563543,
       "other_missing": 0.09924103576295878
     },
     {
-      "feature": "CBA_dateofcredend_353_DAYS_max",
+      "feature": "CBA_overdueamount_31A_max",
+      "train_missing": 0.38232655945563543,
+      "other_missing": 0.09924103576295878
+    },
+    {
+      "feature": "CBA_dateofcredend_353_DAYS_min",
       "train_missing": 0.3822867804087414,
       "other_missing": 0.09920578974575874
     },
     {
-      "feature": "CBA_dateofcredend_353_DAYS_min",
+      "feature": "CBA_dateofcredend_353_DAYS_max",
       "train_missing": 0.3822867804087414,
       "other_missing": 0.09920578974575874
     },
@@ -991,12 +1046,12 @@
       "other_missing": 0.3324286855585319
     },
     {
-      "feature": "DOM_EMPLOYED_AGE_RATIO",
+      "feature": "PER0_empl_employedfrom_271_DAYS",
       "train_missing": 0.5989967880369587,
       "other_missing": 0.8301729404577283
     },
     {
-      "feature": "PER0_empl_employedfrom_271_DAYS",
+      "feature": "DOM_EMPLOYED_AGE_RATIO",
       "train_missing": 0.5989967880369587,
       "other_missing": 0.8301729404577283
     },
@@ -1021,17 +1076,7 @@
       "other_missing": 0.5876568447765402
     },
     {
-      "feature": "TAXA_name_4527232M_nuniq",
-      "train_missing": 0.6538255743392388,
-      "other_missing": 0.855044879928568
-    },
-    {
       "feature": "TAXA_amount_4527230A_sum",
-      "train_missing": 0.6538255743392388,
-      "other_missing": 0.855044879928568
-    },
-    {
-      "feature": "TAXA_CNT",
       "train_missing": 0.6538255743392388,
       "other_missing": 0.855044879928568
     },
@@ -1042,6 +1087,16 @@
     },
     {
       "feature": "TAXA_amount_4527230A_max",
+      "train_missing": 0.6538255743392388,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "TAXA_name_4527232M_nuniq",
+      "train_missing": 0.6538255743392388,
+      "other_missing": 0.855044879928568
+    },
+    {
+      "feature": "TAXA_CNT",
       "train_missing": 0.6538255743392388,
       "other_missing": 0.855044879928568
     },
@@ -1076,17 +1131,17 @@
       "other_missing": 0.6695685887494713
     },
     {
-      "feature": "CBA_credlmt_230A_max",
-      "train_missing": 0.701475412649113,
-      "other_missing": 0.5654870999577047
-    },
-    {
       "feature": "CBA_credlmt_230A_mean",
       "train_missing": 0.701475412649113,
       "other_missing": 0.5654870999577047
     },
     {
       "feature": "CBA_credlmt_230A_sum",
+      "train_missing": 0.701475412649113,
+      "other_missing": 0.5654870999577047
+    },
+    {
+      "feature": "CBA_credlmt_230A_max",
       "train_missing": 0.701475412649113,
       "other_missing": 0.5654870999577047
     },
@@ -1106,12 +1161,12 @@
       "other_missing": 0.09920578974575874
     },
     {
-      "feature": "CBA_totaldebtoverduevalue_718A_max",
+      "feature": "CBA_totaloutstanddebtvalue_668A_max",
       "train_missing": 0.21418676808503667,
       "other_missing": 0.09920578974575874
     },
     {
-      "feature": "CBA_totaloutstanddebtvalue_668A_max",
+      "feature": "CBA_totaldebtoverduevalue_718A_max",
       "train_missing": 0.21418676808503667,
       "other_missing": 0.09920578974575874
     },
@@ -1121,12 +1176,12 @@
       "other_missing": 1.0
     },
     {
-      "feature": "CBA_instlamount_852A_mean",
+      "feature": "CBA_instlamount_852A_max",
       "train_missing": 0.7626758662862437,
       "other_missing": 0.64999530053104
     },
     {
-      "feature": "CBA_instlamount_852A_max",
+      "feature": "CBA_instlamount_852A_mean",
       "train_missing": 0.7626758662862437,
       "other_missing": 0.64999530053104
     },
@@ -1161,17 +1216,12 @@
       "other_missing": 0.6195309929977912
     },
     {
+      "feature": "D2PER_empls_employer_name_740M_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
       "feature": "D2PER_CNT",
-      "train_missing": 0.02098929709644157,
-      "other_missing": 0.12218619296019549
-    },
-    {
-      "feature": "D2PER_addres_district_368M_nuniq",
-      "train_missing": 0.02098929709644157,
-      "other_missing": 0.12218619296019549
-    },
-    {
-      "feature": "D2PER_addres_zip_823M_nuniq",
       "train_missing": 0.02098929709644157,
       "other_missing": 0.12218619296019549
     },
@@ -1181,12 +1231,17 @@
       "other_missing": 0.12218619296019549
     },
     {
-      "feature": "D2PER_empls_employer_name_740M_nuniq",
+      "feature": "D2PER_addres_district_368M_nuniq",
       "train_missing": 0.02098929709644157,
       "other_missing": 0.12218619296019549
     },
     {
       "feature": "D2PER_relatedpersons_role_762T_nuniq",
+      "train_missing": 0.02098929709644157,
+      "other_missing": 0.12218619296019549
+    },
+    {
+      "feature": "D2PER_addres_zip_823M_nuniq",
       "train_missing": 0.02098929709644157,
       "other_missing": 0.12218619296019549
     },
@@ -1199,7 +1254,7 @@
   "missing_jump_note": "Train vs Valid，仅告警，不参与特征决策",
   "mean_missing_rate_train": {
     "static": 0.31143535319412263,
-    "depth1": 0.3821873416954026,
-    "depth2": 0.14042666537709758
+    "depth1": 0.3835286099272334,
+    "depth2": 0.14139465004132787
   }
 }

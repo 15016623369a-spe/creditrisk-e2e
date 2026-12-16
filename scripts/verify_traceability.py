@@ -2,7 +2,7 @@
 
 1. 数字溯源：报告 / README 结论区块中的每个数字，都必须能在 artifacts/*.json、*.csv、configs/config.yaml 的取值
    （或下方列出的、由这些取值确定性推导的派生量）中按常用格式（4 位小数、百分数、千分位整数等）找到；
-   代码片段（反引号内）、特征名/字段名中的数字、阶段编号（01–07）不计。
+   代码片段（反引号内）、特征名/字段名中的数字、阶段编号（01–08）不计。
 2. 措辞：报告与 README 中不得出现内部协作字样（AGENTS.md、经用户确认）、未渲染变量名（sentinel_future_years）、
    本地环境路径说明（含冒号的目录、/Users/）。
 
@@ -26,7 +26,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 BANNED = ["AGENTS.md", "经用户确认", "sentinel_future_years", "/Users/", "/home/", "目录名含冒号", "上级目录名含冒号"]
 NUM = re.compile(r"[-+]?\d[\d,]*\.?\d*(?:e[-+]\d+)?")
-FMTS = ("{:.5f}", "{:.4f}", "{:.3f}", "{:.2f}", "{:.1f}", "{:.0f}", "{:,.0f}", "{:.1e}")
+FMTS = ("{:.8f}", "{:.5f}", "{:.4f}", "{:.3f}", "{:.2f}", "{:.1f}", "{:.0f}", "{:,.0f}", "{:.1e}")
 
 
 def harvest(o: Any, out: list[float]) -> None:
@@ -109,6 +109,9 @@ def derived(art: Path, cfg: dict[str, Any]) -> list[float]:
             v += [a["oot"][m] - b["oot"][m] for m in ("auc", "ks", "stability", "slope_a", "psi_vs_train")]
     if D.get("d1"):
         v += [n / max(D["n_dropped"], 1) for n in D["d1"]["counts"].values()]
+    if (art / "availability_comparison.json").exists():                 # 可用性级别两两之间的 OOT AUC / 配额违约数差
+        res = json.loads((art / "availability_comparison.json").read_text())["results"]
+        v += [a[k] - b[k] for a in res for b in res if a["model"] == b["model"] for k in ("oot_auc", "oot_quota80_bads")]
     da = json.loads((art / "data_audit.json").read_text())
     v += [da["sample"]["rows"] / 1e4, da["sample"]["rows"] / 1e8]
     v += [t["rows_in_cohort"] / 1e4 for t in da["table_coverage"].values()] + [t["rows_in_cohort"] / 1e8 for t in da["table_coverage"].values()]
@@ -139,7 +142,7 @@ def numbers(md: str) -> list[str]:
     body = re.sub(r"`[^`]*`", "", md)                                       # 代码片段
     body = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body)                        # 图片链接
     body = re.sub(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b", "", body)      # 特征名/字段名
-    body = re.sub(r"(?<![\d.])0[1-7](?![\d.])", "", body)                   # 阶段编号 01–07
+    body = re.sub(r"(?<![\d.])0[1-8](?![\d.])", "", body)                   # 阶段编号 01–08
     return [n.replace(",", "").lstrip("+-").rstrip(".") for n in NUM.findall(body)]
 
 

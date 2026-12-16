@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "data_source": "kaggle",
+    "mode": "full",
+    "dataset": "home_credit_2024",
+    "seed": 42
+  },
+  "raw_dir_source": "kaggle",
+  "errors": [],
+  "warnings": [],
+  "tables_found": {
+    "static_0": 2,
+    "static_cb_0": 1,
+    "applprev_1": 2,
+    "credit_bureau_a_1": 4,
+    "credit_bureau_b_1": 1,
+    "person_1": 1,
+    "tax_registry_a_1": 1,
+    "tax_registry_b_1": 1,
+    "tax_registry_c_1": 1,
+    "debitcard_1": 1,
+    "deposit_1": 1,
+    "other_1": 1,
+    "applprev_2": 1,
+    "person_2": 1,
+    "credit_bureau_a_2": 11,
+    "credit_bureau_b_2": 1
+  },
+  "references": {
+    "R0": "缺失，将在 build_references 阶段重建",
+    "R1": "缺失，将在 build_references 阶段重建",
+    "R3": "缺失，将在 build_references 阶段重建"
+  }
+}

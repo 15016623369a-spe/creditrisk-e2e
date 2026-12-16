@@ -10,6 +10,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 
+from src.data.availability import create_views, load_rules
 from src.utils.config import ROOT
 
 # 逻辑表名 -> (文件匹配模式, depth)。同一逻辑表的多个分片按列名合并读取。
@@ -38,8 +39,13 @@ def _lit(p: Path) -> str:
     return "'" + str(p).replace("'", "''") + "'"
 
 
-def connect(raw_dir: Path, cohort: pd.DataFrame, cfg: dict[str, Any], tmp_dir: Path) -> tuple[duckdb.DuckDBPyConnection, dict[str, list[Path]]]:
-    """cohort 需含 case_id 与 date_decision（DATE）。返回连接与实际存在的表文件。"""
+def connect(raw_dir: Path, cohort: pd.DataFrame, cfg: dict[str, Any], tmp_dir: Path,
+            availability_level: str | None = None) -> tuple[duckdb.DuckDBPyConnection, dict[str, list[Path]]]:
+    """cohort 需含 case_id 与 date_decision（DATE）。返回连接与实际存在的表文件。
+
+    视图两层：src_<表> 为原始数据（白名单日期改名、合规枚举归并、占位列），供审计；
+    raw_<表> 为按 configs/feature_availability.yaml 处理后的审批时可用数据，所有特征 SQL 只读 raw_<表>。
+    availability_level 缺省取规则文件中的 level（主流程 full）。"""
     rt = cfg["runtime"]
     tmp_dir.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
@@ -69,8 +75,10 @@ def connect(raw_dir: Path, cohort: pd.DataFrame, cfg: dict[str, Any], tmp_dir: P
                 f"CASE WHEN starts_with(CAST({r['column']} AS VARCHAR), {_sql_str(r['merge_values_prefix'])}) "
                 f"THEN {_sql_str(r['merge_into'])} ELSE {r['column']} END AS {r['column']}" for r in fix) + ")" if fix else "")
             star += (" RENAME (" + ", ".join(f"{c} AS {c}{WL_SUFFIX}" for c in wl) + ")" if wl else "")
-            con.execute(f"CREATE VIEW raw_{name} AS SELECT {star}, {pads} FROM {src}")
+            con.execute(f"CREATE VIEW src_{name} AS SELECT {star}, {pads} FROM {src}")
             found[name] = files
+    rules = load_rules()
+    create_views(con, found, rules, availability_level or rules["level"])
     con.execute((ROOT / "sql" / "00_macros.sql").read_text(encoding="utf-8"))
     return con, found
 
@@ -78,7 +86,7 @@ def connect(raw_dir: Path, cohort: pd.DataFrame, cfg: dict[str, Any], tmp_dir: P
 def raw_date_columns(con: duckdb.DuckDBPyConnection, table: str) -> list[tuple[str, str, bool]]:
     """返回 [(视图列名, 原始列名, 是否白名单)]。白名单列在视图中带 _WL 后缀。"""
     out = []
-    for c in (r[0] for r in con.execute(f"DESCRIBE raw_{table}").fetchall()):
+    for c in (r[0] for r in con.execute(f"DESCRIBE src_{table}").fetchall()):
         if c.startswith(PAD):
             continue
         if c.endswith(WL_SUFFIX) and RAW_DATE.search(c[: -len(WL_SUFFIX)]):
@@ -103,7 +111,7 @@ def audit_future_dates(con: duckdb.DuckDBPyConnection, found: dict[str, list[Pat
             f"count(*) FILTER (WHERE TRY_CAST({v} AS DATE) > k.date_decision + to_years({int(sentinel_years)})), "
             f"max(date_diff('day', k.date_decision, TRY_CAST({v} AS DATE)))"
             for v, _, _ in cols)
-        row = con.execute(f"SELECT count(*), {parts} FROM raw_{t} JOIN cohort k USING (case_id)").fetchone()
+        row = con.execute(f"SELECT count(*), {parts} FROM src_{t} JOIN cohort k USING (case_id)").fetchone()
         per = {}
         for i, (_, orig, wl) in enumerate(cols):
             nn, fut, sen, mx = row[1 + 4 * i: 5 + 4 * i]
@@ -122,7 +130,7 @@ def audit_future_dates(con: duckdb.DuckDBPyConnection, found: dict[str, list[Pat
 def table_coverage(con: duckdb.DuckDBPyConnection, found: dict[str, list[Path]]) -> dict[str, Any]:
     out = {}
     for t, files in found.items():
-        n, cust = con.execute(f"SELECT count(*), count(DISTINCT case_id) FROM raw_{t} SEMI JOIN cohort USING (case_id)").fetchone()
+        n, cust = con.execute(f"SELECT count(*), count(DISTINCT case_id) FROM src_{t} SEMI JOIN cohort USING (case_id)").fetchone()
         out[t] = {"files": [f.name for f in files], "depth": TABLES[t][1], "rows_in_cohort": n, "customers": cust}
     return out
 

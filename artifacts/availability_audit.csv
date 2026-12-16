@@ -1,0 +1,17 @@
+table,level,rows_in_cohort,rows_kept,rows_excluded,raw_future_rows,raw_same_day_rows,raw_time_missing_rows,raw_result_late_rows,masked_result_rows,excluded_parent_missing,raw_active_period_rows,raw_active_future_rows,raw_active_same_or_unparsed_rows,raw_closed_period_rows,raw_closed_future_rows,raw_closed_same_or_unparsed_rows,masked_active_rows_kept,masked_closed_rows_kept
+applprev_1,old,6525979,6525979,0,140040.0,4639.0,66.0,12061.0,0.0,,,,,,,,,
+applprev_2,old,14075487,14075487,0,,,,,,0.0,,,,,,,,
+credit_bureau_a_2,old,188298452,188298452,0,,,,,,,66129816.0,7572976.0,17052495.0,158729472.0,1006044.0,10150259.0,0.0,0.0
+credit_bureau_b_2,old,1286755,1286755,0,8318.0,2120.0,0.0,,,,,,,,,,,
+applprev_1,applprev_rows,6525979,6385939,140040,140040.0,4639.0,66.0,12061.0,0.0,,,,,,,,,
+applprev_2,applprev_rows,14075487,13862340,213147,,,,,,213147.0,,,,,,,,
+credit_bureau_a_2,applprev_rows,188298452,188298452,0,,,,,,,66129816.0,7572976.0,17052495.0,158729472.0,1006044.0,10150259.0,0.0,0.0
+credit_bureau_b_2,applprev_rows,1286755,1286755,0,8318.0,2120.0,0.0,,,,,,,,,,,
+applprev_1,full,6525979,6385939,140040,140040.0,4639.0,66.0,12061.0,12061.0,,,,,,,,,
+applprev_2,full,14075487,13862340,213147,,,,,,213147.0,,,,,,,,
+credit_bureau_a_2,full,188298452,186031760,2266692,,,,,,,66129816.0,7572976.0,17052495.0,158729472.0,1006044.0,10150259.0,6069614.0,100390.0
+credit_bureau_b_2,full,1286755,1278437,8318,8318.0,2120.0,0.0,,,,,,,,,,,
+applprev_1,conservative,6525979,6381234,144745,140040.0,4639.0,66.0,12061.0,11235.0,,,,,,,,,
+applprev_2,conservative,14075487,13855231,220256,,,,,,220256.0,,,,,,,,
+credit_bureau_a_2,conservative,188298452,160119502,28178950,,,,,,,66129816.0,7572976.0,17052495.0,158729472.0,1006044.0,10150259.0,7289064.0,125895.0
+credit_bureau_b_2,conservative,1286755,1276317,10438,8318.0,2120.0,0.0,,,,,,,,,,,
