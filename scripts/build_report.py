@@ -19,6 +19,7 @@ import pandas as pd
 from src.data.dataset import assert_fresh
 from src.metrics.risk_metrics import slope_standard_error
 from src.models.scorecard_lr import scale_params
+from src.reporting.outputs import load as load_outputs
 from src.utils.config import ROOT, load_config
 from src.utils.reproducibility import load_json
 
@@ -762,7 +763,7 @@ def build(art: Path, mode: str) -> str:
     neg = _negatives(da, fa, s4, ab, ld, c, champ, art, sup, P, SP, po, B3)
     L += ["## 8. 负结果、权衡与局限", "", *[f"{i}. {t}" for i, t in enumerate(neg, 1)], ""]
 
-    L += section_scoring(_load_scoring(art), champ)
+    L += section_scoring(_load_scoring(art), champ, load_outputs(art))
     if meta:
         hw = meta["hardware"]
         L += ["## 10. 运行环境", "", f"{hw['platform']}，{hw['cpu_count']} 核，内存 {hw['memory_gb']:.0f} GB，Python {hw['python']}。", "",
@@ -1378,7 +1379,17 @@ def _load_scoring(art: Path) -> dict[str, Any]:
     return load_json(p)
 
 
-def section_scoring(S: dict[str, Any], champ: str) -> list[str]:
+def _outputs_basis(man: dict[str, Any] | None) -> str:
+    """CSV 摘要是生成时登记的，还是从已复核提交事后登记的。"""
+    ph = [e for e in (man or {"files": {}})["files"].values() if e["basis"] == "post_hoc"]
+    if not ph:
+        return "摘要由 `scripts/run_stage.py` 在各阶段结束时登记。"
+    commits = "、".join(f"`{c[:7]}`" for c in sorted({e["commit"] for e in ph}))
+    return (f"{'本次全部' if len(ph) == len(man['files']) else '其中部分'} CSV 的摘要是事后核验登记：取自提交 {commits} 中的文件内容，不是生成时的记录；"
+            "之后重跑的阶段由 `scripts/run_stage.py` 在结束时登记。")
+
+
+def section_scoring(S: dict[str, Any], champ: str, outputs: dict[str, Any] | None = None) -> list[str]:
     if not S:
         return []
     pk, ck, dr, rp, rb, ra = S["package"], S["checks"], S["decision_replay_full_oot"], S["replay"], S["robustness"], S["rank_average_batch_dependence"]
@@ -1424,7 +1435,9 @@ def section_scoring(S: dict[str, Any], champ: str) -> list[str]:
           "（`src/reporting/claims.py`）；门禁从产物重新取值、渲染后到指定行列或标签处核对，并对本报告注入“互换模型”“Valid 值填入 OOT 列”"
           "“相对变化写成百分点”三类错误，确认都能检出；逐项结果写入 `report_provenance.json`。",
           "- 输入清单：每个产物在生成时记录配置、可用性规则、原始数据内容、共享代码与所属阶段脚本的摘要（`_meta.lineage`）；门禁读取这些已记录的清单"
-          "与当前输入比对，不按当前文件重新签发。配置、规则、原始数据或代码改变而产物没有重新生成时，门禁失败；复用未改动的阶段不受影响。", ""]
+          "与当前输入比对，不按当前文件重新签发。配置、规则、原始数据或代码改变而产物没有重新生成时，门禁失败；复用未改动的阶段不受影响。",
+          "- CSV 摘要：每个 CSV 产物的 SHA-256、所属阶段与运行编号登记在 `artifacts/manifest/outputs.json`；门禁只读这份清单，文件缺失、没有登记或内容不同都会失败，"
+          "并把配对统计与向前回放的 CSV 和同阶段 JSON 逐项核对。" + _outputs_basis(outputs), ""]
     return L
 
 

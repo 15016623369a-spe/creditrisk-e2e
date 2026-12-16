@@ -230,17 +230,25 @@ def sha16(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
-def inputs_fingerprint(claims: list[Claim], art: Path, mode: str, current: dict[str, str] | None) -> dict[str, Any]:
+def inputs_fingerprint(claims: list[Claim], art: Path, mode: str, current: dict[str, str] | None,
+                       outputs: dict[str, Any] | None = None) -> dict[str, Any]:
     """被引用产物必须同属一次运行（mode / 数据源 / 数据集 / 种子一致；full 必须是真实全量）。
     current 非空时，产物目录下每个带 _meta 的 JSON 产物记录的输入清单都要与当前输入（配置、规则、原始数据、代码）一致——
-    比对的是产物生成时已记录的清单，不按当前文件重新签发。run_id 也由已记录的清单得出。"""
+    比对的是产物生成时已记录的清单，不按当前文件重新签发。run_id 也由已记录的清单得出。
+    outputs 为 CSV 摘要清单（src/reporting/outputs.py）：给出时，被引用 CSV 的摘要取登记值，没有登记即报错，不按当前文件现算。"""
     from src.utils import lineage
 
     files = sorted({c.source_file for c in claims})
     metas, hashes, problems = {}, {}, []
     for f in files:
         p = art / f
-        hashes[f] = sha16(p)
+        if p.suffix == ".csv" and outputs is not None:
+            e = outputs["files"].get(f)
+            hashes[f] = e["sha256"][:16] if e else None
+            if e is None:
+                problems.append(f"{f} 没有登记摘要")
+        else:
+            hashes[f] = sha16(p)
         if p.suffix == ".json":
             m = json.loads(p.read_text(encoding="utf-8")).get("_meta")
             if m is None:
