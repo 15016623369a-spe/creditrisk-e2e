@@ -10,20 +10,21 @@
     "mode": "full",
     "data_source": "kaggle",
     "seed": 42,
-    "raw_manifest_hash": "18f594f6af916851",
+    "raw_manifest_hash": "40f6d971c97b75a9",
     "split_hash": "44a0afa42cd56dfa",
     "feature_rules_hash": "8d66c28bc77c1a65",
-    "code_hash": "7a8c1cd46e976aac",
+    "code_hash": "a14fefa526a11d4f",
     "model_params_hash": "9bd05aa67bc9ae4d",
     "depth2_used": true,
     "environment_hash": "347f16d81fd01b5b"
   },
-  "git_sha": "f29da3891acb5adcb303a1dc449d3ed56e8d20da+dirty",
-  "prediction_hash": "619ff41d2f17d5f0",
+  "git_sha": "00f432bd5c2d2e6bc252594d0f8ef42303b6c781+dirty",
+  "prediction_hash": "b5c391e114c06375",
   "n_rows": 1526659,
   "status_before_build": "stale",
   "stale_inputs": [
-    "code_hash"
+    "code_hash",
+    "raw_manifest_hash"
   ],
-  "seconds": 340.05719291600053
+  "seconds": 548.5410718750063
 }

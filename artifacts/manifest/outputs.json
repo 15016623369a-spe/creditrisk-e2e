@@ -1,0 +1,361 @@
+{
+ "version": 1,
+ "notes": [
+  "basis = post_hoc 的条目是事后核验：摘要取自所列提交中的文件内容，不是生成时的记录；stage_code 与 run_id 取自同一提交中该阶段的 JSON 产物",
+  "basis = stage_run 的条目由 scripts/run_stage.py 在阶段结束时登记"
+ ],
+ "files": {
+  "availability_audit.csv": {
+   "sha256": "83e343c5f17af6114bee70a2a6add31fc776fc81faf65eb27f3346438c9b7eaf",
+   "stage": "experiments/08_availability_comparison.py",
+   "stage_code": "a6e9812348999c78",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "breakeven_bands.csv": {
+   "sha256": "b03ed26403f3293956e8a05752bce27f6a4bd629923c76a1be5aed45b226214d",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "calibration_metrics.csv": {
+   "sha256": "4f24ebd7c948967c33b9a716549221dbc747642b8a9bc6d2bc9c32a7634ad88e",
+   "stage": "experiments/06_policy_simulation.py",
+   "stage_code": "85979a2a292e362a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "calibration_spw.csv": {
+   "sha256": "ec69dc73491d4589c52c0fbe82cba6705e329d4ad243bf6d3f57ec0518f43d4f",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "calibration_weekly.csv": {
+   "sha256": "f06cbe930e3e415a8359a78b19802cf465465337a555db92e762650ab45decdd",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "compliance_tiers.csv": {
+   "sha256": "525ac089e0a7e7bf5491ccb3682ae7a55911bf9e2e0d9ff929f0f0ebf85f4976",
+   "stage": "experiments/05_stability_and_ablation.py",
+   "stage_code": "566bc50622af20d3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "csi_train_vs_oot_monitor.csv": {
+   "sha256": "9875630a53a9980c2a89d6face7502be088d71352fb71ff066b5b0e1ae00a943",
+   "stage": "experiments/05_stability_and_ablation.py",
+   "stage_code": "566bc50622af20d3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "drift_d1_quadrant.csv": {
+   "sha256": "25191042112950c239b1753b4388e92c13f9e0e3b9c8ef8651566cd7fb278bf8",
+   "stage": "experiments/05_stability_and_ablation.py",
+   "stage_code": "566bc50622af20d3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "drift_decomposition.csv": {
+   "sha256": "b38eb8700295f01f6fb74184ed0f36446e0dc49071e91b8b1f9a1c7a2ebe968b",
+   "stage": "experiments/12_drift_factorial.py",
+   "stage_code": "5fbd043b1f0c4bd2",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "drift_factorial_v2.csv": {
+   "sha256": "c5723b4ccded38baf8b6b32976bf128b19480fa9484942db81659297d9f0799c",
+   "stage": "experiments/12_drift_factorial.py",
+   "stage_code": "5fbd043b1f0c4bd2",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "drift_governance_comparison.csv": {
+   "sha256": "017487072f0ee2f5fc2bc49b4f0b36d86dc471a143f743e22caa68c14bc82cee",
+   "stage": "experiments/05_stability_and_ablation.py",
+   "stage_code": "566bc50622af20d3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "drift_segment_outcomes.csv": {
+   "sha256": "306e328252b8610114814619ae4b5690fdb3bd8abbc5e343c22e93e5e75381ef",
+   "stage": "experiments/12_drift_factorial.py",
+   "stage_code": "5fbd043b1f0c4bd2",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "drift_segments.csv": {
+   "sha256": "964ac56bbb3200102215d5364600a95cadaf16c134039903c158cf046c6e4c4c",
+   "stage": "experiments/12_drift_factorial.py",
+   "stage_code": "5fbd043b1f0c4bd2",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "drift_train_vs_valid.csv": {
+   "sha256": "4de470d39cd93569169c71da76fb5f4c6756e41bcdcc06ad0b4b09eea832ba7f",
+   "stage": "experiments/05_stability_and_ablation.py",
+   "stage_code": "566bc50622af20d3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "ev_decision.csv": {
+   "sha256": "1922b53bcc957b6082a41d47452e3ef5036b09bbfa2e82594b02381ec2e80a7c",
+   "stage": "experiments/06_policy_simulation.py",
+   "stage_code": "85979a2a292e362a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "fairness_by_sex.csv": {
+   "sha256": "f98ac4de8498b43ecb8dbf20d9a2723fe249be4c82be660cb6b3961e16b0ca5c",
+   "stage": "experiments/05_stability_and_ablation.py",
+   "stage_code": "566bc50622af20d3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "feature_delta_by_split.csv": {
+   "sha256": "e5d200e7bdc1ccec63a726147e61d10195663e587e650e0951d9b5c25bec5d4b",
+   "stage": "experiments/08_availability_comparison.py",
+   "stage_code": "a6e9812348999c78",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "group_calibration.csv": {
+   "sha256": "7c319dc74f5e37a7aee6f96a7728b758f84fd7c6ab89c116b1925fdc434f86b0",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "group_calibration_bins.csv": {
+   "sha256": "0229dcf4c882d7c94eb7f4469294b5ea24fb0eeabe0aaa30dd38295f7b337fd9",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "group_error_rates.csv": {
+   "sha256": "4bfe0601e1552b638ce9e2fede0924374b9b9fe560281f9d2cea3cde71dc3799",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "group_gaps.csv": {
+   "sha256": "ac050832fff0e3d3458ee44dd754ac3636684d1c6dfd375a2ae69ca04478fe54",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "iv_table_v0.csv": {
+   "sha256": "5b72c79a348e9000d60bc70ff54ff6162c2e9a2c0e7a58599bd961681d1daaeb",
+   "stage": "experiments/03_baseline_scorecard.py",
+   "stage_code": "9d554dc6ddf5b6e3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "iv_table_v1.csv": {
+   "sha256": "0c5a442737d1ee514d2e5da862a445c48da7f74401210fb7ee522dcffa391571",
+   "stage": "experiments/03_baseline_scorecard.py",
+   "stage_code": "9d554dc6ddf5b6e3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "lift_champion_oot.csv": {
+   "sha256": "287374a98b89447846196589a7f3b9764f8e26d6e30362794583367fedb9df05",
+   "stage": "experiments/04_gbdt_benchmark.py",
+   "stage_code": "d8986268506e4b32",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "lift_scorecard_v1_oot.csv": {
+   "sha256": "4114da6defe98ac0f46179c3dcbac5fa439faee2f5d9ef9e6c829c8330aa7c00",
+   "stage": "experiments/03_baseline_scorecard.py",
+   "stage_code": "9d554dc6ddf5b6e3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "model_ladder.csv": {
+   "sha256": "4c11f3271c102a461505d4db80001b00524428e5dce3d70c8dcdd70b9055cb84",
+   "stage": "experiments/05_stability_and_ablation.py",
+   "stage_code": "566bc50622af20d3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "optuna_history.csv": {
+   "sha256": "d484a3756d3c91ee6e2d1b6eb60a081d64b1815e565f98ff5f8b13b419cc6a5c",
+   "stage": "experiments/04_gbdt_benchmark.py",
+   "stage_code": "d8986268506e4b32",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "paired_comparisons.csv": {
+   "sha256": "3e73b197782ab3d0e93a142b9203782e73199ee4317a1350741446a02d2e0c71",
+   "stage": "experiments/09_paired_uncertainty.py",
+   "stage_code": "1fca2aa76225b27b",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "paired_weekly.csv": {
+   "sha256": "0281852356e3bcea5383029c77ec7eb6b5a8a4c1c0e94a10b670da44aadd3c65",
+   "stage": "experiments/09_paired_uncertainty.py",
+   "stage_code": "1fca2aa76225b27b",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "policy_economics.csv": {
+   "sha256": "80e355b73644a8ea3b7e56bb92d6291c9f881e4e215f19cd574145d7da7bb439",
+   "stage": "experiments/10_calibration_group_audit.py",
+   "stage_code": "eb04e73f6bf40dec",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "policy_frontier_oot.csv": {
+   "sha256": "7cf2ada68819a7e0ce8ef729b9fc7cbadf1d4e08c7aa15b8780826e7262b6b70",
+   "stage": "experiments/06_policy_simulation.py",
+   "stage_code": "85979a2a292e362a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "policy_frozen_weekly.csv": {
+   "sha256": "abaa3244a3b51961dd395d0bab2b3751148197cfc3d9926468ced43e58eafd53",
+   "stage": "experiments/06_policy_simulation.py",
+   "stage_code": "85979a2a292e362a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "profit_sensitivity.csv": {
+   "sha256": "4665660164b4642cb202598e0a2d478ad354d207da3d52e3fecab33eb5dcc590",
+   "stage": "experiments/06_policy_simulation.py",
+   "stage_code": "85979a2a292e362a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "proxy_audit_features.csv": {
+   "sha256": "9acddfae2a142e87014e7af86165abbeee360cb8f994ea52a0ed78c0fc17fcc6",
+   "stage": "experiments/07_proxy_audit.py",
+   "stage_code": "f9f63706335b2c2b",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "retrain_comparison.csv": {
+   "sha256": "e4faf0adca82eb1f8864c414a7020939801252c0098424b0c242df616b730f07",
+   "stage": "experiments/08_availability_comparison.py",
+   "stage_code": "a6e9812348999c78",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "rolling_folds.csv": {
+   "sha256": "12939b67cd0346cf65427b5586c6353198f19229a02019965012a309a6dbedcd",
+   "stage": "experiments/11_rolling_backtest.py",
+   "stage_code": "d3e59f84c5d5198a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "rolling_metrics.csv": {
+   "sha256": "018f816781226403da5b4379212fd80698aea7bd31bc9e44bcc970b47a0916df",
+   "stage": "experiments/11_rolling_backtest.py",
+   "stage_code": "d3e59f84c5d5198a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "rolling_policy.csv": {
+   "sha256": "34a2fe586c7c13be1715121e90e5e6c6c2b68ce200eecf179a5ad656ce0978b4",
+   "stage": "experiments/11_rolling_backtest.py",
+   "stage_code": "d3e59f84c5d5198a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "rolling_weekly.csv": {
+   "sha256": "6ad1433c31bb25a02e6ed90cf607d66a5fdbcae85593979995a5babf79a0cc61",
+   "stage": "experiments/11_rolling_backtest.py",
+   "stage_code": "d3e59f84c5d5198a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "scorecard_table.csv": {
+   "sha256": "da6d85b9ae1607a3db3721c8f98d1331e42c047deb9c65a860fb8d11af4c82e0",
+   "stage": "experiments/03_baseline_scorecard.py",
+   "stage_code": "9d554dc6ddf5b6e3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "scorecard_table_v0.csv": {
+   "sha256": "2733195f419a727a08ad01ccd7ea6d8404d0d9d4a5e711332b23c96fe1814859",
+   "stage": "experiments/03_baseline_scorecard.py",
+   "stage_code": "9d554dc6ddf5b6e3",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "shap_importance.csv": {
+   "sha256": "0fd6b7c28c34251a52f5329d03fa40bae5d757b9cf492c1ede20f88e44a47d6c",
+   "stage": "experiments/04_gbdt_benchmark.py",
+   "stage_code": "d8986268506e4b32",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "swap_matrix.csv": {
+   "sha256": "336a878a742b1e10d27a790e65a858a0fb6d7bd07e416c3944351392c82b0ebb",
+   "stage": "experiments/06_policy_simulation.py",
+   "stage_code": "85979a2a292e362a",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  },
+  "weekly_bad_rate.csv": {
+   "sha256": "b223d6acc670906c9e94a41201a2fbdf4834601afcd18035b9f8f2d77cfc0e1b",
+   "stage": "experiments/01_data_audit_and_split.py",
+   "stage_code": "fc731dccc293ece9",
+   "run_id": "54a07791e308",
+   "basis": "post_hoc",
+   "commit": "c2d32ad0005f9854df620243be8de0d0ebf7888e"
+  }
+ }
+}

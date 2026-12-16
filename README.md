@@ -14,14 +14,15 @@ flowchart LR
   E --> F["稳定性治理<br/>Gini Stability · PSI/CSI<br/>多窗口向前回放 · 漂移消融矩阵"]
   E --> G["Fair Lending 与代理审计<br/>三档对照 · 性别 DIR · 代理检测"]
   E --> H["概率校准与策略仿真<br/>Platt / Isotonic · 单笔 EV · Swap-in/out"]
+  H --> I["离线评分包与回放<br/>评分卡 · 冠军 · 校准器 · 冻结阈值<br/>批量 / 逐行打分一致"]
 ```
 
 ## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）
 
-1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7843 → 冠军 V3（lgb_tuned）0.8692；OOT Gini Stability 0.5279 → 0.7150；事先指定的主比较 V3 − V1：OOT ΔAUC +0.0849，配对 DeLong 95% 区间 [0.0791, 0.0908]、2 周分块 [0.0770, 0.0950]；向前回放的 4 个开发折中冠军外层 AUC 高于 V1 的有 4 折（DeLong 区间下限 > 0 的 4 折，平均 ΔAUC +0.0662）。
-2. **业务价值**：固定 80% 通过率，坏账率 1.08%（评分卡）→ 0.65%（GBDT）；坏账率持平时通过率 +10.98 个百分点。冠军原始概率 OOT 平均 4.24%、实际 2.14%，Valid 上 Platt 校准后 2.57%，再用于单笔 EV 决策。
-3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7079），模型分 PSI 由基准 0.0494 降至最低 0.0012；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7008 vs 0.6967）；多时间窗口消融（报告第 6 节 H）中满足事先规定可接受范围的组为 D5（ΔAUC +0.0003、Δ模型分 PSI -0.0009、ΔGini Stability +0.0278，稳定性改善落在同数量随机特征集合的波动范围内，证据弱），同数量放回时按重要度挑选相对随机保留的平均 ΔAUC -0.0003（可比较的 3 折中 D3 的 AUC 更高 1 折、更低 2 折）。
-4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后（R0 → R2），XGBoost 的性别 DIR（80% 通过率）0.8766 → 0.9633，OOT AUC 变化 -0.0039；主流程冠军 V3 的 DIR 0.9557；代理检测显示合规特征仍能以 AUC 0.8168 还原性别，但冠军模型分对性别的 AUC 仅 0.5364。
+1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7843 → 冠军 V3（lgb_tuned）0.8688；OOT Gini Stability 0.5279 → 0.7152；事先指定的主比较 V3 − V1：OOT ΔAUC +0.0846，配对 DeLong 95% 区间 [0.0787, 0.0905]、2 周分块 [0.0763, 0.0948]；向前回放的 4 个开发折中冠军外层 AUC 高于 V1 的有 4 折（DeLong 区间下限 > 0 的 4 折，平均 ΔAUC +0.0688）。
+2. **业务价值**：固定 80% 通过率，坏账率 1.08%（评分卡）→ 0.65%（GBDT）；冻结阈值（只在 Valid 拟合、逐笔执行）下通过率 78.68% → 90.17%、坏账率 1.06% → 1.03%，批准客群违约笔数 +163；事后等坏账率曲线上通过率 +11.02 个百分点，需要事先知道 OOT 标签，只作描述。冠军原始概率 OOT 平均 5.52%、实际 2.14%，Valid 上 Platt 校准后 2.56%，再用于单笔 EV 决策。
+3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7067），模型分 PSI 由基准 0.0385 降至最低 0.0015；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7027 vs 0.6977）；多时间窗口消融（报告第 6 节 H）中满足事先规定可接受范围的组为 D5（ΔAUC -0.0004、Δ模型分 PSI -0.0092、ΔGini Stability +0.0286，稳定性改善落在同数量随机特征集合的波动范围内，证据弱），同数量放回时按重要度挑选相对随机保留的 ΔAUC -0.0001（4 折平均，含特征集合相同的 A 折）、-0.0001（可比较的 3 折平均），可比较的 3 折中 D3 的 AUC 更高 1 折、更低 2 折。
+4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后（R0 → R2），XGBoost 的性别 DIR（80% 通过率）0.8756 → 0.9598，OOT AUC 变化 -0.0042；主流程冠军 V3 的 DIR 0.9552；代理检测显示合规特征仍能以 AUC 0.8166 还原性别，但冠军模型分对性别的 AUC 仅 0.5357。
 
 | OOT 逐周 Gini | 冠军 SHAP | Swap-in / Swap-out |
 |---|---|---|
@@ -74,6 +75,7 @@ bash scripts/run_all.sh --full
 | `10_calibration_group_audit.py` | 分群校准、三种策略下的分组误拒率与风险拦截率、盈亏平衡点附近分段、单位经济、`scale_pos_weight` 对照（分组列只用于事后审计） | `calibration_audit.json`、`group_calibration.csv`、`group_error_rates.csv`、`breakeven_bands.csv`、`policy_economics.csv`、`calibration_group_audit.png` |
 | `11_rolling_backtest.py` | 多时间窗口向前回放：每折分开训练、选模（早停 / 调参 / 冠军）、校准与策略拟合窗口，外层只做评估；假设性标签延迟 0 / 4 / 8 / 12 周；原三段切分上逐值复现主流程 | `rolling_folds.csv`、`rolling_metrics.csv`、`rolling_policy.csv`、`rolling_weekly.csv`、`rolling_summary.json`、`rolling_backtest.png` |
 | `12_drift_factorial.py` | 新版漂移消融矩阵 D0–D5（同参数、同折、同特征预算，随机保留对照）与覆盖 / 已观测取值 / 客群内漂移拆解 | `drift_factorial_v2.csv`、`drift_factorial_summary.json`、`drift_decomposition.csv`、`drift_segments.csv`、`drift_segment_outcomes.csv`、`drift_factorial_v2.png` |
+| `13_scoring_replay.py` | 离线评分包与端到端评分回放：导出前逐值核对 03 / 04 / 06，只从包目录加载后比较训练流水线 / 批量 / 逐行单独打分，重放 OOT 全部冻结阈值决策，检查未见类别、缺失、缺列与类型错误，并演示批次内秩平均依赖批次构成（评分包只存本地，不入库） | `scoring_replay.json` |
 | `scripts/derive_report_supplement.py` | 由已落盘产物派生报告补充统计（不训练模型） | `report_supplement.json` |
 | `scripts/build_report.py` | 生成复盘报告与本 README 的结论区块，并自检未渲染占位符 | `reports/risk_modeling_report.md` |
 
@@ -91,6 +93,11 @@ bash scripts/run_all.sh --full
 - 从零运行只需版本化代码与原始数据：合规研究基准 R0/R1/R3 由 `build_references.py` 在流水线中自动重建，按原始文件、切分、规则、代码、参数、环境的内容哈希判定是否复用缓存，加载时校验预测哈希、ID、标签与切分；`tests/test_clean_run.py` 在隔离目录中用合成数据跑通整条 smoke 流水线。
 - 客户级预测与模型只保存在本地 `data/processed/`，不入库；仓库只含代码、聚合结果与图表。
 - 历史结果保存在 `artifacts/history/` 与 `reports/history/`（提交 `ba6b117`，引入可用性规则之前），当前流水线不读取它们。
+- **离线评分包**：`13_scoring_replay.py` 把评分卡的分箱与系数、冠军模型与编码字典、Platt 参数、冻结阈值和内容哈希导出到本地 `data/processed/scoring_package/`，之后只从这个目录加载、逐行独立打分（不用批次内排名），与训练流水线、逐行单独打分、打乱批次的结果逐值核对。阈值与校准参数放在单独的交付清单中，加载时先核对交付清单摘要（登记在 `artifacts/scoring_replay.json`）、包版本与每个模型文件的 SHA-256，篡改评分卡、树模型、编码字典、阈值或校准参数都会在打分前被拒绝；批次内秩平均（V4_rank_avg）依赖批次构成，不放进评分包。评分包从特征表的一行开始，不重放原始多表 SQL。
+- **报告两层溯源**：第一层检查报告中的每个数字都能在产物中找到；第二层（`src/reporting/`）给结论摘要、核心表格、README 结论区块与模型说明书中的关键数字登记来源文件与键、模型、切分、策略、单位和小数位，门禁从产物重新取值后到指定行列或标签处核对，并要求被引用产物属于同一次运行。门禁还会对真实报告注入“互换模型”“Valid 值填入 OOT 列”“相对变化写成百分点”三类错误，确认第二层都能检出（第一层发现不了）。逐项结果写入 `reports/report_provenance.json`。每个产物还在生成时记录配置、可用性规则、原始数据内容、共享代码与阶段脚本的摘要，门禁把这些已记录的清单与当前输入比对：改了配置或代码却没有重跑，门禁失败。
+- **CSV 产物的摘要清单**：每个 CSV 的 SHA-256、所属阶段与运行编号登记在 `artifacts/manifest/outputs.json`。门禁只读这份清单：文件缺失、没有登记或内容不同都会失败；配对统计（09）与向前回放（11）的 CSV 还要和同阶段 JSON 逐项核对。`run_all.sh` 通过 `scripts/run_stage.py` 在每个阶段成功结束后登记；当前正式产物早于这一机制，由 `scripts/register_outputs.py` 从已复核的提交 `c2d32ad` 中读取文件内容做事后登记，清单中标为 `post_hoc`。
+- **模型说明书**：[reports/model_card.md](reports/model_card.md) 由产物生成，说明用途与边界、数据、输入、性能与不确定性、校准与阈值、公平性审计、稳定性与已知局限。
+- **运行失败时**：`preflight.py` 报缺依赖、原始表或字段时按提示补齐；报“过期产物”时按提示重跑生成它的上游阶段；`verify_traceability.py` 不通过时不应发布报告——第一层失败通常是报告改动后引用了产物中没有的值，第二层失败说明某个关键位置的数字与登记的模型、切分或单位不符；报 CSV “没有登记摘要”或“内容与登记的摘要不一致”时，用 `python scripts/run_stage.py <阶段名> --full` 重跑所属阶段（直接运行 `experiments/*.py` 不会登记）。全量运行中向前回放（11）耗时最长，各阶段耗时见报告“运行环境”一节；系统休眠会暂停运行。
 
 ## 关键工程设计与业务取舍
 

@@ -1,0 +1,4503 @@
+{
+ "run_id": "54a07791e308",
+ "run_meta": {
+  "data_source": "kaggle",
+  "dataset": "home_credit_2024",
+  "mode": "full",
+  "seed": 42
+ },
+ "inputs_sha256_16": {
+  "ablation_summary.json": "89a643cfcd3d2855",
+  "data_audit.json": "592bca365a9b7916",
+  "drift_factorial_summary.json": "d6070a0310ae8c57",
+  "policy_summary.json": "bc50d3a3bbe41f76",
+  "rolling_metrics.csv": "018f816781226403",
+  "rolling_policy.csv": "34a2fe586c7c13be",
+  "uncertainty_summary.json": "11ec5da81ececd25"
+ },
+ "lineage_current": {
+  "config": "c5eafa11e099f3b2",
+  "availability_rules": "03ff086f3286590e",
+  "raw_data": "2022250dd296df1c",
+  "shared_code": "77f154a2c8cacecc"
+ },
+ "n_artifacts_checked": 17,
+ "n_claims": 160,
+ "n_failed": 0,
+ "claims": [
+  {
+   "metric_id": "summary.V1.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- OOT（WEEK_NUM ≥ 77）上",
+    "after": "LR 评分卡 V1：",
+    "label": "AUC "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7842533070649939,
+   "rendered": "0.7843",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.V1.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- OOT（WEEK_NUM ≥ 77）上",
+    "after": "LR 评分卡 V1：",
+    "label": "KS "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.43327650030147663,
+   "rendered": "0.4333",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.V1.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- OOT（WEEK_NUM ≥ 77）上",
+    "after": "LR 评分卡 V1：",
+    "label": "Gini Stability "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5279302769678392,
+   "rendered": "0.5279",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.V3.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- OOT（WEEK_NUM ≥ 77）上",
+    "after": "单模型中 Valid Gini Stability 最高（OOT 不参与选择））：",
+    "label": "AUC "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8688296906500428,
+   "rendered": "0.8688",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.V3.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- OOT（WEEK_NUM ≥ 77）上",
+    "after": "单模型中 Valid Gini Stability 最高（OOT 不参与选择））：",
+    "label": "KS "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5813407765169982,
+   "rendered": "0.5813",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.V3.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- OOT（WEEK_NUM ≥ 77）上",
+    "after": "单模型中 Valid Gini Stability 最高（OOT 不参与选择））：",
+    "label": "Gini Stability "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7152068124780395,
+   "rendered": "0.7152",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.V3.oot_slope_a",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- OOT（WEEK_NUM ≥ 77）上",
+    "after": "单模型中 Valid Gini Stability 最高（OOT 不参与选择））：",
+    "label": "逐周 Gini 斜率 "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_slope_a",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0030283131853563556,
+   "rendered": "+0.0030",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.primary.delong_delta",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 主比较 ",
+    "after": null,
+    "label": "OOT ΔAUC "
+   },
+   "source_file": "uncertainty_summary.json",
+   "source_key": "families.models.comparisons[0].delong.delta",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.08457638358504882,
+   "rendered": "+0.0846",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.primary.delong_ci_low",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 主比较 ",
+    "after": null,
+    "label": "DeLong 95% 区间 ["
+   },
+   "source_file": "uncertainty_summary.json",
+   "source_key": "families.models.comparisons[0].delong.ci_low",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.07866556656581453,
+   "rendered": "0.0787",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.primary.delong_ci_high",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 主比较 ",
+    "after": "DeLong 95% 区间 [",
+    "label": ", "
+   },
+   "source_file": "uncertainty_summary.json",
+   "source_key": "families.models.comparisons[0].delong.ci_high",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.09048720060428311,
+   "rendered": "0.0905",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota70%.base_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 70%",
+    "after": "坏账率 ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].same_approval.base_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 0.00849287333255691,
+   "rendered": "0.85%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota70%.challenger_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 70%",
+    "after": "→ ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].same_approval.challenger_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 0.004246436666278455,
+   "rendered": "0.42%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota70%.abs_change",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 70%",
+    "after": "（冠军）（",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].same_approval.abs_change",
+   "unit": "pp",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": -0.004246436666278455,
+   "rendered": "-0.42pp",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota80%.base_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 80%",
+    "after": "坏账率 ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].same_approval.base_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 0.010833352930570906,
+   "rendered": "1.08%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota80%.challenger_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 80%",
+    "after": "→ ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].same_approval.challenger_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 0.0065297995594540996,
+   "rendered": "0.65%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota80%.abs_change",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 80%",
+    "after": "（冠军）（",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].same_approval.abs_change",
+   "unit": "pp",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": -0.0043035533711168064,
+   "rendered": "-0.43pp",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota85%.base_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 85%",
+    "after": "坏账率 ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].same_approval.base_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 0.012298770860692627,
+   "rendered": "1.23%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota85%.challenger_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 85%",
+    "after": "→ ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].same_approval.challenger_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 0.008167210163639315,
+   "rendered": "0.82%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.quota85%.abs_change",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径一（固定配额，OOT 内部排名）：通过率固定 85%",
+    "after": "（冠军）（",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].same_approval.abs_change",
+   "unit": "pp",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": -0.004131560697053312,
+   "rendered": "-0.41pp",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.frozen.V1.approval_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径二（冻结阈值",
+    "after": "评分卡通过率 ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.lr.approval_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.7867691786706468,
+   "rendered": "78.68%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.frozen.V1.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径二（冻结阈值",
+    "after": "评分卡通过率 ",
+    "label": "坏账率 "
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.lr.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.01055324847161224,
+   "rendered": "1.06%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.frozen.V3.approval_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径二（冻结阈值",
+    "after": "冠军通过率 ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.gbdt.approval_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.9017189155969171,
+   "rendered": "90.17%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.frozen.V3.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径二（冻结阈值",
+    "after": "冠军通过率 ",
+    "label": "坏账率 "
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.gbdt.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.010341542120746372,
+   "rendered": "1.03%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.frozen.delta.approval_rate_pp",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径二（冻结阈值",
+    "after": "（通过率 ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.delta.approval_rate_pp",
+   "unit": "pp_cn",
+   "decimals": 2,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 11.494973692627031,
+   "rendered": "+11.49 个百分点",
+   "status": "ok"
+  },
+  {
+   "metric_id": "summary.frozen.delta.bads",
+   "doc": "report",
+   "locator": {
+    "kind": "text",
+    "anchor": "- 策略口径二（冻结阈值",
+    "after": "违约笔数 ",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.delta.bads",
+   "unit": "signed_count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 163.0,
+   "rendered": "+163",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V1.oot_approved",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "评分卡 V1",
+    "col": "OOT 批准数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.lr.approved",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 125459.0,
+   "rendered": "125,459",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V1.oot_approval_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "评分卡 V1",
+    "col": "通过率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.lr.approval_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.7867691786706468,
+   "rendered": "78.68%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V1.oot_bads",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "评分卡 V1",
+    "col": "批准客群违约笔数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.lr.bads",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 1324.0,
+   "rendered": "1,324",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V1.oot_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "评分卡 V1",
+    "col": "坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.lr.bad_rate",
+   "unit": "percent",
+   "decimals": 4,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.01055324847161224,
+   "rendered": "1.0553%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V3.oot_approved",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "冠军",
+    "col": "OOT 批准数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.gbdt.approved",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 143789.0,
+   "rendered": "143,789",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V3.oot_approval_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "冠军",
+    "col": "通过率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.gbdt.approval_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.9017189155969171,
+   "rendered": "90.17%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V3.oot_bads",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "冠军",
+    "col": "批准客群违约笔数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.gbdt.bads",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 1487.0,
+   "rendered": "1,487",
+   "status": "ok"
+  },
+  {
+   "metric_id": "frozen_table.V3.oot_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "模型",
+     "OOT 批准数",
+     "批准客群违约笔数",
+     "批准金额"
+    ],
+    "header_exact": null,
+    "row": "冠军",
+    "col": "坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "frozen_threshold.oot_overall.gbdt.bad_rate",
+   "unit": "percent",
+   "decimals": 4,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "frozen",
+   "run_id": "54a07791e308",
+   "value": 0.010341542120746372,
+   "rendered": "1.0342%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "split_table.train.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "切分",
+     "周次",
+     "样本数",
+     "违约率"
+    ],
+    "row": "train",
+    "col": "样本数",
+    "label": null
+   },
+   "source_file": "data_audit.json",
+   "source_key": "splits.train.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": null,
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 1282082.0,
+   "rendered": "1,282,082",
+   "status": "ok"
+  },
+  {
+   "metric_id": "split_table.train.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "切分",
+     "周次",
+     "样本数",
+     "违约率"
+    ],
+    "row": "train",
+    "col": "违约率",
+    "label": null
+   },
+   "source_file": "data_audit.json",
+   "source_key": "splits.train.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": null,
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.033167925296509894,
+   "rendered": "3.32%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "split_table.valid.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "切分",
+     "周次",
+     "样本数",
+     "违约率"
+    ],
+    "row": "valid",
+    "col": "样本数",
+    "label": null
+   },
+   "source_file": "data_audit.json",
+   "source_key": "splits.valid.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": null,
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 85116.0,
+   "rendered": "85,116",
+   "status": "ok"
+  },
+  {
+   "metric_id": "split_table.valid.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "切分",
+     "周次",
+     "样本数",
+     "违约率"
+    ],
+    "row": "valid",
+    "col": "违约率",
+    "label": null
+   },
+   "source_file": "data_audit.json",
+   "source_key": "splits.valid.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": null,
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.024178767799238686,
+   "rendered": "2.42%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "split_table.oot.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "切分",
+     "周次",
+     "样本数",
+     "违约率"
+    ],
+    "row": "oot",
+    "col": "样本数",
+    "label": null
+   },
+   "source_file": "data_audit.json",
+   "source_key": "splits.oot.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": null,
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 159461.0,
+   "rendered": "159,461",
+   "status": "ok"
+  },
+  {
+   "metric_id": "split_table.oot.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "切分",
+     "周次",
+     "样本数",
+     "违约率"
+    ],
+    "row": "oot",
+    "col": "违约率",
+    "label": null
+   },
+   "source_file": "data_audit.json",
+   "source_key": "splits.oot.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": null,
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.02139708141802698,
+   "rendered": "2.14%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V0.train_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V0",
+    "col": "Train AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V0].train_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V0",
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7395031054566709,
+   "rendered": "0.7395",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V0.valid_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V0",
+    "col": "Valid AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V0].valid_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V0",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7514135391379766,
+   "rendered": "0.7514",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V0.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V0",
+    "col": "OOT AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V0].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V0",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7632370384427827,
+   "rendered": "0.7632",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V0.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V0",
+    "col": "OOT KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V0].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V0",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.4042946215296234,
+   "rendered": "0.4043",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V0.valid_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V0",
+    "col": "Valid Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V0].valid_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V0",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.4700347123879554,
+   "rendered": "0.4700",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V0.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V0",
+    "col": "OOT Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V0].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V0",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.4910574192955891,
+   "rendered": "0.4911",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V1.train_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V1",
+    "col": "Train AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].train_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7538986051169876,
+   "rendered": "0.7539",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V1.valid_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V1",
+    "col": "Valid AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].valid_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7736021359762159,
+   "rendered": "0.7736",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V1.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V1",
+    "col": "OOT AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7842533070649939,
+   "rendered": "0.7843",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V1.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V1",
+    "col": "OOT KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.43327650030147663,
+   "rendered": "0.4333",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V1.valid_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V1",
+    "col": "Valid Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].valid_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5086479511135461,
+   "rendered": "0.5086",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V1.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V1",
+    "col": "OOT Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5279302769678392,
+   "rendered": "0.5279",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V2.train_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V2",
+    "col": "Train AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V2].train_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.9167588882481928,
+   "rendered": "0.9168",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V2.valid_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V2",
+    "col": "Valid AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V2].valid_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8540035928854709,
+   "rendered": "0.8540",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V2.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V2",
+    "col": "OOT AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V2].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8648384987019401,
+   "rendered": "0.8648",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V2.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V2",
+    "col": "OOT KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V2].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5762846610756983,
+   "rendered": "0.5763",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V2.valid_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V2",
+    "col": "Valid Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V2].valid_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.6748103741092373,
+   "rendered": "0.6748",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V2.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V2",
+    "col": "OOT Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V2].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7066724439877475,
+   "rendered": "0.7067",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V3.train_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V3",
+    "col": "Train AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].train_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8951419977559951,
+   "rendered": "0.8951",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V3.valid_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V3",
+    "col": "Valid AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].valid_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.858169970843141,
+   "rendered": "0.8582",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V3.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V3",
+    "col": "OOT AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8688296906500428,
+   "rendered": "0.8688",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V3.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V3",
+    "col": "OOT KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5813407765169982,
+   "rendered": "0.5813",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V3.valid_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V3",
+    "col": "Valid Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].valid_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.6844216620874221,
+   "rendered": "0.6844",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V3.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V3",
+    "col": "OOT Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7152068124780395,
+   "rendered": "0.7152",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_xgb.train_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_xgb",
+    "col": "Train AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_xgb].train_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_xgb",
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8937509491222666,
+   "rendered": "0.8938",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_xgb.valid_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_xgb",
+    "col": "Valid AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_xgb].valid_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_xgb",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8563050394304531,
+   "rendered": "0.8563",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_xgb.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_xgb",
+    "col": "OOT AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_xgb].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_xgb",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8678671056045559,
+   "rendered": "0.8679",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_xgb.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_xgb",
+    "col": "OOT KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_xgb].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_xgb",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5817646427632972,
+   "rendered": "0.5818",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_xgb.valid_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_xgb",
+    "col": "Valid Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_xgb].valid_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_xgb",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.6802568520672572,
+   "rendered": "0.6803",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_xgb.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_xgb",
+    "col": "OOT Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_xgb].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_xgb",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7136307902478121,
+   "rendered": "0.7136",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_cat.train_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_cat",
+    "col": "Train AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_cat].train_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_cat",
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8708166190745418,
+   "rendered": "0.8708",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_cat.valid_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_cat",
+    "col": "Valid AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_cat].valid_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_cat",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.855414733427934,
+   "rendered": "0.8554",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_cat.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_cat",
+    "col": "OOT AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_cat].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_cat",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8666658717089021,
+   "rendered": "0.8667",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_cat.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_cat",
+    "col": "OOT KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_cat].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_cat",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5801441422076543,
+   "rendered": "0.5801",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_cat.valid_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_cat",
+    "col": "Valid Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_cat].valid_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_cat",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.6789964979924856,
+   "rendered": "0.6790",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_cat.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_cat",
+    "col": "OOT Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_cat].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_cat",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7106999498139743,
+   "rendered": "0.7107",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_rank_avg.train_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_rank_avg",
+    "col": "Train AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_rank_avg].train_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_rank_avg",
+   "split": "train",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8887573448212239,
+   "rendered": "0.8888",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_rank_avg.valid_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_rank_avg",
+    "col": "Valid AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_rank_avg].valid_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_rank_avg",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.859135437713611,
+   "rendered": "0.8591",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_rank_avg.oot_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_rank_avg",
+    "col": "OOT AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_rank_avg].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_rank_avg",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8707977548414412,
+   "rendered": "0.8708",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_rank_avg.oot_ks",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_rank_avg",
+    "col": "OOT KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_rank_avg].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_rank_avg",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5863173298205842,
+   "rendered": "0.5863",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_rank_avg.valid_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_rank_avg",
+    "col": "Valid Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_rank_avg].valid_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_rank_avg",
+   "split": "valid",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.6869801050994673,
+   "rendered": "0.6870",
+   "status": "ok"
+  },
+  {
+   "metric_id": "ladder.V4_rank_avg.oot_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "版本",
+     "Train AUC",
+     "Valid AUC",
+     "OOT AUC",
+     "OOT Stability"
+    ],
+    "header_exact": null,
+    "row": "V4_rank_avg",
+    "col": "OOT Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V4_rank_avg].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V4_rank_avg",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7193815803963222,
+   "rendered": "0.7194",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.matrix.swap_in.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "Swap-in 人数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].matrix.swap_in.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 14778.0,
+   "rendered": "14,778",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.matrix.swap_in.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "Swap-in 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].matrix.swap_in.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 0.0076465015563675735,
+   "rendered": "0.76%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.matrix.swap_out.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "Swap-out 人数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].matrix.swap_out.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 14778.0,
+   "rendered": "14,778",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.matrix.swap_out.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "Swap-out 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].matrix.swap_out.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 0.03972120719989173,
+   "rendered": "3.97%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.same_approval.base_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "LR 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].same_approval.base_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 0.00849287333255691,
+   "rendered": "0.85%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.same_approval.challenger_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "GBDT 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].same_approval.challenger_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_70%",
+   "run_id": "54a07791e308",
+   "value": 0.004246436666278455,
+   "rendered": "0.42%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.same_bad_rate.abs_change",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "同坏账率通过率提升",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].same_bad_rate.abs_change",
+   "unit": "pp",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "posthoc_same_bad_rate_70%",
+   "run_id": "54a07791e308",
+   "value": 0.15948100162422163,
+   "rendered": "+15.95pp",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.70%.same_bad_rate.rel_change",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "70%",
+    "col": "同坏账率通过率提升",
+    "label": "相对 "
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.7].same_bad_rate.rel_change",
+   "unit": "relative_percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "posthoc_same_bad_rate_70%",
+   "run_id": "54a07791e308",
+   "value": 0.2278293900002688,
+   "rendered": "22.78%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.matrix.swap_in.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "Swap-in 人数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].matrix.swap_in.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 12101.0,
+   "rendered": "12,101",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.matrix.swap_in.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "Swap-in 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].matrix.swap_in.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 0.014626890339641352,
+   "rendered": "1.46%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.matrix.swap_out.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "Swap-out 人数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].matrix.swap_out.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 12101.0,
+   "rendered": "12,101",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.matrix.swap_out.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "Swap-out 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].matrix.swap_out.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 0.05999504173208826,
+   "rendered": "6.00%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.same_approval.base_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "LR 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].same_approval.base_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 0.010833352930570906,
+   "rendered": "1.08%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.same_approval.challenger_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "GBDT 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].same_approval.challenger_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_80%",
+   "run_id": "54a07791e308",
+   "value": 0.0065297995594540996,
+   "rendered": "0.65%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.same_bad_rate.abs_change",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "同坏账率通过率提升",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].same_bad_rate.abs_change",
+   "unit": "pp",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "posthoc_same_bad_rate_80%",
+   "run_id": "54a07791e308",
+   "value": 0.11022130803143082,
+   "rendered": "+11.02pp",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.80%.same_bad_rate.rel_change",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "80%",
+    "col": "同坏账率通过率提升",
+    "label": "相对 "
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.8].same_bad_rate.rel_change",
+   "unit": "relative_percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "posthoc_same_bad_rate_80%",
+   "run_id": "54a07791e308",
+   "value": 0.1377764190359726,
+   "rendered": "13.78%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.matrix.swap_in.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "Swap-in 人数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].matrix.swap_in.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 10250.0,
+   "rendered": "10,250",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.matrix.swap_in.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "Swap-in 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].matrix.swap_in.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 0.020390243902439025,
+   "rendered": "2.04%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.matrix.swap_out.n",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "Swap-out 人数",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].matrix.swap_out.n",
+   "unit": "count",
+   "decimals": 0,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 10250.0,
+   "rendered": "10,250",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.matrix.swap_out.bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "Swap-out 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].matrix.swap_out.bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 0.07502439024390244,
+   "rendered": "7.50%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.same_approval.base_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "LR 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].same_approval.base_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V1",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 0.012298770860692627,
+   "rendered": "1.23%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.same_approval.challenger_bad_rate",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "GBDT 坏账率",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].same_approval.challenger_bad_rate",
+   "unit": "percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3",
+   "split": "oot",
+   "policy": "quota_85%",
+   "run_id": "54a07791e308",
+   "value": 0.008167210163639315,
+   "rendered": "0.82%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.same_bad_rate.abs_change",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "同坏账率通过率提升",
+    "label": null
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].same_bad_rate.abs_change",
+   "unit": "pp",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "posthoc_same_bad_rate_85%",
+   "run_id": "54a07791e308",
+   "value": 0.08546917428085865,
+   "rendered": "+8.55pp",
+   "status": "ok"
+  },
+  {
+   "metric_id": "swap_table.85%.same_bad_rate.rel_change",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "通过率",
+     "Swap-in 人数",
+     "同坏账率通过率提升"
+    ],
+    "header_exact": null,
+    "row": "85%",
+    "col": "同坏账率通过率提升",
+    "label": "相对 "
+   },
+   "source_file": "policy_summary.json",
+   "source_key": "swap[approval_rate=0.85].same_bad_rate.rel_change",
+   "unit": "relative_percent",
+   "decimals": 2,
+   "transform": "x100",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": "posthoc_same_bad_rate_85%",
+   "run_id": "54a07791e308",
+   "value": 0.10055185846453499,
+   "rendered": "10.06%",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.A.V1.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "A",
+    "col": "V1 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=A&lag_weeks=0&model=V1#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "outer_A",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7616536541369188,
+   "rendered": "0.7617",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.A.V2.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "A",
+    "col": "V2 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=A&lag_weeks=0&model=V2#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "outer_A",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8179794589204313,
+   "rendered": "0.8180",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.A.V3.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "A",
+    "col": "V3 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=A&lag_weeks=0&model=V3#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "outer_A",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8274747547009239,
+   "rendered": "0.8275",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.A.delong_delta_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "A",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": null
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=A&lag_weeks=0#delong_delta_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_A",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0658211005640052,
+   "rendered": "+0.0658",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.A.delong_ci_low",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "A",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": "["
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=A&lag_weeks=0#delong_ci_low",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_A",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0617883668636973,
+   "rendered": "0.0618",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.A.delong_ci_high",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "A",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": ", "
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=A&lag_weeks=0#delong_ci_high",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_A",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0698538342643131,
+   "rendered": "0.0699",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.B.V1.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "B",
+    "col": "V1 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=B&lag_weeks=0&model=V1#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "outer_B",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7582220368024731,
+   "rendered": "0.7582",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.B.V2.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "B",
+    "col": "V2 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=B&lag_weeks=0&model=V2#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "outer_B",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8183055907238912,
+   "rendered": "0.8183",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.B.V3.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "B",
+    "col": "V3 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=B&lag_weeks=0&model=V3#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "outer_B",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8268964615059643,
+   "rendered": "0.8269",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.B.delong_delta_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "B",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": null
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=B&lag_weeks=0#delong_delta_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_B",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0686744247034911,
+   "rendered": "+0.0687",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.B.delong_ci_low",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "B",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": "["
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=B&lag_weeks=0#delong_ci_low",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_B",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0643762783398718,
+   "rendered": "0.0644",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.B.delong_ci_high",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "B",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": ", "
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=B&lag_weeks=0#delong_ci_high",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_B",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0729725710671104,
+   "rendered": "0.0730",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.C.V1.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "C",
+    "col": "V1 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=C&lag_weeks=0&model=V1#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "outer_C",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7590978846860625,
+   "rendered": "0.7591",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.C.V2.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "C",
+    "col": "V2 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=C&lag_weeks=0&model=V2#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "outer_C",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8249180313321933,
+   "rendered": "0.8249",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.C.V3.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "C",
+    "col": "V3 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=C&lag_weeks=0&model=V3#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "outer_C",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8351851419195236,
+   "rendered": "0.8352",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.C.delong_delta_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "C",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": null
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=C&lag_weeks=0#delong_delta_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_C",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0760872572334612,
+   "rendered": "+0.0761",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.C.delong_ci_low",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "C",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": "["
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=C&lag_weeks=0#delong_ci_low",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_C",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0693249120718343,
+   "rendered": "0.0693",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.C.delong_ci_high",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "C",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": ", "
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=C&lag_weeks=0#delong_ci_high",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_C",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.082849602395088,
+   "rendered": "0.0828",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.D.V1.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "D",
+    "col": "V1 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=D&lag_weeks=0&model=V1#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "outer_D",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7860343248337766,
+   "rendered": "0.7860",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.D.V2.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "D",
+    "col": "V2 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=D&lag_weeks=0&model=V2#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V2",
+   "split": "outer_D",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8508507651367938,
+   "rendered": "0.8509",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.D.V3.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "D",
+    "col": "V3 AUC",
+    "label": null
+   },
+   "source_file": "rolling_metrics.csv",
+   "source_key": "fold=D&lag_weeks=0&model=V3#outer_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "outer_D",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.858183731982298,
+   "rendered": "0.8582",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.D.delong_delta_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "D",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": null
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=D&lag_weeks=0#delong_delta_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_D",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0648164403030172,
+   "rendered": "+0.0648",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.D.delong_ci_low",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "D",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": "["
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=D&lag_weeks=0#delong_ci_low",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_D",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0564041573103835,
+   "rendered": "0.0564",
+   "status": "ok"
+  },
+  {
+   "metric_id": "rolling.D.delong_ci_high",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "折",
+     "冠军",
+     "V1 AUC",
+     "V2 AUC",
+     "V3 AUC"
+    ],
+    "header_exact": null,
+    "row": "D",
+    "col": "冠军 − V1 ΔAUC（DeLong 95% 区间）",
+    "label": ", "
+   },
+   "source_file": "rolling_policy.csv",
+   "source_key": "fold=D&lag_weeks=0#delong_ci_high",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "champion-V1",
+   "split": "outer_D",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0732287232956509,
+   "rendered": "0.0732",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D1.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D1",
+    "col": "ΔAUC",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D1.mean_delta.outer_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D1",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.005346911865244719,
+   "rendered": "-0.0053",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D1.outer_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D1",
+    "col": "ΔGini Stability",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D1.mean_delta.outer_stability",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D1",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.005599286718950792,
+   "rendered": "-0.0056",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D1.outer_psi_vs_train",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D1",
+    "col": "Δ模型分 PSI",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D1.mean_delta.outer_psi_vs_train",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D1",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.015734170827247762,
+   "rendered": "-0.0157",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D2.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D2",
+    "col": "ΔAUC",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D2.mean_delta.outer_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D2",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.004844087727078367,
+   "rendered": "-0.0048",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D2.outer_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D2",
+    "col": "ΔGini Stability",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D2.mean_delta.outer_stability",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D2",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.03853190729444527,
+   "rendered": "+0.0385",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D2.outer_psi_vs_train",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D2",
+    "col": "Δ模型分 PSI",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D2.mean_delta.outer_psi_vs_train",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D2",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.007083410941419316,
+   "rendered": "-0.0071",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D3.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D3",
+    "col": "ΔAUC",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D3.mean_delta.outer_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D3",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.004157148553097428,
+   "rendered": "-0.0042",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D3.outer_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D3",
+    "col": "ΔGini Stability",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D3.mean_delta.outer_stability",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D3",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.012611266094168537,
+   "rendered": "+0.0126",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D3.outer_psi_vs_train",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D3",
+    "col": "Δ模型分 PSI",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D3.mean_delta.outer_psi_vs_train",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D3",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.015511444251666822,
+   "rendered": "-0.0155",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D4.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D4",
+    "col": "ΔAUC",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D4.mean_delta.outer_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D4",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.0040984010695096496,
+   "rendered": "-0.0041",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D4.outer_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D4",
+    "col": "ΔGini Stability",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D4.mean_delta.outer_stability",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D4",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.03362685816452174,
+   "rendered": "+0.0336",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D4.outer_psi_vs_train",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D4",
+    "col": "Δ模型分 PSI",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D4.mean_delta.outer_psi_vs_train",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D4",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.01456770374578902,
+   "rendered": "-0.0146",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D5.outer_auc",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D5",
+    "col": "ΔAUC",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D5.mean_delta.outer_auc",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D5",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.0003510720236344911,
+   "rendered": "-0.0004",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D5.outer_stability",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D5",
+    "col": "ΔGini Stability",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D5.mean_delta.outer_stability",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D5",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.028606321716367067,
+   "rendered": "+0.0286",
+   "status": "ok"
+  },
+  {
+   "metric_id": "drift_v2.D5.outer_psi_vs_train",
+   "doc": "report",
+   "locator": {
+    "kind": "table",
+    "header_has": [
+     "组",
+     "特征数（各折）",
+     "ΔAUC",
+     "ΔGini Stability",
+     "Δ模型分 PSI"
+    ],
+    "header_exact": null,
+    "row": "D5",
+    "col": "Δ模型分 PSI",
+    "label": null
+   },
+   "source_file": "drift_factorial_summary.json",
+   "source_key": "decisions.D5.mean_delta.outer_psi_vs_train",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "D5",
+   "split": "outer_dev_mean",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": -0.009150305371799021,
+   "rendered": "-0.0092",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.V0.oot_auc",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": "评分卡 V0 ",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V0].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V0",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7632370384427827,
+   "rendered": "0.7632",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.V1.oot_auc",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": "多表评分卡 V1 ",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7842533070649939,
+   "rendered": "0.7843",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.V3.oot_auc",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": "冠军 V3（",
+    "label": "）"
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8688296906500428,
+   "rendered": "0.8688",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.V1.oot_stability",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": "OOT Gini Stability ",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5279302769678392,
+   "rendered": "0.5279",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.V3.oot_stability",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": "OOT Gini Stability ",
+    "label": "→ "
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7152068124780395,
+   "rendered": "0.7152",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.primary.delong_delta",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": null,
+    "label": "OOT ΔAUC "
+   },
+   "source_file": "uncertainty_summary.json",
+   "source_key": "families.models.comparisons[0].delong.delta",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.08457638358504882,
+   "rendered": "+0.0846",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.primary.delong_ci_low",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": null,
+    "label": "DeLong 95% 区间 ["
+   },
+   "source_file": "uncertainty_summary.json",
+   "source_key": "families.models.comparisons[0].delong.ci_low",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.07866556656581453,
+   "rendered": "0.0787",
+   "status": "ok"
+  },
+  {
+   "metric_id": "readme.primary.delong_ci_high",
+   "doc": "readme",
+   "locator": {
+    "kind": "text",
+    "anchor": "1. **模型演进**",
+    "after": "DeLong 95% 区间 [",
+    "label": ", "
+   },
+   "source_file": "uncertainty_summary.json",
+   "source_key": "families.models.comparisons[0].delong.ci_high",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3-V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.09048720060428311,
+   "rendered": "0.0905",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V1.oot_auc",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "评分卡 V1",
+    "col": "AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7842533070649939,
+   "rendered": "0.7843",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V1.oot_ks",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "评分卡 V1",
+    "col": "KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.43327650030147663,
+   "rendered": "0.4333",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V1.oot_stability",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "评分卡 V1",
+    "col": "Gini Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5279302769678392,
+   "rendered": "0.5279",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V1.oot_slope_a",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "评分卡 V1",
+    "col": "逐周 Gini 斜率",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V1].oot_slope_a",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V1",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0056887316819586795,
+   "rendered": "+0.0057",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V3.oot_auc",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "冠军 V3",
+    "col": "AUC",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_auc",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.8688296906500428,
+   "rendered": "0.8688",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V3.oot_ks",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "冠军 V3",
+    "col": "KS",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_ks",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.5813407765169982,
+   "rendered": "0.5813",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V3.oot_stability",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "冠军 V3",
+    "col": "Gini Stability",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_stability",
+   "unit": "decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.7152068124780395,
+   "rendered": "0.7152",
+   "status": "ok"
+  },
+  {
+   "metric_id": "model_card.V3.oot_slope_a",
+   "doc": "model_card",
+   "locator": {
+    "kind": "table",
+    "header_has": null,
+    "header_exact": [
+     "模型",
+     "AUC",
+     "KS",
+     "Gini Stability",
+     "逐周 Gini 斜率"
+    ],
+    "row": "冠军 V3",
+    "col": "逐周 Gini 斜率",
+    "label": null
+   },
+   "source_file": "ablation_summary.json",
+   "source_key": "C_ladder.rows[version=V3].oot_slope_a",
+   "unit": "signed_decimal",
+   "decimals": 4,
+   "transform": "identity",
+   "model": "V3",
+   "split": "oot",
+   "policy": null,
+   "run_id": "54a07791e308",
+   "value": 0.0030283131853563556,
+   "rendered": "+0.0030",
+   "status": "ok"
+  }
+ ]
+}

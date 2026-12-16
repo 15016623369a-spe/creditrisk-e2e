@@ -3,7 +3,15 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "experiments/05_stability_and_ablation.py",
+      "stage_code": "566bc50622af20d3"
+    }
   },
   "splits": {
     "train": {
@@ -77,9 +85,9 @@
   },
   "champion": "V3",
   "champion_auc": {
-    "train": 0.8997519585734997,
-    "valid": 0.8587842921057822,
-    "oot": 0.869160218537483
+    "train": 0.8951419977559951,
+    "valid": 0.858169970843141,
+    "oot": 0.8688296906500428
   },
   "champion_top5": [
     {
@@ -98,14 +106,14 @@
     {
       "feature": "D2CBA_pmts_dpd_303P_mean",
       "missing_rate": {
-        "train": 0.3833647145814386,
+        "train": 0.38337953422635995,
         "valid": 0.10014568353776024,
         "oot": 0.08873015972557553
       },
       "univariate_auc": {
-        "train": 0.6450381332837141,
-        "valid": 0.6909091632924278,
-        "oot": 0.7003804282339939
+        "train": 0.6449907390550405,
+        "valid": 0.691076213769478,
+        "oot": 0.7003968657919296
       }
     },
     {

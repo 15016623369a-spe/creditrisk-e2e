@@ -42,7 +42,9 @@ class RunContext:
 
     def save(self, obj: dict[str, Any], name: str) -> None:
         """落盘指标，强制附带数据来源与模式标记，防止合成或抽样结果冒充正式结果。"""
-        meta = {"data_source": self.data_source, "mode": self.mode, "dataset": self.dataset, "seed": self.cfg["seed"]}
+        from src.utils.lineage import record                  # 产生该产物时的输入清单（配置、规则、原始数据、代码），供验收比对
+        meta = {"data_source": self.data_source, "mode": self.mode, "dataset": self.dataset, "seed": self.cfg["seed"],
+                "lineage": record(self.raw_dir)}
         save_json({"_meta": meta, **obj}, self.artifacts / name)
 
 

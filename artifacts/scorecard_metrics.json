@@ -3,13 +3,21 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "experiments/03_baseline_scorecard.py",
+      "stage_code": "9d554dc6ddf5b6e3"
+    }
   },
   "V0": {
     "model": "LR scorecard",
     "feature_set": "Depth=0 static",
     "n_input_features": 162,
-    "train_seconds": 34.96531095799946,
+    "train_seconds": 34.63194283399935,
     "selection_log": {
       "n_dropped_high_missing": 7,
       "n_candidates": 155,
@@ -193,7 +201,7 @@
     "model": "LR scorecard",
     "feature_set": "Depth=0 + Depth=1 SQL",
     "n_input_features": 382,
-    "train_seconds": 82.70232145900081,
+    "train_seconds": 85.62280795900006,
     "selection_log": {
       "n_dropped_high_missing": 13,
       "n_candidates": 369,

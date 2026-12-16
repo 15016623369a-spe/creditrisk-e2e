@@ -176,3 +176,11 @@ drift_factorial:
   acceptable: {max_auc_loss: 0.002, max_stability_loss: 0.005}
   decomposition_min_rows: 200        # 拆解时非缺失样本少于此数记为不可估计
   csi_levels: [0.10, 0.25]
+
+# P2 离线评分包与评分回放（13）：评分包只含训练流水线已拟合的对象（评分卡分箱与系数、冠军模型、Platt、冻结阈值），逐行独立打分
+scoring_replay:
+  sample_rows: {smoke: 300, dev: 2000, full: 3000}    # 固定样本：OOT 内按周等量抽样（种子 = seed）
+  single_rows: {smoke: 50, dev: 200, full: 300}       # 其中前若干行逐行单独打分（输入为 JSON 风格的字典）
+  perturbed_rows: 200                                  # 边界样本：类别取未见过的值、部分数值置空，比较评分包与训练对象
+  tolerance: 1.0e-9                                    # 评分包与训练流水线预测的最大允许绝对差
+  rank_avg_quota: 0.8                                  # 演示批次内百分位秩平均依赖批次构成时使用的配额
