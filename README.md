@@ -18,7 +18,7 @@ flowchart LR
 
 ## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）
 
-1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7843 → 冠军 V3（lgb_tuned）0.8692；OOT Gini Stability 0.5279 → 0.7150。
+1. **模型演进**：OOT AUC 评分卡 V0 0.7632 → 多表评分卡 V1 0.7843 → 冠军 V3（lgb_tuned）0.8692；OOT Gini Stability 0.5279 → 0.7150；事先指定的主比较 V3 − V1：OOT ΔAUC +0.0849，配对 DeLong 95% 区间 [0.0791, 0.0908]、2 周分块 [0.0770, 0.0950]。
 2. **业务价值**：固定 80% 通过率，坏账率 1.08%（评分卡）→ 0.65%（GBDT）；坏账率持平时通过率 +10.98 个百分点。冠军原始概率 OOT 平均 4.24%、实际 2.14%，Valid 上 Platt 校准后 2.57%，再用于单笔 EV 决策。
 3. **稳定性治理**：124 个漂移特征中 80 个伴随 Train→Valid 缺失率突变（数据源覆盖切换），漂移以覆盖切换为主；四种方案中 OOT Gini Stability 最高的是基准（全特征）（0.7079），模型分 PSI 由基准 0.0494 降至最低 0.0012；CSI×SHAP 分级治理在 OOT AUC、Gini Stability 与 PSI 三项上全面优于一刀切剔除（0.7008 vs 0.6967）。
 4. **合规与公平**：剔除性别/婚姻/家庭状况并归并残障枚举值后（R0 → R2），XGBoost 的性别 DIR（80% 通过率）0.8766 → 0.9633，OOT AUC 变化 -0.0039；主流程冠军 V3 的 DIR 0.9557；代理检测显示合规特征仍能以 AUC 0.8168 还原性别，但冠军模型分对性别的 AUC 仅 0.5364。
@@ -70,6 +70,8 @@ bash scripts/run_all.sh --full
 | `06_policy_simulation.py` | 三种策略口径（固定配额 / Valid 冻结阈值 / 事后曲线）、Swap-in/out、利润敏感性、概率校准、单笔 EV 决策 | `policy_summary.json`、`policy_thresholds.json`、`policy_frozen_weekly.csv`、`calibration_curve.png` |
 | `07_proxy_audit.py` | 用合规特征预测性别的代理变量检测、收入类型合规审计（审计模型不落盘、不入风控模型） | `proxy_audit.json`、`proxy_audit_features.csv` |
 | `08_availability_comparison.py` | 审批时可用性规则四级别对照（冻结算法参数，只改数据规则） | `availability_audit.csv`、`feature_delta_by_split.csv`、`retrain_comparison.csv` |
+| `09_paired_uncertainty.py` | 模型差异的配对区间：配对 DeLong + 按连续周的移动块自助法（多种块长），逐周胜负、最差周、逐周剔除；主比较事先指定，只对已落盘预测重采样 | `paired_comparisons.csv`、`paired_weekly.csv`、`uncertainty_summary.json`、`paired_auc_intervals.png` |
+| `10_calibration_group_audit.py` | 分群校准、三种策略下的分组误拒率与风险拦截率、盈亏平衡点附近分段、单位经济、`scale_pos_weight` 对照（分组列只用于事后审计） | `calibration_audit.json`、`group_calibration.csv`、`group_error_rates.csv`、`breakeven_bands.csv`、`policy_economics.csv`、`calibration_group_audit.png` |
 | `scripts/derive_report_supplement.py` | 由已落盘产物派生报告补充统计（不训练模型） | `report_supplement.json` |
 | `scripts/build_report.py` | 生成复盘报告与本 README 的结论区块，并自检未渲染占位符 | `reports/risk_modeling_report.md` |
 
@@ -79,7 +81,7 @@ bash scripts/run_all.sh --full
 - **审批时可用性**：`configs/feature_availability.yaml` 为每张表登记事件时间与规则，在原始视图层执行——审批后才创建的历史申请及其子记录整行剔除，结果晚于审批日的状态类字段遮罩（比例特征的分子分母同步排除），审批所在月之后的征信还款期记录剔除或遮罩；无法按行验证的来源单列。规则级别 `old / applprev_rows / full / conservative`，主流程为 `full`，`08` 做四级别对照。
 - **日期**：`sql/00_macros.sql` 的 `norm()` 把所有 `*D` 日期列转为 `date_diff('day', 日期, date_decision)`，列名改为 `*_DAYS`；晚于审批日的值置为缺失并在 `01` 中按列计数（含晚于审批日超过 50 年的哨兵值）。审批时已知的合同计划到期日经业务语义核查登记为白名单，保留为负天数（剩余期限）。
 - **硬拦截**：`case_id`、`WEEK_NUM`、`MONTH`、`date_decision`、未转换的 `*_数字D` 列和 DATE/TIMESTAMP 类型列，一旦进入特征集合，直接 `LeakageError`。
-- **受保护属性**：`configs/config.yaml` 的 `compliance.protected_attributes_dropped`（性别、婚姻/家庭状况）在 02 阶段、构建业务特征与初筛之前剔除，`leakage_guard` 训练前对其及全部聚合/衍生特征做硬拦截（`ComplianceError`）。收入类型中的残障枚举值在原始视图层归并为 `OTHER`，并断言入模数据中不再出现。年龄类特征保留在主流程，仅在对照 E 的 Tier 2 中剔除；性别列只在事后公平性审计中读取。
+- **受保护属性**：`configs/config.yaml` 的 `compliance.protected_attributes_dropped`（性别、婚姻/家庭状况）在 02 阶段、构建业务特征与初筛之前剔除，`leakage_guard` 训练前对其及全部聚合/衍生特征做硬拦截（`ComplianceError`）。收入类型中的残障枚举值在原始视图层归并为 `OTHER`，并断言入模数据中不再出现。年龄类特征保留在主流程，仅在对照 E 的 R3 中剔除；性别列只在事后公平性审计中读取。
 - **拟合边界**：分箱、WOE、IV 筛选、类别编码、初筛全部只用 Train；漂移特征识别只看 Train→Valid；校准器与决策阈值只在 Valid 上拟合。
 
 ## 复现与基准
@@ -96,4 +98,6 @@ bash scripts/run_all.sh --full
 - **分箱为自研**（决策树 + 单调合并），未引入 optbinning。
 - **三种策略口径分开报告**：固定配额（OOT 内部排名）、冻结阈值（只在 Valid 拟合、逐笔执行，执行时不用任何 OOT 标签）、事后等坏账率曲线（用 OOT 标签反查，只作描述）。
 - **概率与决策分离**：GBDT 原始概率不直接用于定价；EV 决策使用在 Valid 上校准后的概率。
+- **模型差异带区间**：主比较（冠军 vs 评分卡 V1）事先指定；ΔAUC 同时给出配对 DeLong 与按连续周的移动块自助法区间，所有模型共用同一批周抽样，策略指标先配对求差再取分位数；探索性对照做 Holm 校正，区间跨零不解读为等效。
+- **分群诊断不回流**：性别列只用于事后审计；分群校准、误拒率（P(拒绝 | 未违约, 组)）与风险拦截率（P(拒绝 | 违约, 组)）只作诊断，不进入模型、校准器或阈值。
 - **`ieee_cis`** 为可选扩展：按交易周次比例切分，没有多表 SQL，报告模板未针对它定制。

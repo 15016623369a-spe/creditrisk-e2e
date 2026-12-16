@@ -21,7 +21,7 @@ import pandas as pd
 
 from src.data.availability import load_rules
 from src.data.dataset import assert_fresh, model_data_from
-from src.features.duckdb_feature_engine import TABLES
+from src.features.duckdb_feature_engine import PAD, ROOT, TABLES, _requires, connect
 from src.features.pipeline import engineer
 from src.metrics.risk_metrics import evaluate_splits
 from src.models.gbdt_trainer import fit_lgb_on, select_by_gain
@@ -69,6 +69,23 @@ def post_decision_payment_diagnostic(ctx: RunContext, sp: pd.DataFrame) -> dict:
             "note": "还款年月晚于审批所在月；原因可能是征信快照晚于审批或字段含义不同，现有证据无法确定，按审批时不可见处理"}
 
 
+def invariant_columns(ctx: RunContext, sp: pd.DataFrame, rules: dict) -> set[str]:
+    """只读取未登记任何可用性规则的表的 SQL 文件所产出的列。各级别只差可用性规则，这些列必须与 old 级别逐值相同；
+    不同则说明这次构建结果不可信（例如数据库引擎的偶发错误），应中止而不是写出产物。只绑定查询、不执行。"""
+    touched = set(rules.get("tables") or {})
+    con, found = connect(ctx.raw_dir, sp[[ctx.schema["id"], "date_decision"]].rename(columns={ctx.schema["id"]: "case_id"}).head(1000),
+                         ctx.cfg, ctx.processed / "duckdb_tmp", availability_level="old")
+    cols: set[str] = set()
+    for f in sorted((ROOT / "sql").glob("0[1-9]_*.sql")):
+        sql = f.read_text(encoding="utf-8")
+        req = _requires(sql)
+        if not req or set(req) & touched or any(t not in found for t in req):
+            continue
+        cols |= {r[0] for r in con.execute("DESCRIBE " + sql.strip().rstrip(";")).fetchall() if PAD not in r[0]} - {"case_id"}
+    con.close()
+    return cols
+
+
 def main() -> None:
     ctx = context_from_cli("08 availability comparison")
     if ctx.dataset != "home_credit_2024":
@@ -84,6 +101,7 @@ def main() -> None:
         work = ctx.processed / "availability"
         work.mkdir(parents=True, exist_ok=True)
         audit_rows, result_rows, delta_rows, n_feat = [], [], [], {}
+        inv = invariant_columns(ctx, sp, rules)
         for level in rules["levels"]:
             t0 = time.perf_counter()
             out, groups, info = engineer(ctx, sp, ctx.cfg, level)
@@ -94,17 +112,23 @@ def main() -> None:
                 old_cols = set(out.columns)
             else:                                                          # 与 old 级别逐列比较（按 ID 对齐，缺失视为相等）
                 ref_ids = pd.read_parquet(work / "features_old.parquet", columns=[sid])[sid]
+                broken: list[str] = []
                 if not (ref_ids.to_numpy() == out[sid].to_numpy()).all():
                     raise ValueError("各级别特征表行次序不一致")
                 for c in (c for c in out.columns if c in old_cols and c != sid):
                     a, b = pd.read_parquet(work / "features_old.parquet", columns=[c])[c], out[c]
                     same = (a.astype(object) == b.astype(object)) | (a.isna() & b.isna())
+                    if c in inv and not bool(same.all()):
+                        broken.append(c)
                     for s in ("train", "valid", "oot"):
                         m = (sp["split"] == s).to_numpy()
                         ch = float((~same[m]).mean())
                         if ch > 0:
                             delta_rows.append({"level": level, "feature": c, "split": s, "share_changed": ch,
                                                "missing_old": float(a[m].isna().mean()), "missing_new": float(b[m].isna().mean())})
+                if broken:
+                    raise RuntimeError(f"{level} 级别中不受可用性规则影响的特征与 old 不一致：{broken[:5]}（共 {len(broken)} 个）；"
+                                       "本次特征构建结果不可信，未写出任何产物，请重跑 08")
             d = model_data_from(out, groups, sp, ctx)
             del out
             gb = d.full + (d.groups["depth2"] if depth2 else [])
@@ -116,6 +140,9 @@ def main() -> None:
             nf = {"V1": len(m1.features), "V2": len(gb), "V3": len(kept)}
             o = d.mask("oot")
             yo = d.df["y"].to_numpy()[o]
+            # 各级别 OOT 预测只存本地（data/processed，不入库），供 09 做同一批申请上的配对区间
+            pd.DataFrame({"id": d.df[sid].to_numpy()[o], "week": d.df["week"].to_numpy()[o], "y": yo,
+                          **{k: np.asarray(pr)[o] for k, pr in p.items()}}).to_parquet(work / f"preds_oot_{level}.parquet", index=False)
             for k, pr in p.items():
                 ev = evaluate_splits(d.df["y"], pr, d.df["split"], d.df["week"], stab)
                 a80 = approve_top(np.asarray(pr)[o], 0.80)

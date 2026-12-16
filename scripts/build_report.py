@@ -319,15 +319,63 @@ def _availability_deltas(AV: dict[str, Any]) -> dict[str, dict[str, float]]:
     return {m: {lv: res[(lv, m)] - res[("old", m)] for lv in AV["levels"] if lv != "old"} for m in models}
 
 
-def _availability_reading(AV: dict[str, Any]) -> list[str]:
-    """可用性对照的解读：V3 参数来源带来的偏向、差异量级，以及审批后记录对 OOT 指标的实际影响。"""
+def _av_intervals(U: dict[str, Any] | None) -> tuple[list[dict[str, Any]], int | None]:
+    """09 对 主流程级别 − old 的配对区间（无则为空）。"""
+    fam = ((U or {}).get("families") or {}).get("availability") or {}
+    return fam.get("comparisons") or [], (U or {}).get("config", {}).get("main_block_weeks")
+
+
+def _dl_x(s: dict[str, Any]) -> bool:
+    """配对 DeLong 区间是否含 0。"""
+    return s["delong"]["ci_low"] <= 0 <= s["delong"]["ci_high"]
+
+
+def _bb_x(s: dict[str, Any]) -> bool:
+    """主块长分块自助区间是否含 0。"""
+    return bool(s["block_bootstrap"]["auc"]["crosses_zero"])
+
+
+def _av_ci_text(U: dict[str, Any] | None) -> str:
+    comps, Lb = _av_intervals(U)
+    if not comps:
+        return "本节没有给出置信区间，这些差异不能解读为修正规则提升或降低了排序能力。"
+    out = "配对区间（`09_paired_uncertainty.py`，同一批 OOT 申请）：" + "；".join(
+        f"{s['model_a'].split('@')[0]} ΔAUC {sg(s['delong']['delta'])}，DeLong [{f4(s['delong']['ci_low'])}, {f4(s['delong']['ci_high'])}]，"
+        f"{Lb} 周分块 [{f4(s['block_bootstrap']['auc']['ci_low'])}, {f4(s['block_bootstrap']['auc']['ci_high'])}]" for s in comps) + "。"
+    nm = lambda s: s["model_a"].split("@")[0]  # noqa: E731
+    both_x = [nm(s) for s in comps if _dl_x(s) and _bb_x(s)]
+    mixed = [f"{nm(s)} 仅{'分块' if _bb_x(s) else ' DeLong '}区间跨零" for s in comps if _dl_x(s) != _bb_x(s)]
+    both_ex = [nm(s) for s in comps if not _dl_x(s) and not _bb_x(s)]
+    parts = ([("、".join(both_x) + " 的两种区间都跨零")] if both_x else []) + mixed + \
+            ([("、".join(both_ex) + " 的两种区间都不含 0")] if both_ex else [])
+    tail = ("按较宽、较保守的区间解读，现有证据不足以判断修正规则对排序能力的影响方向。" if not both_ex
+            else "其余按较宽、较保守的区间解读，影响方向不确定。" if len(both_ex) < len(comps) else "")
+    return out + "；".join(parts) + "。" + tail
+
+
+def _av_summary_tail(r: dict[tuple[str, str], Any], main: str, U: dict[str, Any] | None) -> str:
+    """摘要中可用性一条的结论：按 GBDT 的 OOT AUC 变化方向与配对区间是否跨零分别措辞。"""
+    d = [r[(main, m)]["oot_auc"] - r[("old", m)]["oot_auc"] for m in ("V2", "V3") if ("old", m) in r]
+    comps = _av_intervals(U)[0]
+    out = ""
+    if comps:
+        cross = all(_dl_x(s) or _bb_x(s) for s in comps)
+        out = "每个模型至少有一种配对区间跨零（第 3 节）；" if cross else "部分模型的两种配对区间都不含 0（第 3 节）；"
+    if d and all(x >= 0 for x in d):
+        return out + "GBDT 的 OOT AUC 没有下降，修正口径没有带来可见的性能损失，但也不能说明带来了提升。"
+    if d and all(x < 0 for x in d):
+        return out + "GBDT 的 OOT AUC 下降，旧口径的数字偏乐观。"
+    return out + "GBDT 的 OOT AUC 有升有降，不能据此判断修正口径的净影响方向。"
+
+
+def _availability_reading(AV: dict[str, Any], U: dict[str, Any] | None = None) -> list[str]:
+    """可用性对照的解读：V3 参数来源带来的偏向、差异量级与区间，以及审批后记录对 OOT 指标的实际影响。"""
     main, dl = AV["main_level"], _availability_deltas(AV)
     L = []
     if "V3" in dl and "V2" in dl:
         rng = lambda m: f"{sg(min(dl[m].values()))} 到 {sg(max(dl[m].values()))}"          # noqa: E731
         L.append(f"- 解读：V3 的算法参数与 Depth=2 取舍来自 04 在主流程（`{main}`）特征上的调参，固定后套用到各级别，这一比较对 `{main}` 级有利；"
-                 f"V2 使用默认参数，没有这一偏向。相对 `old`，各级别的 OOT AUC 变化：V2 {rng('V2')}，V3 {rng('V3')}。"
-                 "本节没有给出置信区间，这些差异不能解读为修正规则提升或降低了排序能力。")
+                 f"V2 使用默认参数，没有这一偏向。相对 `old`，各级别的 OOT AUC 变化：V2 {rng('V2')}，V3 {rng('V3')}。" + _av_ci_text(U))
     gb = [m for m in ("V2", "V3") if m in dl]
     if gb and (AV.get("post_decision_payments") or {}).get("by_split"):
         d_main = {m: dl[m][main] for m in gb}
@@ -342,7 +390,7 @@ def _availability_reading(AV: dict[str, Any]) -> list[str]:
     return L
 
 
-def section_availability(AV: dict[str, Any]) -> list[str]:
+def section_availability(AV: dict[str, Any], U: dict[str, Any] | None = None) -> list[str]:
     """审批时可用性规则与四级别对照（数值全部来自 availability_comparison.json）。"""
     if not AV:
         return []
@@ -369,7 +417,7 @@ def section_availability(AV: dict[str, Any]) -> list[str]:
         a_, b_ = res[("old", m)], res[(main, m)]
         L += [f"- {m}：OOT AUC `old` {f4(a_['oot_auc'])} → `{main}` {f4(b_['oot_auc'])}（{sg(b_['oot_auc'] - a_['oot_auc'])}），"
               f"80% 配额违约数 {a_['oot_quota80_bads']:,} → {b_['oot_quota80_bads']:,}。"]
-    L += _availability_reading(AV)
+    L += _availability_reading(AV, U)
     pdp = AV.get("post_decision_payments") or {}
     if "by_split" in pdp:
         dr = pdp["default_rate"]
@@ -443,6 +491,13 @@ def build(art: Path, mode: str) -> str:
     if (art / "proxy_audit.json").exists():
         assert_fresh(art / "proxy_audit.json", art / "gbdt_metrics.json", art / "shap_importance.csv")
         P = load_json(art / "proxy_audit.json")
+    U, CA, PC = {}, {}, pd.DataFrame()
+    if (art / "uncertainty_summary.json").exists():
+        assert_fresh(art / "uncertainty_summary.json", art / "gbdt_metrics.json", art / "scorecard_metrics.json", art / "policy_summary.json")
+        U, PC = load_json(art / "uncertainty_summary.json"), pd.read_csv(art / "paired_comparisons.csv")
+    if (art / "calibration_audit.json").exists():
+        assert_fresh(art / "calibration_audit.json", art / "gbdt_metrics.json", art / "policy_summary.json")
+        CA = load_json(art / "calibration_audit.json")
     meta = load_json(art / "run_meta.json") if (art / "run_meta.json").exists() else {}
     champ = s4["champion"]
     ld = {r["version"]: r for r in ab["C_ladder"]["rows"]}
@@ -456,6 +511,16 @@ def build(art: Path, mode: str) -> str:
           f"Gini Stability {f4(v1['oot_stability'])}；冠军 GBDT {champ}（{c['model']}，{s4['champion_rule']}）：AUC {f4(c['oot_auc'])}、"
           f"KS {f4(c['oot_ks'])}、Gini Stability {f4(c['oot_stability'])}，逐周 Gini 斜率 {sg(c['oot_slope_a'])}。",
           f"- 多表 SQL 特征使评分卡 OOT Gini Stability 从 {f4(ld['V0']['oot_stability'])}（V0）变为 {f4(v1['oot_stability'])}（V1）。"]
+    fam = (U.get("families") or {}).get("models")
+    if fam:
+        pr, Lb = fam["comparisons"][0], U["config"]["main_block_weeks"]
+        q = pr["block_bootstrap"].get("quota_bad_rate")
+        cross = [f"{x['model_a']} − {x['model_b']}" for x in fam["comparisons"][1:] if _dl_x(x) or _bb_x(x)]
+        L += [f"- 主比较 {pr['model_a']} − {pr['model_b']}（事先指定，第 5 节）：OOT ΔAUC {sg(pr['delong']['delta'])}，DeLong 95% 区间 "
+              f"[{f4(pr['delong']['ci_low'])}, {f4(pr['delong']['ci_high'])}]、{Lb} 周分块 [{f4(pr['block_bootstrap']['auc']['ci_low'])}, "
+              f"{f4(pr['block_bootstrap']['auc']['ci_high'])}]，{pr['weekly']['weeks_evaluable']} 周中 {pr['weekly']['weeks_a_higher_auc']} 周 AUC 更高"
+              + (f"；{pct(U['config']['quota_rate'], 0)} 配额坏账率差 {_pp(q['estimate'])}（[{_pp(q['ci_low'])}, {_pp(q['ci_high'])}]）" if q else "")
+              + (f"。探索性对照 {'、'.join(cross)} 至少有一种 ΔAUC 区间跨零，现有证据不足以区分。" if cross else "。")]
     AV = load_json(art / "availability_comparison.json") if (art / "availability_comparison.json").exists() else {}
     if AV:
         r = {(x["level"], x["model"]): x for x in AV["results"]}
@@ -463,7 +528,7 @@ def build(art: Path, mode: str) -> str:
         L += [f"- 审批时可用性（第 3 节）：主流程按 `{mn_}` 级规则剔除或遮罩审批后才出现的记录与字段；冻结参数重训对照中，OOT AUC 由旧口径变为 `{mn_}` 口径："
               + "，".join(f"{m} {f4(r[('old', m)]['oot_auc'])} → {f4(r[(mn_, m)]['oot_auc'])}（{sg(r[(mn_, m)]['oot_auc'] - r[('old', m)]['oot_auc'])}）"
                          for m in ("V1", "V2", "V3") if ("old", m) in r)
-              + f"。V3 的参数在 `{mn_}` 特征上调得，比较对 `{mn_}` 有利；差异小且未给置信区间，修正口径没有带来可见的性能损失，但也不能说明带来了提升。"]
+              + f"。V3 的参数在 `{mn_}` 特征上调得，比较对 `{mn_}` 有利；" + _av_summary_tail(r, mn_, U)]
     sw80 = next((s for s in po["swap"] if abs(s["approval_rate"] - 0.8) < 1e-9), po["swap"][0])
     L += [f"- 策略口径一（固定配额，OOT 内部排名）：通过率固定 {pct(s['approval_rate'], 0)}，坏账率 {pct(s['same_approval']['base_bad_rate'])}（评分卡）→ "
           f"{pct(s['same_approval']['challenger_bad_rate'])}（冠军）（{pp(s['same_approval']['abs_change'])}）。" for s in po["swap"]]
@@ -494,6 +559,13 @@ def build(art: Path, mode: str) -> str:
         rows = {(r["model"], r["calibrator"]): r for r in cal["metrics"]}
         L += [f"- 校准（第 7 节）：冠军原始概率 OOT 平均 {pct(rows[('gbdt', 'raw')]['oot_mean_pred'])}、实际 {pct(rows[('gbdt', 'raw')]['oot_actual'])}；"
               f"Valid 上拟合的 Platt / Isotonic 校准后 OOT 平均 {pct(rows[('gbdt', 'platt')]['oot_mean_pred'])} / {pct(rows[('gbdt', 'isotonic')]['oot_mean_pred'])}。"]
+    cgp = {x["calibrator"]: x for x in CA.get("group_gaps", []) if x["metric"] == "calibration_gap"}
+    gcr = {(r["calibrator"], r["group"]): r for r in CA.get("group_calibration", [])}
+    if "platt" in cgp:
+        a, b = cgp["platt"]["group_a"], cgp["platt"]["group_b"]
+        L += [f"- 分群校准（第 7 节）：Platt 校准后 OOT“预测 − 实际” {GROUP_NAME[a]} {_pp(gcr[('platt', a)]['gap'])}、{GROUP_NAME[b]} {_pp(gcr[('platt', b)]['gap'])}"
+              f"（组间差 {_pp(cgp['platt']['estimate'])}，{CA['bootstrap']['block_weeks']} 周分块 [{_pp(cgp['platt']['ci_low'])}, {_pp(cgp['platt']['ci_high'])}]）；"
+              "三种策略下的分组误拒率与风险拦截率见第 7 节，分组变量只用于事后审计。"]
     L += ["- 利润数字依赖第 7 节的人工假设，只能做相对比较，不是财务预测。", ""]
 
     sp = da["split_protocol"]
@@ -555,7 +627,7 @@ def build(art: Path, mode: str) -> str:
         L += ["", f"- 合规枚举值归并：原始列 `{r['column']}` 中以 `{r['merge_values_prefix']}` 开头的取值在原始视图层统一归并为 "
                   f"`{r['merge_into']}`（{r['reason']}），所有下游聚合与入模数据口径一致；`leakage_guard` 在 02 与训练前断言任何字符串特征中都不再出现这些取值。"]
     L += [""]
-    L += section_availability(AV)
+    L += section_availability(AV, U)
 
     lg = s3["V1"]["selection_log"]
     L += ["## 4. 评分卡（V1）", "",
@@ -619,6 +691,7 @@ def build(art: Path, mode: str) -> str:
               f"计算其 SHAP 需要重训，本次按“禁止重训”约束未做。{sm} 的 OOT AUC {f4(ld[sm]['oot_auc'])}、OOT Gini Stability "
               f"{f4(ld[sm]['oot_stability'])}，冠军分别为 {f4(c['oot_auc'])}、{f4(c['oot_stability'])}。", ""]
 
+    L += section_paired(U, PC, cfg)
     A, B, D = ab["A_leakage"], ab["B_random_vs_oot"], ab["D_drift_governance"]
     L += ["## 6. 消融实验", "", f"参照模型：{ab['reference_model']}。", "",
           "### A. 日期 / WOE 穿越危害（沙盒）", "", "差值 = 错误做法 − 正确做法（OOT）。", "",
@@ -661,7 +734,8 @@ def build(art: Path, mode: str) -> str:
                  for x in po["profit_uplift_grid"]]), ""]
 
     L += section_policy_views(po)
-    L += section_calibration(po, s4, champ)
+    L += section_calibration(po, s4, champ, _spw_rows(CA, art) is not None)
+    L += section_group_audit(CA, art, U)
     neg = _negatives(da, fa, s4, ab, ld, c, champ, art, sup, P, SP, po)
     L += ["## 8. 负结果、权衡与局限", "", *[f"{i}. {t}" for i, t in enumerate(neg, 1)], ""]
 
@@ -697,7 +771,7 @@ def ev_notes(ev: dict[str, Any], mn: dict[str, str]) -> list[str]:
     return out
 
 
-def section_calibration(po: dict[str, Any], s4: dict[str, Any], champ: str) -> list[str]:
+def section_calibration(po: dict[str, Any], s4: dict[str, Any], champ: str, has_spw: bool = False) -> list[str]:
     """概率校准（先验漂移审计）与单笔期望利润决策。"""
     cal, ev = po.get("calibration"), po.get("ev_decision")
     if not cal or not ev:
@@ -716,8 +790,9 @@ def section_calibration(po: dict[str, Any], s4: dict[str, Any], champ: str) -> l
     g = pr["gbdt"]
     L += [f"- {mn['gbdt']} 在 Train 上平均预测 {pct(g['train_mean_pred'])}、实际 {pct(g['train_actual'])}（高估 {g['train_mean_pred'] / g['train_actual']:.2f} 倍），"
           f"OOT 上平均预测 {pct(g['oot_mean_pred'])}、实际 {pct(g['oot_actual'])}（高估 {g['oot_mean_pred'] / g['oot_actual']:.2f} 倍）。"
-          + (f"V3 的 Optuna 最优参数含类别加权 `scale_pos_weight` = {spw:.2f}，训练集上的高估主要来自类别加权；" if champ == "V3" and spw else "")
-          + "Train→OOT 的先验漂移（违约率下降）在此基础上进一步放大高估。校准曲线见 `calibration_curve.png`。", ""]
+          + (f"V3 的 Optuna 最优参数含类别加权 `scale_pos_weight` = {spw:.2f}" + ("，其影响由下文“类别加权对照”单独检验；" if has_spw else "，其影响未单独检验；")
+             if champ == "V3" and spw else "")
+          + "OOT 期违约率低于 Train。校准曲线见 `calibration_curve.png`。", ""]
     L += ["### 单笔期望利润（EV）决策 vs 统一分数阈值", "",
           f"{ev['rule']}。基准假设下盈亏平衡概率 p* = {f4(ev['p_star_base'])}。", "",
           table(["模型", "策略", "决策阈值", "OOT 通过率", "OOT 坏账率", "OOT 利润"],
@@ -731,6 +806,281 @@ def section_calibration(po: dict[str, Any], s4: dict[str, Any], champ: str) -> l
           "- 利率 × LGD 全网格（`ev_decision.csv`）上 OOT 利润最高的策略次数（事后比较）：" + "；".join(
               f"{mn[k]}：" + "、".join(f"{STRAT_NAME[s_]} {n} 次" for s_, n in v.items()) for k, v in ev["best_strategy_by_grid"].items()) + "。", ""]
     return L
+
+
+# ---------------------------------------------------------------- 第 2 批：配对区间（09）与分群校准审计（10）
+POLICY_NAME = {"quota": "整段固定配额", "frozen": "冻结阈值", "ev_platt": "单笔 EV（Platt）"}
+GROUP_NAME = {"all": "全部", "F": "女（F）", "M": "男（M）", "missing": "缺失"}
+
+
+def _ci(lo: Any, hi: Any, fmt: Any = f4) -> str:
+    return f"[{fmt(lo)}, {fmt(hi)}]"
+
+
+def _pp(x: Any) -> str:
+    return "-" if x is None or x != x else f"{x * 100:+.2f}pp"
+
+
+def _pv(p: Any, floor: float) -> str:
+    return "-" if p is None or p != p else (f"< {floor:g}" if p < floor else f"{p:.4f}")
+
+
+def _metric_fmt(k: str) -> tuple[Any, Any]:
+    """(取值格式, 差值格式)：排序指标 4 位小数，比例用百分数与百分点，笔数取整。"""
+    if k in ("auc", "ks"):
+        return f4, sg
+    if k.endswith("_bads"):
+        return (lambda x: f"{x:,.0f}"), (lambda x: f"{x:+,.0f}")
+    return (lambda x: pct(x)), _pp
+
+
+def section_paired(U: dict[str, Any], pc: pd.DataFrame, cfg: dict[str, Any]) -> list[str]:
+    """模型差异的配对区间、块长敏感性、逐周胜负与逐周剔除（数值全部来自 uncertainty_summary.json 与 paired_comparisons.csv）。"""
+    fam = (U.get("families") or {}).get("models")
+    if not fam:
+        return []
+    c, floor = U["config"], cfg["uncertainty"]["p_display_floor"]
+    Lb, comps = c["main_block_weeks"], fam["comparisons"]
+    pr = comps[0]
+    L = ["### 模型差异的区间与逐周胜负", "",
+         f"主比较事先指定为 {pr['model_a']} − {pr['model_b']}，其余为探索性对照，不据此改选冠军。ΔAUC 同时给出配对 DeLong 区间"
+         f"（条件于这批申请、假设申请之间独立）与按连续周的移动块自助法区间（块长 {Lb} 周，{c['n_boot']:,} 次；所有模型共用同一批周抽样，先配对求差再取分位数）。"
+         "差值一律为 模型 a − 模型 b；冻结阈值保留原阈值，逐周配额保留各周名单，整段固定配额在每个重采样样本内重新排名。"
+         f"p 值来自配对 DeLong：主比较单独报告、不做多重比较校正，{len(comps) - 1} 个探索性对照做 Holm 校正。"
+         "完整结果见 `paired_comparisons.csv`、`paired_weekly.csv`。", "",
+         table(["比较", "类型", "ΔAUC", "DeLong 95% 区间", f"{Lb} 周分块 95% 区间", "p（主比较不校正 / 探索性 Holm）", "ΔKS（分块区间）", "逐周 AUC 胜 / 负", "最差周（ΔAUC）"],
+               [[f"{s['model_a']} − {s['model_b']}", "主比较" if s["primary"] else "探索", sg(s["delong"]["delta"]),
+                 _ci(s["delong"]["ci_low"], s["delong"]["ci_high"]), _ci(s["block_bootstrap"]["auc"]["ci_low"], s["block_bootstrap"]["auc"]["ci_high"]),
+                 _pv(s["delong"]["p_value"] if s["primary"] else s["delong"].get("p_holm"), floor),
+                 f"{sg(s['block_bootstrap']['ks']['estimate'])} {_ci(s['block_bootstrap']['ks']['ci_low'], s['block_bootstrap']['ks']['ci_high'])}",
+                 f"{s['weekly']['weeks_a_higher_auc']} / {s['weekly']['weeks_a_lower_auc']}",
+                 f"{s['weekly']['worst_week']}（{sg(s['weekly']['worst_delta_auc'])}）"] for s in comps]), ""]
+    lab = U["metrics"]
+    rows = []
+    for k, v in pr["block_bootstrap"].items():
+        if k in ("auc", "ks"):
+            continue
+        fv, fd = _metric_fmt(k)
+        rows.append([lab[k]["label"], fv(v["value_a"]), fv(v["value_b"]), fd(v["estimate"]), _ci(v["ci_low"], v["ci_high"], fd)])
+    L += [f"主比较 {pr['model_a']} − {pr['model_b']} 的策略指标（{Lb} 周分块 95% 区间）：", "",
+          table(["指标", pr["model_a"], pr["model_b"], "差值", "95% 区间"], rows), ""]
+    s_ = pc[(pc["family"] == "models") & pc["primary"].astype(bool) & (pc["method"] == "week_block_bootstrap")]
+    sens = []
+    for b, t in s_.groupby("block_weeks"):
+        a, q = t[t["metric"] == "auc"].iloc[0], t[t["metric"] == "quota_bad_rate"].iloc[0]
+        sens.append([f"{int(b)} 周", _ci(a["ci_low"], a["ci_high"]), _ci(q["ci_low"], q["ci_high"], _pp),
+                     f"{int(a['n_valid_resamples']):,} / {int(a['n_failed_resamples'])}"])
+    L += ["块长敏感性（主比较）：", "", table(["块长", "ΔAUC 95% 区间", "整段配额坏账率差 95% 区间", "有效 / 失败重采样"], sens), ""]
+    lw = pr["leave_one_week_out"]
+    L += [f"- 逐周剔除一周（趋势指标不做拼接重采样）：主比较的 ΔGini Stability {sg(lw['d_stability'])}，剔除任一周后在 "
+          f"{_ci(lw['d_stability_min'], lw['d_stability_max'], sg)} 之间（{'方向会翻转' if lw['stability_sign_flips'] else '方向不变'}）；"
+          f"Δ斜率 {sg(lw['d_slope'])}，范围 {_ci(lw['d_slope_min'], lw['d_slope_max'], sg)}（{'方向会翻转' if lw['slope_sign_flips'] else '方向不变'}）。"]
+    if not _dl_x(pr) and not _bb_x(pr):
+        L += [f"- 主比较的 ΔAUC 两种区间都不含 0；{pr['weekly']['weeks_evaluable']} 个 OOT 周中 {pr['model_a']} 有 {pr['weekly']['weeks_a_higher_auc']} 周 AUC 更高。"]
+    which = lambda s: "两种区间都跨零" if _dl_x(s) and _bb_x(s) else ("仅 DeLong 区间跨零" if _dl_x(s) else "仅分块区间跨零")  # noqa: E731
+    cross = [s for s in comps[1:] if _dl_x(s) or _bb_x(s)]
+    if cross:
+        L += ["- 探索性对照中 ΔAUC 至少一种区间跨零的有：" + "、".join(f"{s['model_a']} − {s['model_b']}（{which(s)}）" for s in cross)
+              + "。按较宽的一种解读：现有证据不足以区分两者的排序能力方向，也不等于两者等效。"]
+    L += [f"- {n}。" for n in U["notes"][1:4]]
+    width = lambda lo, hi: hi - lo  # noqa: E731
+    narrow = [s for s in comps if width(s["block_bootstrap"]["auc"]["ci_low"], s["block_bootstrap"]["auc"]["ci_high"])
+              < width(s["delong"]["ci_low"], s["delong"]["ci_high"])]
+    if narrow:
+        L += [f"- 但本次 {len(comps)} 个比较中有 {len(narrow)} 个的 {Lb} 周分块区间反而比 DeLong 区间窄（"
+              + "、".join(f"{s['model_a']} − {s['model_b']}" for s in narrow)
+              + f"）：OOT 只有 {pr['weekly']['weeks_evaluable']} 周，按周重采样的独立单位很少，分位数自助区间可能覆盖不足。"
+              "两种区间的结论不一致时，以较宽、较保守的一种为准。"]
+    L += [""]
+    return L
+
+
+def _spw_rows(CA: dict[str, Any], art: Path) -> pd.DataFrame | None:
+    s = (CA.get("scale_pos_weight") or {})
+    if "original_spw" not in s or not (art / "calibration_spw.csv").exists():
+        return None
+    return pd.read_csv(art / "calibration_spw.csv")
+
+
+def section_group_audit(CA: dict[str, Any], art: Path, U: dict[str, Any]) -> list[str]:
+    """分群校准、三种策略下的误拒率 / 风险拦截率、盈亏平衡点附近分段与单位经济、scale_pos_weight 对照（数值来自 10 的产物）。"""
+    if not CA:
+        return []
+    champ, bs = CA["champion"], CA["bootstrap"]
+    L = ["### 分群校准、误拒率与阈值附近损益", "",
+         "符号：违约为正类、拒绝为“预测正类”。误拒率 = P(拒绝 | 未违约, 组)，风险拦截率 = P(拒绝 | 违约, 组)。"
+         f"比例区间为 Wilson 区间（假设申请之间独立），组间差值区间为 {bs['block_weeks']} 周移动块自助法（{bs['n_boot']:,} 次，整段固定配额在重采样内重新排名）。"
+         "分组列只用于事后审计，不进入任何特征、模型、校准器或阈值；群体差异是模型诊断，不能直接推出法律合规结论。", ""]
+    if "group_calibration" in CA:
+        gc = [r for r in CA["group_calibration"] if r["group"] != "missing" or r["n"] > 0]
+        L += [f"**冠军 {champ} 的分群校准**（OOT，`group_calibration.csv`）：", "",
+              table(["校准", "组", "申请数", "违约数", "实际违约率（95% 区间）", "平均预测", "预测 − 实际（分块 95% 区间）", "校准截距", "校准斜率"],
+                    [[CAL_NAME[r["calibrator"]], GROUP_NAME.get(r["group"], r["group"]), f"{r['n']:,}", f"{r['events']:,}",
+                      f"{pct(r['actual'])} {_ci(r['actual_ci_low'], r['actual_ci_high'], pct)}", pct(r["mean_pred"]),
+                      f"{_pp(r['gap'])} {_ci(r['gap_ci_low'], r['gap_ci_high'], _pp)}",
+                      "-" if r["calibration_intercept"] is None else _s3(r["calibration_intercept"]),
+                      "-" if r["calibration_slope"] is None else f"{r['calibration_slope']:.3f}"] for r in gc]), "",
+              "- 校准截距 < 0 表示整体高估；校准斜率 < 1 表示预测过于分散（高风险更高、低风险更低），> 1 表示预测过于集中。"
+              "Isotonic 输出为含 0 的阶梯值，logit 变换后不适合估计截距与斜率，不报告。"]
+        cg = [g for g in CA["group_gaps"] if g["metric"] == "calibration_gap"]
+        if cg:
+            L += ["- 组间“预测 − 实际”之差（" + "、".join(f"{GROUP_NAME[g['group_a']]} − {GROUP_NAME[g['group_b']]}" for g in cg[:1]) + "）："
+                  + "；".join(f"{CAL_NAME[g['calibrator']]} {_pp(g['estimate'])} {_ci(g['ci_low'], g['ci_high'], _pp)}" for g in cg) + "。"]
+        sb = CA.get("same_risk_bins") or {}
+        if "bins_compared" in sb:
+            L += [f"- 同风险分箱（Platt 概率按 OOT 等频 {sb['n_bins']} 箱，`group_calibration_bins.csv`）：{sb['bins_compared']} 箱中"
+                  f"{GROUP_NAME[sb['group_a']]}实际违约率低于{GROUP_NAME[sb['group_b']]}的有 {sb['bins_a_lower_actual']} 箱、高于的 {sb['bins_a_higher_actual']} 箱；"
+                  f"若{GROUP_NAME[sb['group_a']]}在每箱内的违约率与{GROUP_NAME[sb['group_b']]}相同，应有 {sb['expected_events_a_at_b_rates']:,.1f} 笔违约，"
+                  f"实际 {sb['observed_events_a']:,} 笔（实际 / 预期 {sb['observed_to_expected_a']:.3f}）。"]
+    wo = CA["weekly_overprediction"]
+    L += [f"- 逐周（`calibration_weekly.csv`）：{wo['n_weeks']} 个 OOT 周中平均预测高于实际的周数，未校准 {wo['raw']} 周、Platt {wo['platt']} 周、Isotonic {wo['isotonic']} 周。", ""]
+    if (art / "group_error_rates.csv").exists():
+        er = pd.read_csv(art / "group_error_rates.csv")
+        qr = U.get("config", {}).get("quota_rate")
+        pn = lambda p: POLICY_NAME[p] + (f" {pct(qr, 0)}" if p == "quota" and qr else "")  # noqa: E731
+        L += ["**三种策略下的分组误拒率与风险拦截率**（`group_error_rates.csv`）：", "",
+              table(["策略", "模型", "组", "申请数（未违约 / 违约）", "通过率", "误拒率（95% 区间）", "风险拦截率（95% 区间）"],
+                    [[pn(r.policy), r.model, GROUP_NAME.get(r.group, r.group), f"{r.n:,}（{r.n_good:,} / {r.n_bad:,}）", pct(r.approval_rate),
+                      f"{pct(r.false_reject_rate)} {_ci(r.false_reject_ci_low, r.false_reject_ci_high, pct)}",
+                      f"{pct(r.risk_capture_rate)} {_ci(r.risk_capture_ci_low, r.risk_capture_ci_high, pct)}"]
+                     for r in er.itertuples() if r.group != "all"]), ""]
+        gp = pd.DataFrame([g for g in CA["group_gaps"] if g["metric"] != "calibration_gap"])
+        if len(gp):
+            rows = []
+            for (pol, m), t in gp.groupby(["policy", "model"], sort=False):
+                d = t.set_index("metric")
+                ga, gb = d.iloc[0]["group_a"], d.iloc[0]["group_b"]
+                rows.append([pn(pol), m, f"{GROUP_NAME[ga]} − {GROUP_NAME[gb]}"]
+                            + [f"{_pp(d.loc[k, 'estimate'])} {_ci(d.loc[k, 'ci_low'], d.loc[k, 'ci_high'], _pp)}"
+                               for k in ("approval_rate", "false_reject_rate", "risk_capture_rate")]
+                            + [f"{d.loc['disparate_impact_ratio', 'estimate']:.4f}"])
+            L += ["组间差值（分块 95% 区间）：", "",
+                  table(["策略", "模型", "差值方向", "通过率差", "误拒率差", "风险拦截率差", "DIR"], rows), ""]
+    bands = CA.get("breakeven_bands") or []
+    if bands:
+        L += [f"**盈亏平衡点附近**（冠军 Platt 概率，p* = {pct(CA['p_star'])}；分段在看结果之前按 p* 的倍数写入配置，`breakeven_bands.csv`）：", "",
+              table(["分段", "EV 决策", "申请数", "违约数", "平均预测（Platt / Isotonic）", "实际违约率（95% 区间）", "金额加权实际违约率", "全部批准时的模拟利润", "每笔模拟利润"],
+                    [[b["band"], "批准" if b["ev_decision"] == "approve" else "拒绝", f"{b['n']:,}", f"{b['events']:,}",
+                      f"{pct(b['mean_pred_platt'])} / {pct(b['mean_pred_isotonic'])}", f"{pct(b['actual'])} {_ci(b['actual_ci_low'], b['actual_ci_high'], pct)}",
+                      pct(b["amount_weighted_actual"]), f"{b['profit_if_approved']:,.0f}", f"{b['profit_per_application']:,.0f}"] for b in bands]), ""]
+        L += _band_reading(bands, CA["p_star"])
+    eco = CA.get("policy_economics") or []
+    if eco:
+        qr = U.get("config", {}).get("quota_rate")
+        L += ["**三种策略的单位经济**（`policy_economics.csv`；利润以数据集金额单位表示，利率、LGD、EAD 为人工假设，未计资金与运营成本）：", "",
+              table(["策略", "模型", "批准数", "通过率", "违约笔数", "坏账率", "批准金额", "利息收入", "违约损失", "模拟利润", "每申请利润", "每批准利润"],
+                    [[POLICY_NAME[e["policy"]] + (f" {pct(qr, 0)}" if e["policy"] == "quota" and qr else ""), e["model"], f"{e['approved']:,}", pct(e["approval_rate"]),
+                      f"{e['bads']:,}", pct(e["bad_rate"]), f"{e['approved_amount']:,.0f}", f"{e['interest_income']:,.0f}", f"{e['loss']:,.0f}",
+                      f"{e['profit']:,.0f}", f"{e['profit_per_application']:,.0f}", f"{e['profit_per_approved']:,.0f}"] for e in eco]), "",
+              "- 样本均为历史已放款申请，被拒申请的真实结局缺失，模拟利润不能代表完整申请池的实际净新增收益。", ""]
+    sp = _spw_rows(CA, art)
+    if sp is not None:
+        s = CA["scale_pos_weight"]
+        L += [f"**类别加权对照**（`calibration_spw.csv`）：固定冠军 {s['champion']} 的 {s['features']} 个特征与其余参数，只改 `scale_pos_weight`"
+              f"（{s['original_spw']:.4f} → {s['reference_spw']:g}），两次重训；original 与 04 落盘预测的最大绝对差 {s['reproduction_max_abs_diff_oot']:.1e}。", "",
+              table(["scale_pos_weight", "校准", "OOT AUC", "Train 平均预测 / 实际", "OOT 平均预测 / 实际", "OOT Brier", "OOT ECE（等频）", "校准截距", "校准斜率"],
+                    [[f"{r.scale_pos_weight:.4f}", CAL_NAME[r.calibrator], f4(r.oot_auc), f"{pct(r.train_mean_pred)} / {pct(r.train_actual)}",
+                      f"{pct(r.oot_mean_pred)} / {pct(r.oot_actual)}", f"{r.oot_brier:.5f}", f4(r.oot_ece_quantile),
+                      "-" if r.oot_calibration_intercept != r.oot_calibration_intercept else _s3(r.oot_calibration_intercept),
+                      "-" if r.oot_calibration_slope != r.oot_calibration_slope else f"{r.oot_calibration_slope:.3f}"] for r in sp.itertuples()]), ""]
+        L += _spw_reading(sp)
+    return L
+
+
+def _s3(x: float) -> str:
+    """带符号三位小数；先舍入再加 0.0，避免显示 -0.000。"""
+    return f"{round(float(x), 3) + 0.0:+.3f}"
+
+
+def _band_reading(bands: list[dict[str, Any]], p_star: float) -> list[str]:
+    """盈亏平衡分段的解读：Platt 是否逐段高估、EV 决策与“全部批准时模拟利润”符号不一致的分段。"""
+    over = sum(b["mean_pred_platt"] > b["actual"] for b in bands)
+    rej_pos = [b for b in bands if b["ev_decision"] == "reject" and b["profit_if_approved"] > 0]
+    app_neg = [b for b in bands if b["ev_decision"] == "approve" and b["profit_if_approved"] < 0]
+    desc = lambda b: (f"{b['band']}（实际违约率 {pct(b['actual'])} {_ci(b['actual_ci_low'], b['actual_ci_high'], pct)}，"  # noqa: E731
+                      + ("区间含 p*" if b["actual_ci_low"] <= p_star <= b["actual_ci_high"] else "区间不含 p*") + "）")
+    out = [f"- {len(bands)} 个分段中 Platt 平均预测高于实际违约率的有 {over} 个。"
+           + ("EV 拒绝、但全部批准时模拟利润为正的分段：" + "；".join(desc(b) for b in rej_pos) + "。" if rej_pos else "EV 拒绝的分段全部批准时模拟利润都不为正。")
+           + ("EV 批准、但模拟利润为负的分段：" + "；".join(desc(b) for b in app_neg) + "。" if app_neg else "EV 批准的分段模拟利润都为正。")]
+    if over == len(bands) and rej_pos:
+        out[-1] += "Platt 概率在阈值附近也偏高，按 p* 切分的 EV 决策因此略偏保守，会拒掉一部分实际违约率低于 p* 的申请"
+        out[-1] += ("；但这些分段的实际违约率区间含 p*，样本不足以支持调整阈值。" if all(b["actual_ci_low"] <= p_star <= b["actual_ci_high"] for b in rej_pos) else "。")
+    return out + [""]
+
+
+def _spw_reading(sp: pd.DataFrame) -> list[str]:
+    raw = sp[sp["calibrator"] == "raw"].set_index("variant")
+    pl = sp[sp["calibrator"] == "platt"].set_index("variant")
+    o, r = raw.loc["original"], raw.loc["reference"]
+    gap_o, gap_r = o["train_mean_pred"] - o["train_actual"], r["train_mean_pred"] - r["train_actual"]
+    txt = (f"- 未校准概率：Train 平均预测 {pct(o['train_mean_pred'])} → {pct(r['train_mean_pred'])}（实际 {pct(o['train_actual'])}），"
+           f"OOT 平均预测 {pct(o['oot_mean_pred'])} → {pct(r['oot_mean_pred'])}（实际 {pct(o['oot_actual'])}）。")
+    if abs(gap_r) < abs(gap_o) / 2:
+        txt += "去掉类别加权后 Train 上的高估大部分消失，训练集上的高估主要来自类别加权；"
+    else:
+        txt += "去掉类别加权后 Train 上仍有明显高估，类别加权只能解释其中一部分；"
+    if r["oot_mean_pred"] > r["oot_actual"]:
+        txt += "不加权时 OOT 上仍然高估，与 Train→OOT 违约率下降同时出现，这部分不能归因于类别加权。"
+    txt += (f"Platt 校准后两者 OOT 平均预测分别为 {pct(pl.loc['original', 'oot_mean_pred'])}、{pct(pl.loc['reference', 'oot_mean_pred'])}，"
+            f"OOT AUC 分别为 {f4(o['oot_auc'])}、{f4(r['oot_auc'])}。")
+    return [txt, ""]
+
+
+def _batch2_negatives(art: Path) -> list[str]:
+    """第 2 批（09 配对区间、10 分群校准）带来的负结果与权衡；对应产物不存在时不输出。"""
+    out = []
+    if (art / "uncertainty_summary.json").exists():
+        U = load_json(art / "uncertainty_summary.json")
+        comps = U["families"]["models"]["comparisons"]
+        cross = [x for x in comps[1:] if _dl_x(x) or _bb_x(x)]
+        if cross:
+            out.append("模型差异的区间（第 5 节）：" + "；".join(
+                f"{x['model_a']} − {x['model_b']} ΔAUC {sg(x['delong']['delta'])}（DeLong [{f4(x['delong']['ci_low'])}, {f4(x['delong']['ci_high'])}]，"
+                f"{U['config']['main_block_weeks']} 周分块 [{f4(x['block_bootstrap']['auc']['ci_low'])}, {f4(x['block_bootstrap']['auc']['ci_high'])}]）" for x in cross)
+                + "，至少一种区间跨零，这些对照在 OOT 上不能可靠区分；若用 OOT 上的小差异改选冠军，等于把 OOT 用于决策。")
+        pr, Lb = comps[0], U["config"]["main_block_weeks"]
+        bb = pr["block_bootstrap"]
+        if "frozen_bads" in bb and bb["frozen_bads"]["estimate"] > 0:
+            a_, r_, q = bb["frozen_approval_rate"], bb["frozen_bad_rate"], bb["frozen_bads"]
+            out.append(f"冻结阈值下 {pr['model_a']} 相对 {pr['model_b']}（{Lb} 周分块 95% 区间）：通过率 {_pp(a_['estimate'])} [{_pp(a_['ci_low'])}, {_pp(a_['ci_high'])}]，"
+                       f"坏账率 {_pp(r_['estimate'])} [{_pp(r_['ci_low'])}, {_pp(r_['ci_high'])}]，批准客群违约笔数 {q['estimate']:+,.0f} "
+                       f"[{q['ci_low']:+,.0f}, {q['ci_high']:+,.0f}]。若风险预算按违约总笔数定义，冻结阈值方案需要另设笔数约束。")
+    if (art / "calibration_audit.json").exists():
+        CA = load_json(art / "calibration_audit.json")
+        cg = {x["calibrator"]: x for x in CA.get("group_gaps", []) if x["metric"] == "calibration_gap"}
+        g = {(r["calibrator"], r["group"]): r for r in CA.get("group_calibration", [])}
+        if "platt" in cg and ("platt", cg["platt"]["group_a"]) in g:
+            a, b = cg["platt"]["group_a"], cg["platt"]["group_b"]
+            txt = (f"分群校准（第 7 节）：Platt 校准后 OOT“预测 − 实际” {GROUP_NAME[a]} {_pp(g[('platt', a)]['gap'])}、{GROUP_NAME[b]} {_pp(g[('platt', b)]['gap'])}，"
+                   f"组间差 {_pp(cg['platt']['estimate'])}（分块 [{_pp(cg['platt']['ci_low'])}, {_pp(cg['platt']['ci_high'])}]）")
+            txt += ("，区间不含 0：总体校准良好掩盖了组间的系统性差异。" if not (cg["platt"]["ci_low"] <= 0 <= cg["platt"]["ci_high"])
+                    else "，区间跨零，现有证据不足以确认组间校准差异。")
+            sb = CA.get("same_risk_bins") or {}
+            if "observed_to_expected_a" in sb and sb["observed_to_expected_a"] is not None:
+                txt += (f"同风险分箱内，{GROUP_NAME[sb['group_a']]}的实际违约笔数为按{GROUP_NAME[sb['group_b']]}箱内违约率推算值的 "
+                        f"{sb['observed_to_expected_a']:.3f} 倍。这是模型诊断；分组变量不回流到模型或阈值，也不能据此推出法律合规结论。")
+            out.append(txt)
+        rc = [x for x in CA.get("group_gaps", []) if x["metric"] == "risk_capture_rate" and x["ci_low"] is not None
+              and not (x["ci_low"] <= 0 <= x["ci_high"])]
+        if rc:
+            out.append("风险拦截率的组间差（违约者被拒绝的比例）在以下策略下区间不含 0：" + "；".join(
+                f"{POLICY_NAME[x['policy']]} {x['model']} {GROUP_NAME[x['group_a']]} − {GROUP_NAME[x['group_b']]} {_pp(x['estimate'])} "
+                f"[{_pp(x['ci_low'])}, {_pp(x['ci_high'])}]" for x in rc) + "。单个 DIR 接近 1 不能概括这些差异。")
+        sp = _spw_rows(CA, art)
+        if sp is not None:
+            raw = sp[sp["calibrator"] == "raw"].set_index("variant")
+            o, r = raw.loc["original"], raw.loc["reference"]
+            txt = (f"类别加权对照：`scale_pos_weight` {CA['scale_pos_weight']['original_spw']:.4f} → {CA['scale_pos_weight']['reference_spw']:g} 使未校准概率的 "
+                   f"Train 平均预测 {pct(o['train_mean_pred'])} → {pct(r['train_mean_pred'])}（实际 {pct(o['train_actual'])}）、OOT 平均预测 "
+                   f"{pct(o['oot_mean_pred'])} → {pct(r['oot_mean_pred'])}（实际 {pct(o['oot_actual'])}），OOT AUC {f4(o['oot_auc'])} → {f4(r['oot_auc'])}。")
+            main_src = abs(r["train_mean_pred"] - r["train_actual"]) < abs(o["train_mean_pred"] - o["train_actual"]) / 2
+            txt += "类别加权是 Train 上高估的主要来源；" if main_src else "类别加权只解释 Train 上高估的一部分；"
+            txt += ("不加权时 OOT 仍高估，这部分与 Train→OOT 违约率下降同时出现，需要单独的校准或重校准处理。" if r["oot_mean_pred"] > r["oot_actual"]
+                    else "不加权时 OOT 不再高估。")
+            if r["oot_auc"] > o["oot_auc"]:
+                txt += "不加权的 OOT AUC 反而更高；调参只在 Valid 上比较 AUC，这一差异属于事后观察，不据此改选参数。"
+            out.append(txt)
+    return out
 
 
 def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: dict[str, Any], ld: dict[str, Any],
@@ -909,6 +1259,7 @@ def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: d
                    f"{pct(g['oot_actual'])}），不能直接当违约概率用于定价或 EV 决策；Valid 上拟合的 {CAL_NAME[best]} 校准使 OOT ECE（等频）"
                    f"{f4(rows[('gbdt', 'raw')]['oot_ece_quantile'])} → {f4(rows[('gbdt', best)]['oot_ece_quantile'])}。"
                    f"但 Valid 违约率 {pct(g['valid_actual'])} 与 OOT {pct(g['oot_actual'])} 仍不同，校准器本身也会随先验继续漂移，上线后需定期重校准。")
+    neg += _batch2_negatives(art)
     neg.append("样本均为已放款客户，Swap-in 坏账率是在已放款人群内模拟得到的，存在拒绝推断偏差，上线前需小流量验证。")
 
     iv = fa["high_iv_audit"]
@@ -933,6 +1284,17 @@ def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: d
                         "自动拦截起到了防过拟合作用。")
         neg.append(txt)
     return neg
+
+
+def _readme_primary(art: Path) -> str:
+    """README 结论 1 的补充：事先指定主比较的 ΔAUC 区间（来自 09）。"""
+    if not (art / "uncertainty_summary.json").exists():
+        return ""
+    U = load_json(art / "uncertainty_summary.json")
+    pr, Lb = U["families"]["models"]["comparisons"][0], U["config"]["main_block_weeks"]
+    return (f"；事先指定的主比较 {pr['model_a']} − {pr['model_b']}：OOT ΔAUC {sg(pr['delong']['delta'])}，配对 DeLong 95% 区间 "
+            f"[{f4(pr['delong']['ci_low'])}, {f4(pr['delong']['ci_high'])}]、{Lb} 周分块 [{f4(pr['block_bootstrap']['auc']['ci_low'])}, "
+            f"{f4(pr['block_bootstrap']['auc']['ci_high'])}]")
 
 
 README_START, README_END = "<!-- KEY_RESULTS_START -->", "<!-- KEY_RESULTS_END -->"
@@ -963,7 +1325,7 @@ def readme_block(art: Path) -> str:
          '  E --> H["概率校准与策略仿真<br/>Platt / Isotonic · 单笔 EV · Swap-in/out"]', "```", "",
          "## 核心结论（OOT = WEEK_NUM ≥ 77 的盲测期）", "",
          f"1. **模型演进**：OOT AUC 评分卡 V0 {f4(ld['V0']['oot_auc'])} → 多表评分卡 V1 {f4(ld['V1']['oot_auc'])} → 冠军 {champ}（{ld[champ]['model']}）"
-         f"{f4(ld[champ]['oot_auc'])}；OOT Gini Stability {f4(ld['V1']['oot_stability'])} → {f4(ld[champ]['oot_stability'])}。",
+         f"{f4(ld[champ]['oot_auc'])}；OOT Gini Stability {f4(ld['V1']['oot_stability'])} → {f4(ld[champ]['oot_stability'])}" + _readme_primary(art) + "。",
          f"2. **业务价值**：固定 80% 通过率，坏账率 {pct(sw['same_approval']['base_bad_rate'])}（评分卡）→ {pct(sw['same_approval']['challenger_bad_rate'])}（GBDT）；"
          f"坏账率持平时通过率 +{sw['same_bad_rate']['abs_change'] * 100:.2f} 个百分点"
          + (f"。冠军原始概率 OOT 平均 {pct(rows[('gbdt', 'raw')]['oot_mean_pred'])}、实际 {pct(rows[('gbdt', 'raw')]['oot_actual'])}，"

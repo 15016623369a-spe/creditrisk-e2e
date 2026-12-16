@@ -2,7 +2,7 @@
 
 1. 数字溯源：报告 / README 结论区块中的每个数字，都必须能在 artifacts/*.json、*.csv、configs/config.yaml 的取值
    （或下方列出的、由这些取值确定性推导的派生量）中按常用格式（4 位小数、百分数、千分位整数等）找到；
-   代码片段（反引号内）、特征名/字段名中的数字、阶段编号（01–08）不计。
+   代码片段（反引号内）、特征名/字段名中的数字、阶段编号（01–09）不计。
 2. 措辞：报告与 README 中不得出现内部协作字样（AGENTS.md、经用户确认）、未渲染变量名（sentinel_future_years）、
    本地环境路径说明（含冒号的目录、/Users/）。
 
@@ -142,7 +142,7 @@ def numbers(md: str) -> list[str]:
     body = re.sub(r"`[^`]*`", "", md)                                       # 代码片段
     body = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body)                        # 图片链接
     body = re.sub(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b", "", body)      # 特征名/字段名
-    body = re.sub(r"(?<![\d.])0[1-8](?![\d.])", "", body)                   # 阶段编号 01–08
+    body = re.sub(r"(?<![\d.])0[1-9](?![\d.])", "", body)                   # 阶段编号 01–09
     return [n.replace(",", "").lstrip("+-").rstrip(".") for n in NUM.findall(body)]
 
 

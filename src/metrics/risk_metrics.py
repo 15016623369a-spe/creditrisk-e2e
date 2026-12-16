@@ -166,18 +166,23 @@ def compute_gini_stability(y_true: Any, y_score: Any, week_num: Any, w_fallingra
             continue
         weeks.append(float(wk))
         ginis.append(compute_gini(y[m], s[m]))
-    if len(weeks) < 2:
+    return {**stability_from_weekly(dict(zip(weeks, ginis)), w_fallingrate, w_resstd), "skipped_weeks": skipped,
+            "weekly_gini": dict(zip(weeks, ginis))}
+
+
+def stability_from_weekly(weekly_gini: dict[Any, float], w_fallingrate: float = 88.0, w_resstd: float = -0.5) -> dict[str, Any]:
+    """由逐周 Gini 计算稳定性分数（compute_gini_stability 的后半段），供逐周剔除等敏感性分析直接复用。"""
+    if len(weekly_gini) < 2:
         raise ValueError("可计算 Gini 的周数不足 2")
-    x, g = np.asarray(weeks), np.asarray(ginis)
+    x = np.asarray([float(k) for k in weekly_gini], dtype=float)
+    g = np.asarray(list(weekly_gini.values()), dtype=float)
     xc = x - x.mean()
     a = float((xc * (g - g.mean())).sum() / (xc * xc).sum())        # 最小二乘斜率
     b = float(g.mean() - a * x.mean())
     resid_std = float(np.std(g - (a * x + b)))
     return {"stability_score": float(g.mean() + w_fallingrate * min(0.0, a) + w_resstd * resid_std),
             "mean_gini": float(g.mean()), "slope_a": a, "intercept_b": b, "falling_rate": min(0.0, a),
-            "residual_std": resid_std, "slope_se": slope_standard_error(dict(zip(weeks, ginis))),
-            "n_weeks": len(weeks), "skipped_weeks": skipped,
-            "weekly_gini": dict(zip(weeks, ginis))}
+            "residual_std": resid_std, "slope_se": slope_standard_error(weekly_gini), "n_weeks": len(x)}
 
 
 def evaluate(y_true: Any, y_score: Any) -> dict[str, float]:
@@ -273,3 +278,28 @@ def expected_calibration_error(y_true: Any, y_prob: Any, bins: int = 10, strateg
     t = pd.DataFrame({"b": b, "y": y, "p": p}).groupby("b").agg(n=("y", "size"), mean_pred=("p", "mean"), actual=("y", "mean")).reset_index(drop=True)
     ece = float((t["n"] / len(y) * (t["actual"] - t["mean_pred"]).abs()).sum())
     return ece, t
+
+
+def _logistic_newton(X: np.ndarray, y: np.ndarray, offset: np.ndarray, iters: int = 100) -> np.ndarray:
+    """无惩罚逻辑回归的牛顿法：logit P(y=1) = X·β + offset。"""
+    beta = np.zeros(X.shape[1])
+    for _ in range(iters):
+        p = 1.0 / (1.0 + np.exp(-(X @ beta + offset)))
+        step = np.linalg.solve(X.T @ (X * (p * (1 - p))[:, None]), X.T @ (y - p))
+        beta += step
+        if np.abs(step).max() < 1e-10:
+            break
+    return beta
+
+
+def calibration_intercept_slope(y_true: Any, y_prob: Any) -> dict[str, float]:
+    """逻辑重校准：logit P(y=1) = α + β·logit(p)。
+
+    calibration_slope = β（< 1 表示预测过于分散，> 1 表示过于集中）；
+    calibration_intercept = 固定 β = 1（以 logit(p) 为偏移）时的 α，即“整体校准”截距（< 0 表示整体高估，> 0 表示整体低估）。"""
+    y = np.asarray(y_true, dtype=float)
+    p = np.clip(np.asarray(y_prob, dtype=float), 1e-9, 1 - 1e-9)
+    lp = np.log(p / (1 - p))
+    ab = _logistic_newton(np.column_stack([np.ones_like(lp), lp]), y, np.zeros_like(lp))
+    citl = _logistic_newton(np.ones((len(lp), 1)), y, lp)
+    return {"calibration_intercept": float(citl[0]), "calibration_slope": float(ab[1]), "slope_model_intercept": float(ab[0])}
