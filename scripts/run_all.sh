@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python}"
 "$PY" scripts/preflight.py "$@"                    # 运行前检查：依赖、原始数据、字段、配置与研究基准缓存状态
-for s in 01_data_audit_and_split 02_duckdb_feature_eng 03_baseline_scorecard 04_gbdt_benchmark build_references 05_stability_and_ablation 06_policy_simulation 07_proxy_audit 08_availability_comparison 09_paired_uncertainty 10_calibration_group_audit; do
+for s in 01_data_audit_and_split 02_duckdb_feature_eng 03_baseline_scorecard 04_gbdt_benchmark build_references 05_stability_and_ablation 06_policy_simulation 07_proxy_audit 08_availability_comparison 09_paired_uncertainty 10_calibration_group_audit 11_rolling_backtest 12_drift_factorial; do
   echo "=== $s"; "$PY" "experiments/$s.py" "$@"
 done
 "$PY" scripts/derive_report_supplement.py "$@"   # 由已落盘产物派生报告补充统计，不训练模型

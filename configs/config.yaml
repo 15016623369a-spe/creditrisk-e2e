@@ -154,3 +154,25 @@ calibration_audit:
   n_bins: 10                         # 同风险分箱：按 OOT 上 Platt 概率等频分箱
   breakeven_multipliers: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]   # 事先规定：以盈亏平衡概率 p* 的倍数划分阈值附近分段
   spw_reference: 1.0                 # scale_pos_weight 对照值（其余参数与特征固定为冠军 V3）
+
+# P1-1 多时间窗口向前回放（11）：每折从外层回放起点往回排 策略窗 → 校准窗 → 选模窗 → 训练窗（从最早一周开始），四段互不重叠。
+# 窗口违约数不足 min_window_events 时只把该窗口起点逐周前移直到够数；训练窗短于 min_train_weeks 则该折不可估计，不改用其他切法。
+rolling:
+  outer_windows: {A: [45, 52], B: [53, 60], C: [61, 68], D: [69, 76], R: [77, 91]}
+  development_folds: [A, B, C, D]    # 结论只看这些折；R 用分开的窗口复查已被多次查看的 77–91，不是新的盲测
+  window_weeks: {select: 8, calib: 4, policy: 4}
+  min_window_events: {smoke: 20, dev: 100, full: 300}
+  min_train_weeks: 12
+  label_lags: [0, 4, 8, 12]          # 假设性总标签延迟（周）：label_available_at = 决策周 + lag；不代表数据集真实观察期。
+                                     # 口径为外层截点统一拟合（各内部窗口在外层起点回顾性拟合），不模拟逐阶段部署
+  lag_models: [V1, V2]               # lag > 0 时只比较不调参的两个模型（控制计算量）；lag = 0 另含折内 Optuna 调参的 V3
+  primary: [champion, V1]            # 事先指定：每折冠军（选模窗 Gini Stability 最高的 GBDT）相对评分卡 V1
+
+# P1-3 新版漂移消融矩阵 D0–D5（12）：同一折、同一 LightGBM 默认参数、同一时间与属性规则；编号与 05 对照 D 无关
+drift_factorial:
+  d4_seeds: {smoke: 2, dev: 3, full: 5}
+  # 事先规定的可接受范围（开发折 A–D 的平均值，相对 D0）：模型分 PSI 下降，且 AUC 损失不超过 max_auc_loss、
+  # Gini Stability 损失不超过 max_stability_loss，才称为“可接受的稳定性改善”
+  acceptable: {max_auc_loss: 0.002, max_stability_loss: 0.005}
+  decomposition_min_rows: 200        # 拆解时非缺失样本少于此数记为不可估计
+  csi_levels: [0.10, 0.25]
