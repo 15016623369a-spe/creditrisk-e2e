@@ -3,7 +3,15 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "scripts/preflight.py",
+      "stage_code": "4d5889a94f9d9cad"
+    }
   },
   "raw_dir_source": "kaggle",
   "errors": [],
@@ -26,9 +34,25 @@
     "credit_bureau_a_2": 11,
     "credit_bureau_b_2": 1
   },
+  "period_group_cooccurrence": {
+    "credit_bureau_a_2": {
+      "active": {
+        "rows": 188298452,
+        "year_without_month": 0,
+        "month_without_year": 0,
+        "fields_outside_group": 0
+      },
+      "closed": {
+        "rows": 188298452,
+        "year_without_month": 0,
+        "month_without_year": 0,
+        "fields_outside_group": 0
+      }
+    }
+  },
   "references": {
-    "R0": "已过期（code_hash），将在 build_references 阶段重建",
-    "R1": "已过期（code_hash），将在 build_references 阶段重建",
-    "R3": "已过期（code_hash），将在 build_references 阶段重建"
+    "R0": "已过期（code_hash, raw_manifest_hash），将在 build_references 阶段重建",
+    "R1": "已过期（code_hash, raw_manifest_hash），将在 build_references 阶段重建",
+    "R3": "已过期（code_hash, raw_manifest_hash），将在 build_references 阶段重建"
   }
 }

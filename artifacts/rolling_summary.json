@@ -3,7 +3,15 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "experiments/11_rolling_backtest.py",
+      "stage_code": "d3e59f84c5d5198a"
+    }
   },
   "config": {
     "outer_windows": {
@@ -56,7 +64,12 @@
     ],
     "min_window_events": 300,
     "optuna_trials": 15,
-    "frozen_rate": 0.8
+    "frozen_rate": 0.8,
+    "lag_protocol": {
+      "name": "outer_cutoff_retrospective",
+      "label": "外层截点统一拟合",
+      "rule": "所有拟合窗只用决策周 < 外层起点 − lag 的申请；各内部窗口在外层起点回顾性拟合，不模拟逐阶段按真实日期部署"
+    }
   },
   "folds": [
     {
@@ -744,16 +757,16 @@
         "n_final": 410
       },
       "seconds": {
-        "screening": 23.12733554099941,
-        "V1": 99.44479316700017,
-        "V2": 171.52293058400028
+        "screening": 15.462915083000553,
+        "V1": 94.2020832499984,
+        "V2": 259.8952809170005
       },
       "V1_features": 18,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.6694096688413275,
-        "select_stability_with": 0.6746024566444793
+        "select_stability_without": 0.6738990217644579,
+        "select_stability_with": 0.6748103741092373
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -1167,9 +1180,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 482,
+      "V2_best_iter": 1046,
       "select_stability": {
-        "V2": 0.6746024566444793
+        "V2": 0.6748103741092373
       },
       "champion": "V3",
       "champion_source": "主流程 04"
@@ -1185,17 +1198,17 @@
         "n_final": 380
       },
       "seconds": {
-        "screening": 13.339470165999955,
-        "V1": 35.48668850000104,
-        "V2": 66.86092875000031,
-        "V3": 625.501102917
+        "screening": 10.960144042008324,
+        "V1": 38.29797279200284,
+        "V2": 68.479334750009,
+        "V3": 490.6706708749989
       },
       "V1_features": 22,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.2871148899164378,
-        "select_stability_with": 0.3747887397560661
+        "select_stability_without": 0.36349079790853805,
+        "select_stability_with": 0.36423736275095453
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -1579,25 +1592,25 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 371,
-      "V3_features": 268,
+      "V2_best_iter": 258,
+      "V3_features": 247,
       "V3_best_params": {
-        "num_leaves": 22,
-        "min_data_in_leaf": 1562,
-        "feature_fraction": 0.28558696712827514,
-        "bagging_fraction": 0.7736582755325856,
-        "lambda_l1": 0.001997206484706799,
-        "lambda_l2": 1.589646454022975,
-        "scale_pos_weight": 5.462349793991087,
+        "num_leaves": 61,
+        "min_data_in_leaf": 446,
+        "feature_fraction": 0.17869168768567417,
+        "bagging_fraction": 0.9402296264400632,
+        "lambda_l1": 0.11202598395908112,
+        "lambda_l2": 0.01929172565021972,
+        "scale_pos_weight": 16.28709746836509,
         "bagging_freq": 1
       },
-      "V3_best_iter": 680,
+      "V3_best_iter": 306,
       "optuna_trials": 15,
       "select_stability": {
-        "V2": 0.3747887397560661,
-        "V3": 0.3475776073643322
+        "V2": 0.36423736275095453,
+        "V3": 0.4727597921820676
       },
-      "champion": "V2"
+      "champion": "V3"
     },
     "B_lag0": {
       "screening": {
@@ -1610,17 +1623,17 @@
         "n_final": 405
       },
       "seconds": {
-        "screening": 14.980130833000658,
-        "V1": 52.55021737499919,
-        "V2": 79.80308583299848,
-        "V3": 760.7582836669972
+        "screening": 12.920937834001961,
+        "V1": 45.418332417000784,
+        "V2": 70.11514491699927,
+        "V3": 823.6765146250109
       },
       "V1_features": 19,
       "depth2_decision": {
         "n_features": 28,
         "used": false,
-        "select_stability_without": 0.4171025074387189,
-        "select_stability_with": 0.3196045617432203
+        "select_stability_without": 0.37365576270789114,
+        "select_stability_with": 0.30195023374610924
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -2001,8 +2014,8 @@
         "DOM_CB_DEBT_INCOME_RATIO",
         "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 265,
-      "V3_features": 245,
+      "V2_best_iter": 250,
+      "V3_features": 233,
       "V3_best_params": {
         "num_leaves": 16,
         "min_data_in_leaf": 1331,
@@ -2013,11 +2026,11 @@
         "scale_pos_weight": 8.054279937885967,
         "bagging_freq": 1
       },
-      "V3_best_iter": 730,
+      "V3_best_iter": 855,
       "optuna_trials": 15,
       "select_stability": {
-        "V2": 0.4171025074387189,
-        "V3": 0.4296866961161073
+        "V2": 0.37365576270789114,
+        "V3": 0.5064625063777619
       },
       "champion": "V3"
     },
@@ -2032,17 +2045,17 @@
         "n_final": 412
       },
       "seconds": {
-        "screening": 14.003058959002374,
-        "V1": 57.37054258400167,
-        "V2": 108.20436320799854,
-        "V3": 1405.7125070830007
+        "screening": 21.16126374999294,
+        "V1": 74.78034333299729,
+        "V2": 158.54018820798956,
+        "V3": 1539.7024261249899
       },
       "V1_features": 22,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.6569509933548036,
-        "select_stability_with": 0.6596692165104434
+        "select_stability_without": 0.6574940620421945,
+        "select_stability_with": 0.6592730274215812
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -2458,23 +2471,23 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 425,
-      "V3_features": 287,
+      "V2_best_iter": 379,
+      "V3_features": 281,
       "V3_best_params": {
-        "num_leaves": 22,
-        "min_data_in_leaf": 1236,
-        "feature_fraction": 0.28558696712827514,
-        "bagging_fraction": 0.7483102303818318,
-        "lambda_l1": 0.001997206484706799,
-        "lambda_l2": 1.589646454022975,
-        "scale_pos_weight": 5.103583754430911,
+        "num_leaves": 16,
+        "min_data_in_leaf": 1331,
+        "feature_fraction": 0.23491832580165195,
+        "bagging_fraction": 0.8886185629157466,
+        "lambda_l1": 1.6994548387478847,
+        "lambda_l2": 0.14189602987965216,
+        "scale_pos_weight": 7.711721905935948,
         "bagging_freq": 1
       },
-      "V3_best_iter": 957,
+      "V3_best_iter": 1247,
       "optuna_trials": 15,
       "select_stability": {
-        "V2": 0.6596692165104434,
-        "V3": 0.6769834992110411
+        "V2": 0.6592730274215812,
+        "V3": 0.6770742662525062
       },
       "champion": "V3"
     },
@@ -2489,17 +2502,17 @@
         "n_final": 414
       },
       "seconds": {
-        "screening": 15.482537167001283,
-        "V1": 81.6672526250004,
-        "V2": 168.08240762500282,
-        "V3": 1493.319223041999
+        "screening": 15.086056833009934,
+        "V1": 92.29515683399222,
+        "V2": 129.56908474999364,
+        "V3": 1402.7685192500066
       },
       "V1_features": 20,
       "depth2_decision": {
         "n_features": 27,
-        "used": true,
-        "select_stability_without": 0.4404032428195366,
-        "select_stability_with": 0.5041036801741939
+        "used": false,
+        "select_stability_without": 0.4550156081856386,
+        "select_stability_with": 0.4469096457596963
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -2888,52 +2901,25 @@
         "DOM_EMPLOYED_AGE_RATIO",
         "DOM_TAX_INCOME_RATIO",
         "DOM_CB_DEBT_INCOME_RATIO",
-        "DOM_DEPTH1_N_MISSING",
-        "D2APP_CNT",
-        "D2APP_cacccardblochreas_147M_nuniq",
-        "D2PER_CNT",
-        "D2PER_relatedpersons_role_762T_nuniq",
-        "D2PER_addres_district_368M_nuniq",
-        "D2PER_addres_zip_823M_nuniq",
-        "D2PER_conts_role_79M_nuniq",
-        "D2PER_empls_economicalst_849M_nuniq",
-        "D2PER_empls_employer_name_740M_nuniq",
-        "D2CBA_CNT",
-        "D2CBA_pmts_dpd_1073P_mean",
-        "D2CBA_pmts_dpd_303P_mean",
-        "D2CBA_pmts_overdue_1140A_mean",
-        "D2CBA_pmts_overdue_1152A_mean",
-        "D2CBA_pmts_overdue_1152A_sum",
-        "D2CBA_collater_valueofguarantee_1124L_mean",
-        "D2CBA_collater_valueofguarantee_876L_mean",
-        "D2CBA_pmts_month_158T_nuniq",
-        "D2CBA_pmts_month_706T_nuniq",
-        "D2CBA_pmts_year_1139T_nuniq",
-        "D2CBA_pmts_year_507T_nuniq",
-        "D2CBA_collater_typofvalofguarant_298M_nuniq",
-        "D2CBA_collater_typofvalofguarant_407M_nuniq",
-        "D2CBA_collaterals_typeofguarante_359M_nuniq",
-        "D2CBA_collaterals_typeofguarante_669M_nuniq",
-        "D2CBA_subjectroles_name_541M_nuniq",
-        "D2CBA_subjectroles_name_838M_nuniq"
+        "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 407,
-      "V3_features": 278,
+      "V2_best_iter": 474,
+      "V3_features": 272,
       "V3_best_params": {
         "num_leaves": 16,
-        "min_data_in_leaf": 1331,
-        "feature_fraction": 0.23491832580165195,
-        "bagging_fraction": 0.8886185629157466,
-        "lambda_l1": 1.6994548387478847,
-        "lambda_l2": 0.14189602987965216,
-        "scale_pos_weight": 7.568102040347614,
+        "min_data_in_leaf": 1430,
+        "feature_fraction": 0.2811459871200119,
+        "bagging_fraction": 0.831261142176991,
+        "lambda_l1": 0.017654048052495066,
+        "lambda_l2": 0.3984190594434688,
+        "scale_pos_weight": 6.579032037788409,
         "bagging_freq": 1
       },
-      "V3_best_iter": 1159,
+      "V3_best_iter": 1233,
       "optuna_trials": 15,
       "select_stability": {
-        "V2": 0.5041036801741939,
-        "V3": 0.4774351431003375
+        "V2": 0.4550156081856386,
+        "V3": 0.4436829784308189
       },
       "champion": "V2"
     },
@@ -2948,17 +2934,17 @@
         "n_final": 418
       },
       "seconds": {
-        "screening": 16.226230332998966,
-        "V1": 82.65895170899967,
-        "V2": 197.58801562499866,
-        "V3": 2667.4201979160025
+        "screening": 16.345596291997936,
+        "V1": 88.26289941700816,
+        "V2": 210.86478137499944,
+        "V3": 2246.0619092499983
       },
       "V1_features": 18,
       "depth2_decision": {
         "n_features": 29,
         "used": false,
-        "select_stability_without": 0.6685221144181519,
-        "select_stability_with": 0.46826966123205216
+        "select_stability_without": 0.6180738911109688,
+        "select_stability_with": 0.4541423715447857
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -3133,8 +3119,8 @@
         "APP_CREDIT_ANNUITY_RATIO_MEAN",
         "APP_DAYS_SINCE_LAST",
         "APP_LAST_CREDAMOUNT",
-        "APP_LAST_ACTUALDPD",
         "APP_CNT",
+        "APP_actualdpd_943P_max",
         "APP_maxdpdtolerance_577P_max",
         "APP_actualdpd_943P_mean",
         "APP_maxdpdtolerance_577P_mean",
@@ -3351,23 +3337,23 @@
         "DOM_CB_DEBT_INCOME_RATIO",
         "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 834,
-      "V3_features": 313,
+      "V2_best_iter": 785,
+      "V3_features": 309,
       "V3_best_params": {
-        "num_leaves": 33,
-        "min_data_in_leaf": 348,
-        "feature_fraction": 0.6526358336386918,
-        "bagging_fraction": 0.6351574180958428,
-        "lambda_l1": 1.617384067429391,
-        "lambda_l2": 33.32654842863801,
-        "scale_pos_weight": 1.3307320171486263,
+        "num_leaves": 35,
+        "min_data_in_leaf": 1609,
+        "feature_fraction": 0.5520110762504401,
+        "bagging_fraction": 0.7468462726409456,
+        "lambda_l1": 0.001437192511299472,
+        "lambda_l2": 0.10576369187565494,
+        "scale_pos_weight": 1.6606569747805318,
         "bagging_freq": 1
       },
-      "V3_best_iter": 984,
+      "V3_best_iter": 919,
       "optuna_trials": 15,
       "select_stability": {
-        "V2": 0.6685221144181519,
-        "V3": 0.3835638306417514
+        "V2": 0.6180738911109688,
+        "V3": 0.484802749541645
       },
       "champion": "V2"
     },
@@ -3382,16 +3368,16 @@
         "n_final": 388
       },
       "seconds": {
-        "screening": 22.267988207997405,
-        "V1": 46.99745370800156,
-        "V2": 52.42948695800078
+        "screening": 12.32238695799606,
+        "V1": 26.853062375012087,
+        "V2": 42.884466667004745
       },
       "V1_features": 22,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.6560319157636738,
-        "select_stability_with": 0.658831394596271
+        "select_stability_without": 0.6555375345086333,
+        "select_stability_with": 0.6571143537066348
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -3783,9 +3769,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 312,
+      "V2_best_iter": 227,
       "select_stability": {
-        "V2": 0.658831394596271
+        "V2": 0.6571143537066348
       },
       "champion": "V2"
     },
@@ -3800,16 +3786,16 @@
         "n_final": 385
       },
       "seconds": {
-        "screening": 13.412009416999354,
-        "V1": 42.20985712499896,
-        "V2": 58.45403937499941
+        "screening": 11.768733083998086,
+        "V1": 37.694870417006314,
+        "V2": 50.951017708008294
       },
       "V1_features": 20,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.3915462826132409,
-        "select_stability_with": 0.4548497566147569
+        "select_stability_without": 0.40359662348597247,
+        "select_stability_with": 0.5086184949507129
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -4198,9 +4184,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 265,
+      "V2_best_iter": 175,
       "select_stability": {
-        "V2": 0.4548497566147569
+        "V2": 0.5086184949507129
       },
       "champion": "V2"
     },
@@ -4215,16 +4201,16 @@
         "n_final": 409
       },
       "seconds": {
-        "screening": 14.865944832999958,
-        "V1": 58.03847250000035,
-        "V2": 95.25677758299935
+        "screening": 13.089110417000484,
+        "V1": 50.94176120799966,
+        "V2": 92.09199124999577
       },
       "V1_features": 21,
       "depth2_decision": {
         "n_features": 28,
-        "used": true,
-        "select_stability_without": 0.6392547223690075,
-        "select_stability_with": 0.6397809985688496
+        "used": false,
+        "select_stability_without": 0.6395373317984231,
+        "select_stability_with": 0.6386371108150601
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -4607,39 +4593,11 @@
         "DOM_EMPLOYED_AGE_RATIO",
         "DOM_TAX_INCOME_RATIO",
         "DOM_CB_DEBT_INCOME_RATIO",
-        "DOM_DEPTH1_N_MISSING",
-        "D2APP_CNT",
-        "D2APP_cacccardblochreas_147M_nuniq",
-        "D2PER_CNT",
-        "D2PER_relatedpersons_role_762T_nuniq",
-        "D2PER_addres_district_368M_nuniq",
-        "D2PER_addres_zip_823M_nuniq",
-        "D2PER_conts_role_79M_nuniq",
-        "D2PER_empls_economicalst_849M_nuniq",
-        "D2PER_empls_employer_name_740M_nuniq",
-        "D2CBA_CNT",
-        "D2CBA_pmts_dpd_1073P_mean",
-        "D2CBA_pmts_dpd_303P_mean",
-        "D2CBA_pmts_overdue_1140A_mean",
-        "D2CBA_pmts_overdue_1152A_mean",
-        "D2CBA_pmts_overdue_1140A_sum",
-        "D2CBA_pmts_overdue_1152A_sum",
-        "D2CBA_collater_valueofguarantee_1124L_mean",
-        "D2CBA_collater_valueofguarantee_876L_mean",
-        "D2CBA_pmts_month_158T_nuniq",
-        "D2CBA_pmts_month_706T_nuniq",
-        "D2CBA_pmts_year_1139T_nuniq",
-        "D2CBA_pmts_year_507T_nuniq",
-        "D2CBA_collater_typofvalofguarant_298M_nuniq",
-        "D2CBA_collater_typofvalofguarant_407M_nuniq",
-        "D2CBA_collaterals_typeofguarante_359M_nuniq",
-        "D2CBA_collaterals_typeofguarante_669M_nuniq",
-        "D2CBA_subjectroles_name_541M_nuniq",
-        "D2CBA_subjectroles_name_838M_nuniq"
+        "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 524,
+      "V2_best_iter": 465,
       "select_stability": {
-        "V2": 0.6397809985688496
+        "V2": 0.6395373317984231
       },
       "champion": "V2"
     },
@@ -4654,16 +4612,16 @@
         "n_final": 414
       },
       "seconds": {
-        "screening": 13.890251166998496,
-        "V1": 62.652192582998396,
-        "V2": 106.9210152079977
+        "screening": 13.808783250002307,
+        "V1": 64.88309758399555,
+        "V2": 130.8613577500073
       },
       "V1_features": 20,
       "depth2_decision": {
         "n_features": 28,
-        "used": true,
-        "select_stability_without": 0.46727397863009845,
-        "select_stability_with": 0.4805435172711227
+        "used": false,
+        "select_stability_without": 0.5141111142748498,
+        "select_stability_with": 0.4908957297461542
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -4837,8 +4795,8 @@
         "APP_CREDIT_ANNUITY_RATIO_MEAN",
         "APP_DAYS_SINCE_LAST",
         "APP_LAST_CREDAMOUNT",
-        "APP_LAST_ACTUALDPD",
         "APP_CNT",
+        "APP_actualdpd_943P_max",
         "APP_maxdpdtolerance_577P_max",
         "APP_actualdpd_943P_mean",
         "APP_maxdpdtolerance_577P_mean",
@@ -5051,39 +5009,11 @@
         "DOM_EMPLOYED_AGE_RATIO",
         "DOM_TAX_INCOME_RATIO",
         "DOM_CB_DEBT_INCOME_RATIO",
-        "DOM_DEPTH1_N_MISSING",
-        "D2APP_CNT",
-        "D2APP_cacccardblochreas_147M_nuniq",
-        "D2PER_CNT",
-        "D2PER_relatedpersons_role_762T_nuniq",
-        "D2PER_addres_district_368M_nuniq",
-        "D2PER_addres_zip_823M_nuniq",
-        "D2PER_conts_role_79M_nuniq",
-        "D2PER_empls_economicalst_849M_nuniq",
-        "D2PER_empls_employer_name_740M_nuniq",
-        "D2CBA_CNT",
-        "D2CBA_pmts_dpd_1073P_mean",
-        "D2CBA_pmts_dpd_303P_mean",
-        "D2CBA_pmts_overdue_1140A_mean",
-        "D2CBA_pmts_overdue_1152A_mean",
-        "D2CBA_pmts_overdue_1140A_sum",
-        "D2CBA_pmts_overdue_1152A_sum",
-        "D2CBA_collater_valueofguarantee_1124L_mean",
-        "D2CBA_collater_valueofguarantee_876L_mean",
-        "D2CBA_pmts_month_158T_nuniq",
-        "D2CBA_pmts_month_706T_nuniq",
-        "D2CBA_pmts_year_1139T_nuniq",
-        "D2CBA_pmts_year_507T_nuniq",
-        "D2CBA_collater_typofvalofguarant_298M_nuniq",
-        "D2CBA_collater_typofvalofguarant_407M_nuniq",
-        "D2CBA_collaterals_typeofguarante_359M_nuniq",
-        "D2CBA_collaterals_typeofguarante_669M_nuniq",
-        "D2CBA_subjectroles_name_541M_nuniq",
-        "D2CBA_subjectroles_name_838M_nuniq"
+        "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 401,
+      "V2_best_iter": 424,
       "select_stability": {
-        "V2": 0.4805435172711227
+        "V2": 0.5141111142748498
       },
       "champion": "V2"
     },
@@ -5098,16 +5028,16 @@
         "n_final": 417
       },
       "seconds": {
-        "screening": 15.188809041999775,
-        "V1": 76.19133350000266,
-        "V2": 126.50190708299851
+        "screening": 15.910965875009424,
+        "V1": 77.60593087499728,
+        "V2": 140.30386608300614
       },
       "V1_features": 19,
       "depth2_decision": {
         "n_features": 27,
-        "used": false,
-        "select_stability_without": 0.519965347440604,
-        "select_stability_with": 0.4747242471040848
+        "used": true,
+        "select_stability_without": 0.4797948302943542,
+        "select_stability_with": 0.49268925153612064
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -5499,11 +5429,38 @@
         "DOM_EMPLOYED_AGE_RATIO",
         "DOM_TAX_INCOME_RATIO",
         "DOM_CB_DEBT_INCOME_RATIO",
-        "DOM_DEPTH1_N_MISSING"
+        "DOM_DEPTH1_N_MISSING",
+        "D2APP_CNT",
+        "D2APP_cacccardblochreas_147M_nuniq",
+        "D2PER_CNT",
+        "D2PER_relatedpersons_role_762T_nuniq",
+        "D2PER_addres_district_368M_nuniq",
+        "D2PER_addres_zip_823M_nuniq",
+        "D2PER_conts_role_79M_nuniq",
+        "D2PER_empls_economicalst_849M_nuniq",
+        "D2PER_empls_employer_name_740M_nuniq",
+        "D2CBA_CNT",
+        "D2CBA_pmts_dpd_1073P_mean",
+        "D2CBA_pmts_dpd_303P_mean",
+        "D2CBA_pmts_overdue_1140A_mean",
+        "D2CBA_pmts_overdue_1152A_mean",
+        "D2CBA_pmts_overdue_1140A_sum",
+        "D2CBA_collater_valueofguarantee_1124L_mean",
+        "D2CBA_collater_valueofguarantee_876L_mean",
+        "D2CBA_pmts_month_158T_nuniq",
+        "D2CBA_pmts_month_706T_nuniq",
+        "D2CBA_pmts_year_1139T_nuniq",
+        "D2CBA_pmts_year_507T_nuniq",
+        "D2CBA_collater_typofvalofguarant_298M_nuniq",
+        "D2CBA_collater_typofvalofguarant_407M_nuniq",
+        "D2CBA_collaterals_typeofguarante_359M_nuniq",
+        "D2CBA_collaterals_typeofguarante_669M_nuniq",
+        "D2CBA_subjectroles_name_541M_nuniq",
+        "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 360,
+      "V2_best_iter": 425,
       "select_stability": {
-        "V2": 0.519965347440604
+        "V2": 0.49268925153612064
       },
       "champion": "V2"
     },
@@ -5518,16 +5475,16 @@
         "n_final": 334
       },
       "seconds": {
-        "screening": 8.935572624999622,
-        "V1": 19.681637333000253,
-        "V2": 29.577136250001786
+        "screening": 9.007711790996836,
+        "V1": 20.053968874999555,
+        "V2": 34.452062624986866
       },
       "V1_features": 24,
       "depth2_decision": {
         "n_features": 24,
         "used": true,
-        "select_stability_without": 0.5444566946210023,
-        "select_stability_with": 0.5478633441018826
+        "select_stability_without": 0.5509895247497522,
+        "select_stability_with": 0.5648774673192176
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -5865,9 +5822,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 200,
+      "V2_best_iter": 245,
       "select_stability": {
-        "V2": 0.5478633441018826
+        "V2": 0.5648774673192176
       },
       "champion": "V2"
     },
@@ -5882,16 +5839,16 @@
         "n_final": 380
       },
       "seconds": {
-        "screening": 10.936432875001628,
-        "V1": 30.48099566699966,
-        "V2": 50.741522874999646
+        "screening": 13.749263499994413,
+        "V1": 34.18793083300989,
+        "V2": 57.515135666995775
       },
       "V1_features": 22,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.2871148899164378,
-        "select_stability_with": 0.3747887397560661
+        "select_stability_without": 0.36349079790853805,
+        "select_stability_with": 0.36423736275095453
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -6275,9 +6232,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 371,
+      "V2_best_iter": 258,
       "select_stability": {
-        "V2": 0.3747887397560661
+        "V2": 0.36423736275095453
       },
       "champion": "V2"
     },
@@ -6292,16 +6249,16 @@
         "n_final": 405
       },
       "seconds": {
-        "screening": 12.070337165998353,
-        "V1": 43.252419332999125,
-        "V2": 61.623521582998364
+        "screening": 17.937240250001196,
+        "V1": 64.52889366699674,
+        "V2": 76.41290041700995
       },
       "V1_features": 19,
       "depth2_decision": {
         "n_features": 28,
         "used": false,
-        "select_stability_without": 0.4171025074387189,
-        "select_stability_with": 0.3196045617432203
+        "select_stability_without": 0.37365576270789114,
+        "select_stability_with": 0.30195023374610924
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -6682,9 +6639,9 @@
         "DOM_CB_DEBT_INCOME_RATIO",
         "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 265,
+      "V2_best_iter": 250,
       "select_stability": {
-        "V2": 0.4171025074387189
+        "V2": 0.37365576270789114
       },
       "champion": "V2"
     },
@@ -6699,16 +6656,16 @@
         "n_final": 412
       },
       "seconds": {
-        "screening": 13.710098583000217,
-        "V1": 55.49356670799898,
-        "V2": 119.64438904200142
+        "screening": 13.791485708003165,
+        "V1": 57.11454545900051,
+        "V2": 92.62968574999832
       },
       "V1_features": 22,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.6569509933548036,
-        "select_stability_with": 0.6596692165104434
+        "select_stability_without": 0.6574940620421945,
+        "select_stability_with": 0.6592730274215812
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -7124,9 +7081,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 425,
+      "V2_best_iter": 379,
       "select_stability": {
-        "V2": 0.6596692165104434
+        "V2": 0.6592730274215812
       },
       "champion": "V2"
     },
@@ -7141,16 +7098,16 @@
         "n_final": 414
       },
       "seconds": {
-        "screening": 18.413952625000093,
-        "V1": 80.98424420800075,
-        "V2": 143.13891724999849
+        "screening": 15.311548999990919,
+        "V1": 71.81343824999931,
+        "V2": 121.53778162499657
       },
       "V1_features": 20,
       "depth2_decision": {
         "n_features": 27,
-        "used": true,
-        "select_stability_without": 0.4404032428195366,
-        "select_stability_with": 0.5041036801741939
+        "used": false,
+        "select_stability_without": 0.4550156081856386,
+        "select_stability_with": 0.4469096457596963
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -7539,38 +7496,11 @@
         "DOM_EMPLOYED_AGE_RATIO",
         "DOM_TAX_INCOME_RATIO",
         "DOM_CB_DEBT_INCOME_RATIO",
-        "DOM_DEPTH1_N_MISSING",
-        "D2APP_CNT",
-        "D2APP_cacccardblochreas_147M_nuniq",
-        "D2PER_CNT",
-        "D2PER_relatedpersons_role_762T_nuniq",
-        "D2PER_addres_district_368M_nuniq",
-        "D2PER_addres_zip_823M_nuniq",
-        "D2PER_conts_role_79M_nuniq",
-        "D2PER_empls_economicalst_849M_nuniq",
-        "D2PER_empls_employer_name_740M_nuniq",
-        "D2CBA_CNT",
-        "D2CBA_pmts_dpd_1073P_mean",
-        "D2CBA_pmts_dpd_303P_mean",
-        "D2CBA_pmts_overdue_1140A_mean",
-        "D2CBA_pmts_overdue_1152A_mean",
-        "D2CBA_pmts_overdue_1152A_sum",
-        "D2CBA_collater_valueofguarantee_1124L_mean",
-        "D2CBA_collater_valueofguarantee_876L_mean",
-        "D2CBA_pmts_month_158T_nuniq",
-        "D2CBA_pmts_month_706T_nuniq",
-        "D2CBA_pmts_year_1139T_nuniq",
-        "D2CBA_pmts_year_507T_nuniq",
-        "D2CBA_collater_typofvalofguarant_298M_nuniq",
-        "D2CBA_collater_typofvalofguarant_407M_nuniq",
-        "D2CBA_collaterals_typeofguarante_359M_nuniq",
-        "D2CBA_collaterals_typeofguarante_669M_nuniq",
-        "D2CBA_subjectroles_name_541M_nuniq",
-        "D2CBA_subjectroles_name_838M_nuniq"
+        "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 407,
+      "V2_best_iter": 474,
       "select_stability": {
-        "V2": 0.5041036801741939
+        "V2": 0.4550156081856386
       },
       "champion": "V2"
     },
@@ -7585,16 +7515,16 @@
         "n_final": 332
       },
       "seconds": {
-        "screening": 12.848621333003393,
-        "V1": 20.101055999999517,
-        "V2": 31.908991166001215
+        "screening": 8.61493979099032,
+        "V1": 16.73762104100024,
+        "V2": 25.95596629200736
       },
       "V1_features": 25,
       "depth2_decision": {
         "n_features": 24,
         "used": true,
-        "select_stability_without": 0.5620923371967597,
-        "select_stability_with": 0.6137454626201447
+        "select_stability_without": 0.5090550409540933,
+        "select_stability_with": 0.6217349068538058
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -7930,9 +7860,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 178,
+      "V2_best_iter": 196,
       "select_stability": {
-        "V2": 0.6137454626201447
+        "V2": 0.6217349068538058
       },
       "champion": "V2"
     },
@@ -7947,16 +7877,16 @@
         "n_final": 388
       },
       "seconds": {
-        "screening": 13.477780249999341,
-        "V1": 31.158075125000323,
-        "V2": 54.95859437499894
+        "screening": 10.728083292007796,
+        "V1": 25.915150208005798,
+        "V2": 42.936669791990425
       },
       "V1_features": 22,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.6560319157636738,
-        "select_stability_with": 0.658831394596271
+        "select_stability_without": 0.6555375345086333,
+        "select_stability_with": 0.6571143537066348
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -8348,9 +8278,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 312,
+      "V2_best_iter": 227,
       "select_stability": {
-        "V2": 0.658831394596271
+        "V2": 0.6571143537066348
       },
       "champion": "V2"
     },
@@ -8365,16 +8295,16 @@
         "n_final": 385
       },
       "seconds": {
-        "screening": 14.286700874999951,
-        "V1": 43.860119165998185,
-        "V2": 64.07928316700054
+        "screening": 11.696010125000612,
+        "V1": 37.75621995799884,
+        "V2": 48.82700708399352
       },
       "V1_features": 20,
       "depth2_decision": {
         "n_features": 28,
         "used": true,
-        "select_stability_without": 0.3915462826132409,
-        "select_stability_with": 0.4548497566147569
+        "select_stability_without": 0.40359662348597247,
+        "select_stability_with": 0.5086184949507129
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -8763,9 +8693,9 @@
         "D2CBA_subjectroles_name_541M_nuniq",
         "D2CBA_subjectroles_name_838M_nuniq"
       ],
-      "V2_best_iter": 265,
+      "V2_best_iter": 175,
       "select_stability": {
-        "V2": 0.4548497566147569
+        "V2": 0.5086184949507129
       },
       "champion": "V2"
     },
@@ -8780,16 +8710,16 @@
         "n_final": 409
       },
       "seconds": {
-        "screening": 16.187343749999854,
-        "V1": 58.65034312499847,
-        "V2": 110.02904095800113
+        "screening": 12.848578459001146,
+        "V1": 51.07671962499444,
+        "V2": 93.55143395799678
       },
       "V1_features": 21,
       "depth2_decision": {
         "n_features": 28,
-        "used": true,
-        "select_stability_without": 0.6392547223690075,
-        "select_stability_with": 0.6397809985688496
+        "used": false,
+        "select_stability_without": 0.6395373317984231,
+        "select_stability_with": 0.6386371108150601
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -9172,39 +9102,11 @@
         "DOM_EMPLOYED_AGE_RATIO",
         "DOM_TAX_INCOME_RATIO",
         "DOM_CB_DEBT_INCOME_RATIO",
-        "DOM_DEPTH1_N_MISSING",
-        "D2APP_CNT",
-        "D2APP_cacccardblochreas_147M_nuniq",
-        "D2PER_CNT",
-        "D2PER_relatedpersons_role_762T_nuniq",
-        "D2PER_addres_district_368M_nuniq",
-        "D2PER_addres_zip_823M_nuniq",
-        "D2PER_conts_role_79M_nuniq",
-        "D2PER_empls_economicalst_849M_nuniq",
-        "D2PER_empls_employer_name_740M_nuniq",
-        "D2CBA_CNT",
-        "D2CBA_pmts_dpd_1073P_mean",
-        "D2CBA_pmts_dpd_303P_mean",
-        "D2CBA_pmts_overdue_1140A_mean",
-        "D2CBA_pmts_overdue_1152A_mean",
-        "D2CBA_pmts_overdue_1140A_sum",
-        "D2CBA_pmts_overdue_1152A_sum",
-        "D2CBA_collater_valueofguarantee_1124L_mean",
-        "D2CBA_collater_valueofguarantee_876L_mean",
-        "D2CBA_pmts_month_158T_nuniq",
-        "D2CBA_pmts_month_706T_nuniq",
-        "D2CBA_pmts_year_1139T_nuniq",
-        "D2CBA_pmts_year_507T_nuniq",
-        "D2CBA_collater_typofvalofguarant_298M_nuniq",
-        "D2CBA_collater_typofvalofguarant_407M_nuniq",
-        "D2CBA_collaterals_typeofguarante_359M_nuniq",
-        "D2CBA_collaterals_typeofguarante_669M_nuniq",
-        "D2CBA_subjectroles_name_541M_nuniq",
-        "D2CBA_subjectroles_name_838M_nuniq"
+        "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 524,
+      "V2_best_iter": 465,
       "select_stability": {
-        "V2": 0.6397809985688496
+        "V2": 0.6395373317984231
       },
       "champion": "V2"
     },
@@ -9219,16 +9121,16 @@
         "n_final": 414
       },
       "seconds": {
-        "screening": 17.025630625001213,
-        "V1": 74.14770437499828,
-        "V2": 133.8423260419986
+        "screening": 14.596216791993356,
+        "V1": 67.11214958400524,
+        "V2": 118.5659047079971
       },
       "V1_features": 20,
       "depth2_decision": {
         "n_features": 28,
-        "used": true,
-        "select_stability_without": 0.46727397863009845,
-        "select_stability_with": 0.4805435172711227
+        "used": false,
+        "select_stability_without": 0.5141111142748498,
+        "select_stability_with": 0.4908957297461542
       },
       "gbdt_features": [
         "amtinstpaidbefduel24m_4187115A",
@@ -9402,8 +9304,8 @@
         "APP_CREDIT_ANNUITY_RATIO_MEAN",
         "APP_DAYS_SINCE_LAST",
         "APP_LAST_CREDAMOUNT",
-        "APP_LAST_ACTUALDPD",
         "APP_CNT",
+        "APP_actualdpd_943P_max",
         "APP_maxdpdtolerance_577P_max",
         "APP_actualdpd_943P_mean",
         "APP_maxdpdtolerance_577P_mean",
@@ -9616,39 +9518,11 @@
         "DOM_EMPLOYED_AGE_RATIO",
         "DOM_TAX_INCOME_RATIO",
         "DOM_CB_DEBT_INCOME_RATIO",
-        "DOM_DEPTH1_N_MISSING",
-        "D2APP_CNT",
-        "D2APP_cacccardblochreas_147M_nuniq",
-        "D2PER_CNT",
-        "D2PER_relatedpersons_role_762T_nuniq",
-        "D2PER_addres_district_368M_nuniq",
-        "D2PER_addres_zip_823M_nuniq",
-        "D2PER_conts_role_79M_nuniq",
-        "D2PER_empls_economicalst_849M_nuniq",
-        "D2PER_empls_employer_name_740M_nuniq",
-        "D2CBA_CNT",
-        "D2CBA_pmts_dpd_1073P_mean",
-        "D2CBA_pmts_dpd_303P_mean",
-        "D2CBA_pmts_overdue_1140A_mean",
-        "D2CBA_pmts_overdue_1152A_mean",
-        "D2CBA_pmts_overdue_1140A_sum",
-        "D2CBA_pmts_overdue_1152A_sum",
-        "D2CBA_collater_valueofguarantee_1124L_mean",
-        "D2CBA_collater_valueofguarantee_876L_mean",
-        "D2CBA_pmts_month_158T_nuniq",
-        "D2CBA_pmts_month_706T_nuniq",
-        "D2CBA_pmts_year_1139T_nuniq",
-        "D2CBA_pmts_year_507T_nuniq",
-        "D2CBA_collater_typofvalofguarant_298M_nuniq",
-        "D2CBA_collater_typofvalofguarant_407M_nuniq",
-        "D2CBA_collaterals_typeofguarante_359M_nuniq",
-        "D2CBA_collaterals_typeofguarante_669M_nuniq",
-        "D2CBA_subjectroles_name_541M_nuniq",
-        "D2CBA_subjectroles_name_838M_nuniq"
+        "DOM_DEPTH1_N_MISSING"
       ],
-      "V2_best_iter": 401,
+      "V2_best_iter": 424,
       "select_stability": {
-        "V2": 0.4805435172711227
+        "V2": 0.5141111142748498
       },
       "champion": "V2"
     }
@@ -9657,7 +9531,7 @@
     "O_screening_equals_main": true,
     "O_V1_max_abs_diff": 0.0,
     "O_V2_max_abs_diff": 0.0,
-    "O_seconds": 307.72153520900065,
+    "O_seconds": 380.2609896250069,
     "O_frozen_cuts_equal_main": true,
     "O_champion_auc_equals_main": true
   },
@@ -9669,19 +9543,19 @@
       "D"
     ],
     "champion_by_fold": {
-      "A": "V2",
+      "A": "V3",
       "B": "V3",
       "C": "V3",
       "D": "V2"
     },
     "delta_auc": {
-      "A": 0.0554512675727602,
-      "B": 0.06974949746406156,
-      "C": 0.07474090993027793,
-      "D": 0.06471438918804984
+      "A": 0.06582110056400525,
+      "B": 0.06867442470349117,
+      "C": 0.07608725723346121,
+      "D": 0.06481644030301725
     },
     "folds_ci_excludes_zero_positive": 4,
-    "mean_delta_auc": 0.06616401603878738
+    "mean_delta_auc": 0.06884980570099372
   },
   "lag_sensitivity": [
     {
@@ -9697,8 +9571,8 @@
         "mean_platt_gap_pp": 0.24580262481270218
       },
       "V2": {
-        "mean_outer_auc": 0.8278101845454222,
-        "mean_platt_gap_pp": 0.3338241295355593
+        "mean_outer_auc": 0.8280134615283273,
+        "mean_platt_gap_pp": 0.3011524878358008
       },
       "V1_frozen_mean_approval_gap_pp": 0.04025806410385968,
       "change_vs_lag0": {
@@ -9721,14 +9595,14 @@
         "mean_platt_gap_pp": -0.07631926097507524
       },
       "V2": {
-        "mean_outer_auc": 0.824863513997135,
-        "mean_platt_gap_pp": 0.1279128045401206
+        "mean_outer_auc": 0.8236573950537109,
+        "mean_platt_gap_pp": 0.11169685910608085
       },
       "V1_frozen_mean_approval_gap_pp": 1.5774963865413745,
       "change_vs_lag0": {
         "V1_mean_outer_auc": 0.0016796565273973219,
-        "V2_mean_outer_auc": -0.0029466705482872335,
-        "V2_mean_platt_gap_pp": -0.20591132499543868,
+        "V2_mean_outer_auc": -0.0043560664746163935,
+        "V2_mean_platt_gap_pp": -0.18945562872971994,
         "V1_frozen_mean_approval_gap_pp": 1.5372383224375148
       }
     },
@@ -9745,14 +9619,14 @@
         "mean_platt_gap_pp": -0.36956119971028506
       },
       "V2": {
-        "mean_outer_auc": 0.8217796691750765,
-        "mean_platt_gap_pp": -0.039709136194765904
+        "mean_outer_auc": 0.8219345272639076,
+        "mean_platt_gap_pp": -0.05921310197510432
       },
       "V1_frozen_mean_approval_gap_pp": 1.7885599173906863,
       "change_vs_lag0": {
         "V1_mean_outer_auc": 0.001722660183923197,
-        "V2_mean_outer_auc": -0.006030515370345713,
-        "V2_mean_platt_gap_pp": -0.3735332657303252,
+        "V2_mean_outer_auc": -0.006078934264419744,
+        "V2_mean_platt_gap_pp": -0.3603655898109051,
         "V1_frozen_mean_approval_gap_pp": 1.7483018532868266
       }
     },
@@ -9769,28 +9643,28 @@
         "mean_platt_gap_pp": -0.6544730089700632
       },
       "V2": {
-        "mean_outer_auc": 0.8190791474928817,
-        "mean_platt_gap_pp": -0.2927484304979139
+        "mean_outer_auc": 0.8179540011428461,
+        "mean_platt_gap_pp": -0.3054108904481129
       },
       "V1_frozen_mean_approval_gap_pp": 2.50551282071477,
       "change_vs_lag0": {
         "V1_mean_outer_auc": -0.0005709776539730704,
-        "V2_mean_outer_auc": -0.008731037052540525,
-        "V2_mean_platt_gap_pp": -0.6265725600334732,
+        "V2_mean_outer_auc": -0.010059460385481223,
+        "V2_mean_platt_gap_pp": -0.6065633782839137,
         "V1_frozen_mean_approval_gap_pp": 2.46525475661091
       }
     }
   ],
   "review_vs_original": {
     "champion_outer_auc": {
-      "R": 0.8637897723636375,
-      "O": 0.869160218537483,
-      "R_minus_O": -0.005370446173845522
+      "R": 0.8636025960583502,
+      "O": 0.8688296906500428,
+      "R_minus_O": -0.0052270945916925715
     },
     "champion_platt_gap_pp": {
-      "R": 0.24073164907033942,
-      "O": 0.42925454199718505,
-      "R_minus_O": -0.18852289292684563
+      "R": 0.2272892361129701,
+      "O": 0.41833918638847256,
+      "R_minus_O": -0.19104995027550245
     },
     "V1_frozen_approval_rate": {
       "R": 0.7824859997115282,
@@ -9798,19 +9672,19 @@
       "R_minus_O": -0.004283178959118561
     },
     "champion_frozen_approval_rate": {
-      "R": 0.8921240930384232,
-      "O": 0.9012736656611962,
-      "R_minus_O": -0.009149572622772939
+      "R": 0.8923937514501978,
+      "O": 0.9017189155969171,
+      "R_minus_O": -0.009325164146719245
     },
     "champion_frozen_bad_rate": {
-      "R": 0.010262971059827498,
-      "O": 0.010492770564577853,
-      "R_minus_O": -0.00022979950475035538
+      "R": 0.010231760621776222,
+      "O": 0.010341542120746372,
+      "R_minus_O": -0.00010978149897014969
     },
     "frozen_bads_delta": {
-      "R": 166.0,
-      "O": 184.0,
-      "R_minus_O": -18.0
+      "R": 162.0,
+      "O": 163.0,
+      "R_minus_O": -1.0
     },
     "champions": {
       "R": "V2",
@@ -9819,6 +9693,7 @@
   },
   "notes": [
     "lag 为假设性总标签延迟，用于敏感性分析，不代表数据集真实的违约观察期与回传延迟",
+    "时间口径为外层截点统一拟合：各内部窗口在外层起点回顾性拟合，lag 只改变历史数据的可用截点，不模拟逐阶段按真实日期部署",
     "折 R / O 的外层 77–91 已在此前分析中被多次查看，是历史复查，不是新的盲测；结论只看开发折",
     "折内冠军只在 V2 / V3 中按选模窗 Gini Stability 选择；主流程冠军还比较了 XGBoost 与 CatBoost",
     "冻结阈值用原始分数（未校准）在策略窗拟合；Platt 校准只在校准窗拟合，二者都不使用外层标签"

@@ -3,7 +3,15 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "experiments/06_policy_simulation.py",
+      "stage_code": "85979a2a292e362a"
+    }
   },
   "champion": "V3",
   "evaluation_split": "oot",
@@ -12,114 +20,114 @@
       "approval_rate": 0.7,
       "matrix": {
         "both_approve": {
-          "n": 97097,
-          "bads": 363,
-          "bad_rate": 0.003738529511725388
+          "n": 96845,
+          "bads": 361,
+          "bad_rate": 0.0037276059682998606
         },
         "swap_in": {
-          "n": 14526,
-          "bads": 110,
-          "bad_rate": 0.007572628390472257
+          "n": 14778,
+          "bads": 113,
+          "bad_rate": 0.0076465015563675735
         },
         "swap_out": {
-          "n": 14526,
-          "bads": 585,
-          "bad_rate": 0.040272614622057
+          "n": 14778,
+          "bads": 587,
+          "bad_rate": 0.03972120719989173
         },
         "both_reject": {
-          "n": 33312,
-          "bads": 2354,
-          "bad_rate": 0.07066522574447646
+          "n": 33060,
+          "bads": 2351,
+          "bad_rate": 0.07111312764670297
         }
       },
       "same_approval": {
         "base_bad_rate": 0.00849287333255691,
-        "challenger_bad_rate": 0.004237477939134408,
-        "abs_change": -0.004255395393422502,
-        "rel_change": -0.501054852320675
+        "challenger_bad_rate": 0.004246436666278455,
+        "abs_change": -0.004246436666278455,
+        "rel_change": -0.5
       },
       "same_bad_rate": {
         "target_bad_rate": 0.00849287333255691,
         "base_approval": 0.7000018813377565,
-        "challenger_approval": 0.8617969284025561,
-        "abs_change": 0.16179504706479952,
-        "rel_change": 0.23113516031642223
+        "challenger_approval": 0.8594828829619782,
+        "abs_change": 0.15948100162422163,
+        "rel_change": 0.2278293900002688
       }
     },
     {
       "approval_rate": 0.8,
       "matrix": {
         "both_approve": {
-          "n": 115677,
-          "bads": 653,
-          "bad_rate": 0.00564502883027741
+          "n": 115468,
+          "bads": 656,
+          "bad_rate": 0.005681227699449198
         },
         "swap_in": {
-          "n": 11892,
-          "bads": 171,
-          "bad_rate": 0.01437941473259334
+          "n": 12101,
+          "bads": 177,
+          "bad_rate": 0.014626890339641352
         },
         "swap_out": {
-          "n": 11892,
-          "bads": 729,
-          "bad_rate": 0.061301715438950556
+          "n": 12101,
+          "bads": 726,
+          "bad_rate": 0.05999504173208826
         },
         "both_reject": {
-          "n": 20000,
-          "bads": 1859,
-          "bad_rate": 0.09295
+          "n": 19791,
+          "bads": 1853,
+          "bad_rate": 0.09362841695720277
         }
       },
       "same_approval": {
         "base_bad_rate": 0.010833352930570906,
-        "challenger_bad_rate": 0.00645924950418989,
-        "abs_change": -0.004374103426381016,
-        "rel_change": -0.40376266280752526
+        "challenger_bad_rate": 0.0065297995594540996,
+        "abs_change": -0.0043035533711168064,
+        "rel_change": -0.3972503617945007
       },
       "same_bad_rate": {
         "target_bad_rate": 0.010833352930570906,
         "base_approval": 0.8000012542251711,
-        "challenger_approval": 0.9097835834467362,
-        "abs_change": 0.10978232922156506,
-        "rel_change": 0.1372276963839176
+        "challenger_approval": 0.9102225622566019,
+        "abs_change": 0.11022130803143082,
+        "rel_change": 0.1377764190359726
       }
     },
     {
       "approval_rate": 0.85,
       "matrix": {
         "both_approve": {
-          "n": 125419,
-          "bads": 885,
-          "bad_rate": 0.007056347124438881
+          "n": 125292,
+          "bads": 898,
+          "bad_rate": 0.00716725728697762
         },
         "swap_in": {
-          "n": 10123,
-          "bads": 204,
-          "bad_rate": 0.020152128815568507
+          "n": 10250,
+          "bads": 209,
+          "bad_rate": 0.020390243902439025
         },
         "swap_out": {
-          "n": 10123,
-          "bads": 782,
-          "bad_rate": 0.07724982712634594
+          "n": 10250,
+          "bads": 769,
+          "bad_rate": 0.07502439024390244
         },
         "both_reject": {
-          "n": 13796,
-          "bads": 1541,
-          "bad_rate": 0.1116990432009278
+          "n": 13669,
+          "bads": 1536,
+          "bad_rate": 0.11237105859975126
         }
       },
       "same_approval": {
         "base_bad_rate": 0.012298770860692627,
-        "challenger_bad_rate": 0.008034409998376887,
-        "abs_change": -0.00426436086231574,
-        "rel_change": -0.34673065386922614
+        "challenger_bad_rate": 0.008167210163639315,
+        "abs_change": -0.004131560697053312,
+        "rel_change": -0.3359328134373125
       },
       "same_bad_rate": {
         "target_bad_rate": 0.012298770860692627,
         "base_approval": 0.8500009406688783,
-        "challenger_approval": 0.9339399602410621,
-        "abs_change": 0.08393901957218375,
-        "rel_change": 0.09875167844653313
+        "challenger_approval": 0.935470114949737,
+        "abs_change": 0.08546917428085865,
+        "rel_change": 0.10055185846453499
       }
     }
   ],
@@ -138,13 +146,13 @@
     "gbdt": {
       "interest_rate": 0.12,
       "lgd": 0.75,
-      "cutoff": 0.19564435182098575,
-      "valid_approval": 0.9627332111471404,
-      "oot_approval": 0.9597142875060359,
-      "oot_bad_rate": 0.014395211615491678,
-      "oot_profit": 906636018.3538476,
+      "cutoff": 0.23980552619868994,
+      "valid_approval": 0.9592086094271347,
+      "oot_approval": 0.9560143232514533,
+      "oot_bad_rate": 0.01394583035415587,
+      "oot_profit": 905065601.4345555,
       "approve_all_profit": 879832724.0850439,
-      "profit_per_applicant": 5685.62857597687
+      "profit_per_applicant": 5675.780293830815
     }
   },
   "frozen_threshold": {
@@ -169,8 +177,8 @@
       "base_cut": 0.046471118957827844,
       "base_fit_approved": 68093,
       "target_bad_rate": 0.012791329505235486,
-      "challenger_cut": 0.11262481433118368,
-      "challenger_fit_approved": 77410,
+      "challenger_cut": 0.14888500750097391,
+      "challenger_fit_approved": 77398,
       "status": "ok"
     },
     "status": "ok",
@@ -186,29 +194,26 @@
       },
       "gbdt": {
         "n": 159461.0,
-        "approved": 143718.0,
-        "bads": 1508.0,
-        "approved_amount": 7920054075.305176,
-        "default_amount": 89838287.09570312,
-        "approval_rate": 0.9012736656611962,
-        "bad_rate": 0.010492770564577853
+        "approved": 143789.0,
+        "bads": 1487.0,
+        "approved_amount": 7908447375.091553,
+        "default_amount": 85887109.48828125,
+        "approval_rate": 0.9017189155969171,
+        "bad_rate": 0.010341542120746372
       }
     },
     "delta": {
-      "approval_rate_pp": 11.450448699054938,
-      "approved": 18259,
-      "bads": 184,
-      "bad_rate_pp": -0.006047790703438659,
-      "default_amount": -8118424.791015625
+      "approval_rate_pp": 11.494973692627031,
+      "approved": 18330,
+      "bads": 163,
+      "bad_rate_pp": -0.021170635086586835,
+      "default_amount": -12069602.3984375
     },
     "n_weeks": 15,
     "weeks_exceeding_same_week_baseline": [
-      78,
-      80,
       85,
       86,
-      88,
-      89
+      88
     ],
     "weeks_exceeding_valid_limit": {
       "lr": [
@@ -226,24 +231,24 @@
     },
     "swap": {
       "both_approve": {
-        "n": 121727,
-        "bads": 956,
-        "bad_rate": 0.007853639701956017
+        "n": 121628,
+        "bads": 929,
+        "bad_rate": 0.007638043871476962
       },
       "swap_in": {
-        "n": 21991,
-        "bads": 552,
-        "bad_rate": 0.025101177754535946
+        "n": 22161,
+        "bads": 558,
+        "bad_rate": 0.025179369162041425
       },
       "swap_out": {
-        "n": 3732,
-        "bads": 368,
-        "bad_rate": 0.09860664523043944
+        "n": 3831,
+        "bads": 395,
+        "bad_rate": 0.10310623858000523
       },
       "both_reject": {
-        "n": 12011,
-        "bads": 1536,
-        "bad_rate": 0.12788277412371993
+        "n": 11841,
+        "bads": 1530,
+        "bad_rate": 0.12921205979224729
       }
     },
     "note": "阈值在 Valid 上拟合后冻结，逐笔应用到 OOT；OOT 已在此前的分析中被查看过，这是事后设计的冻结阈值复核，不是全新的盲测"
@@ -255,28 +260,28 @@
       {
         "model": "gbdt",
         "calibrator": "raw",
-        "oot_brier": 0.02023350140131176,
-        "oot_ece_quantile": 0.021045262994833894,
-        "oot_ece_uniform": 0.021065714030330914,
-        "oot_mean_pred": 0.04244234441286088,
+        "oot_brier": 0.022001138821414704,
+        "oot_ece_quantile": 0.033797746455947755,
+        "oot_ece_uniform": 0.033801644496277344,
+        "oot_mean_pred": 0.05519482787397472,
         "oot_actual": 0.02139708141802698
       },
       {
         "model": "gbdt",
         "calibrator": "platt",
-        "oot_brier": 0.01911142173685779,
-        "oot_ece_quantile": 0.004292545419971854,
-        "oot_ece_uniform": 0.004326188872118448,
-        "oot_mean_pred": 0.02568962683799883,
+        "oot_brier": 0.01910274758576168,
+        "oot_ece_quantile": 0.004183391863884733,
+        "oot_ece_uniform": 0.004213886960182302,
+        "oot_mean_pred": 0.025580473281911705,
         "oot_actual": 0.02139708141802698
       },
       {
         "model": "gbdt",
         "calibrator": "isotonic",
-        "oot_brier": 0.019136459454406375,
-        "oot_ece_quantile": 0.004327296422342476,
-        "oot_ece_uniform": 0.004410041354956884,
-        "oot_mean_pred": 0.025720538365298317,
+        "oot_brier": 0.019118498907428564,
+        "oot_ece_quantile": 0.004277398383477102,
+        "oot_ece_uniform": 0.0043442109625075505,
+        "oot_mean_pred": 0.025674479801504085,
         "oot_actual": 0.02139708141802698
       },
       {
@@ -309,11 +314,11 @@
     ],
     "prior_shift": {
       "gbdt": {
-        "train_mean_pred": 0.036578179171680984,
+        "train_mean_pred": 0.04691203163233973,
         "train_actual": 0.033167925296509894,
-        "valid_mean_pred": 0.040020692679117065,
+        "valid_mean_pred": 0.05221918209318615,
         "valid_actual": 0.024178767799238686,
-        "oot_mean_pred": 0.04244234441286088,
+        "oot_mean_pred": 0.05519482787397472,
         "oot_actual": 0.02139708141802698
       },
       "lr": {
@@ -327,8 +332,8 @@
     },
     "platt_params": {
       "gbdt": {
-        "slope": 1.0358772335595594,
-        "intercept": -0.49831763371713095
+        "slope": 1.0394424767875665,
+        "intercept": -0.8219468826708088
       },
       "lr": {
         "slope": 1.0102933693363756,
@@ -344,10 +349,10 @@
         "interest_rate": 0.12,
         "lgd": 0.75,
         "strategy": "A_uniform_cutoff",
-        "threshold_raw_prob": 0.19564435182098575,
-        "oot_approval": 0.9597142875060359,
-        "oot_bad_rate": 0.014395211615491678,
-        "oot_profit": 906636018.3538476,
+        "threshold_raw_prob": 0.23980552619868994,
+        "oot_approval": 0.9560143232514533,
+        "oot_bad_rate": 0.01394583035415587,
+        "oot_profit": 905065601.4345555,
         "p_star": null
       },
       {
@@ -356,9 +361,9 @@
         "lgd": 0.75,
         "strategy": "B_ev_raw",
         "threshold_raw_prob": null,
-        "oot_approval": 0.9266090141163043,
-        "oot_bad_rate": 0.011769244304876893,
-        "oot_profit": 891085115.9589549,
+        "oot_approval": 0.8910391882654694,
+        "oot_bad_rate": 0.00986022549723407,
+        "oot_profit": 865657180.489951,
         "p_star": 0.13793103448275862
       },
       {
@@ -367,9 +372,9 @@
         "lgd": 0.75,
         "strategy": "B_ev_platt",
         "threshold_raw_prob": null,
-        "oot_approval": 0.9668194731000056,
-        "oot_bad_rate": 0.01526885905169618,
-        "oot_profit": 907709261.355205,
+        "oot_approval": 0.9672835364132922,
+        "oot_bad_rate": 0.015170768392935867,
+        "oot_profit": 907496872.6511865,
         "p_star": 0.13793103448275862
       },
       {
@@ -378,9 +383,9 @@
         "lgd": 0.75,
         "strategy": "B_ev_isotonic",
         "threshold_raw_prob": null,
-        "oot_approval": 0.9607552943980032,
-        "oot_bad_rate": 0.014516687010045496,
-        "oot_profit": 907028420.0513084,
+        "oot_approval": 0.964624579050677,
+        "oot_bad_rate": 0.014874528669873878,
+        "oot_profit": 906391583.560957,
         "p_star": 0.13793103448275862
       },
       {
@@ -430,9 +435,9 @@
     ],
     "valid_cutoff_vs_p_star": {
       "gbdt": {
-        "valid_cutoff_raw_prob": 0.19564435182098575,
-        "valid_cutoff_as_platt_prob": 0.1231663013584601,
-        "valid_cutoff_as_isotonic_prob": 0.11510791366906475
+        "valid_cutoff_raw_prob": 0.23980552619868994,
+        "valid_cutoff_as_platt_prob": 0.11699501880264236,
+        "valid_cutoff_as_isotonic_prob": 0.12828947368421054
       },
       "lr": {
         "valid_cutoff_raw_prob": 0.17501074261083288,
@@ -443,8 +448,8 @@
     "best_strategy_by_grid": {
       "gbdt": {
         "B_ev_platt": 8,
-        "B_ev_isotonic": 4,
-        "A_uniform_cutoff": 3
+        "B_ev_isotonic": 5,
+        "A_uniform_cutoff": 2
       },
       "lr": {
         "A_uniform_cutoff": 6,
@@ -459,121 +464,121 @@
       "interest_rate": 0.08,
       "lgd": 0.65,
       "lr_profit": 557305305.4356934,
-      "gbdt_profit": 584270982.5349901,
-      "uplift": 26965677.09929669,
-      "uplift_pct": 0.0483858252133726
+      "gbdt_profit": 584131067.4750389,
+      "uplift": 26825762.039345503,
+      "uplift_pct": 0.048134768820069826
     },
     {
       "interest_rate": 0.08,
       "lgd": 0.7,
       "lr_profit": 548465863.3033007,
-      "gbdt_profit": 578042711.1269336,
-      "uplift": 29576847.823632836,
-      "uplift_pct": 0.05392650628335804
+      "gbdt_profit": 578357194.4783593,
+      "uplift": 29891331.175058603,
+      "uplift_pct": 0.05449989356681027
     },
     {
       "interest_rate": 0.08,
       "lgd": 0.75,
       "lr_profit": 539615077.515166,
-      "gbdt_profit": 569507247.4424608,
-      "uplift": 29892169.92729473,
-      "uplift_pct": 0.0553953571218636
+      "gbdt_profit": 572583321.4816796,
+      "uplift": 32968243.966513515,
+      "uplift_pct": 0.06109585395264819
     },
     {
       "interest_rate": 0.08,
       "lgd": 0.8,
       "lr_profit": 530698150.52390623,
-      "gbdt_profit": 557200969.4476953,
-      "uplift": 26502818.923789024,
-      "uplift_pct": 0.04993953511544254
+      "gbdt_profit": 566809448.485,
+      "uplift": 36111297.96109378,
+      "uplift_pct": 0.06804489129167803
     },
     {
       "interest_rate": 0.08,
       "lgd": 0.85,
       "lr_profit": 521514167.8296387,
-      "gbdt_profit": 552587927.9828026,
-      "uplift": 31073760.15316391,
-      "uplift_pct": 0.0595837315072036
+      "gbdt_profit": 560462854.8111131,
+      "uplift": 38948686.9814744,
+      "uplift_pct": 0.07468385210619558
     },
     {
       "interest_rate": 0.12,
       "lgd": 0.65,
       "lr_profit": 904284932.1780467,
-      "gbdt_profit": 919744654.7120508,
-      "uplift": 15459722.534004092,
-      "uplift_pct": 0.017096074460477898
+      "gbdt_profit": 923411935.9113817,
+      "uplift": 19127003.73333502,
+      "uplift_pct": 0.021151523212120778
     },
     {
       "interest_rate": 0.12,
       "lgd": 0.7,
       "lr_profit": 891543747.0890138,
-      "gbdt_profit": 913190336.5329492,
-      "uplift": 21646589.443935394,
-      "uplift_pct": 0.02427989598335902
+      "gbdt_profit": 911407367.882627,
+      "uplift": 19863620.793613195,
+      "uplift_pct": 0.022280029284564053
     },
     {
       "interest_rate": 0.12,
       "lgd": 0.75,
       "lr_profit": 881210955.6547118,
-      "gbdt_profit": 906636018.3538476,
-      "uplift": 25425062.69913578,
-      "uplift_pct": 0.028852413302380885
+      "gbdt_profit": 905065601.4345555,
+      "uplift": 23854645.779843688,
+      "uplift_pct": 0.027070300961159116
     },
     {
       "interest_rate": 0.12,
       "lgd": 0.8,
       "lr_profit": 870878164.2204101,
-      "gbdt_profit": 899998507.317363,
-      "uplift": 29120343.096952915,
-      "uplift_pct": 0.03343790703837519
+      "gbdt_profit": 898723834.9864844,
+      "uplift": 27845670.7660743,
+      "uplift_pct": 0.03197424382663343
     },
     {
       "interest_rate": 0.12,
       "lgd": 0.85,
       "lr_profit": 860545372.7861083,
-      "gbdt_profit": 893565335.6692674,
-      "uplift": 33019962.88315916,
-      "uplift_pct": 0.03837097255691873
+      "gbdt_profit": 892382068.5384132,
+      "uplift": 31836695.75230491,
+      "uplift_pct": 0.036995952519307825
     },
     {
       "interest_rate": 0.16,
       "lgd": 0.65,
       "lr_profit": 1253711640.563809,
-      "gbdt_profit": 1266993370.453296,
-      "uplift": 13281729.889487028,
-      "uplift_pct": 0.010593927231555477
+      "gbdt_profit": 1264688759.312534,
+      "uplift": 10977118.748725176,
+      "uplift_pct": 0.008755696600048027
     },
     {
       "interest_rate": 0.16,
       "lgd": 0.7,
       "lr_profit": 1242712637.2683988,
-      "gbdt_profit": 1258328456.8021975,
-      "uplift": 15615819.533798695,
-      "uplift_pct": 0.012565913522955524
+      "gbdt_profit": 1256952855.0017676,
+      "uplift": 14240217.733368874,
+      "uplift_pct": 0.011458978774586404
     },
     {
       "interest_rate": 0.16,
       "lgd": 0.75,
       "lr_profit": 1230789542.0098636,
-      "gbdt_profit": 1249260441.0173535,
-      "uplift": 18470899.00748992,
-      "uplift_pct": 0.015007357778915782
+      "gbdt_profit": 1249216950.6910012,
+      "uplift": 18427408.68113756,
+      "uplift_pct": 0.014972022471888929
     },
     {
       "interest_rate": 0.16,
       "lgd": 0.8,
       "lr_profit": 1219973146.6746094,
-      "gbdt_profit": 1241961762.647578,
-      "uplift": 21988615.97296858,
-      "uplift_pct": 0.018023852437166282
+      "gbdt_profit": 1241146680.268047,
+      "uplift": 21173533.59343767,
+      "uplift_pct": 0.01735573742024755
     },
     {
       "interest_rate": 0.16,
       "lgd": 0.85,
       "lr_profit": 1209156751.3393557,
-      "gbdt_profit": 1234663084.2778027,
-      "uplift": 25506332.938447,
-      "uplift_pct": 0.02109431462065957
+      "gbdt_profit": 1233739431.7219872,
+      "uplift": 24582680.38263154,
+      "uplift_pct": 0.0203304330521265
     }
   ],
   "assumptions": {

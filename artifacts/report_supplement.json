@@ -3,7 +3,15 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "scripts/derive_report_supplement.py",
+      "stage_code": "09688c259f5fd031"
+    }
   },
   "note": "由本次运行已落盘产物派生，未训练任何模型",
   "scorecard_oot_score_distribution": {
@@ -54,19 +62,19 @@
     "PER0_incometype_1044T": "depth1",
     "D2CBA_pmts_dpd_303P_mean": "depth2",
     "pmtnum_254L": "static",
-    "DOM_CREDIT_ANNUITY_RATIO": "static",
     "CBA_dateofcredstart_739_DAYS_max": "depth1",
+    "DOM_CREDIT_ANNUITY_RATIO": "static",
+    "isbidproduct_1095L": "static",
+    "annuity_780A": "static",
+    "CBA_numberofoverdueinstlmax_1039L_mean": "depth1",
     "D2CBA_pmts_overdue_1140A_mean": "depth2",
+    "D2CBA_pmts_dpd_1073P_mean": "depth2",
     "CBA_residualamount_856A_mean": "depth1",
     "TAXA_amount_4527230A_sum": "depth1",
-    "isbidproduct_1095L": "static",
     "PER0_birth_259_DAYS": "depth1",
-    "D2CBA_pmts_dpd_1073P_mean": "depth2",
-    "CBA_numberofoverdueinstlmax_1039L_mean": "depth1",
-    "annuity_780A": "static",
-    "currdebt_22A": "static",
-    "applicationscnt_867L": "static",
-    "PER0_language1_981M": "depth1"
+    "D2CBA_pmts_overdue_1152A_mean": "depth2",
+    "PER0_language1_981M": "depth1",
+    "CBA_refreshdate_3813885_DAYS_max": "depth1"
   },
   "high_iv_blocked_review": {
     "PER0_registaddr_zipcode_184M": {
@@ -112,25 +120,25 @@
     "main": {
       "champion": "V3",
       "model": "lgb_tuned",
-      "oot_auc": 0.869160218537483,
+      "oot_auc": 0.8688296906500428,
       "groups": {
         "F": {
           "n": 103321,
-          "approval_rate": 0.8126615112126286,
+          "approval_rate": 0.8128163684052613,
           "bad_rate": 0.01757629136380794,
-          "approved_bad_rate": 0.005442744000476389
+          "approved_bad_rate": 0.005405984687012539
         },
         "M": {
           "n": 56140,
-          "approval_rate": 0.7767011043819024,
+          "approval_rate": 0.7764161026006412,
           "bad_rate": 0.028428927680798004,
-          "approved_bad_rate": 0.008416659022108064
+          "approved_bad_rate": 0.00869505368450032
         }
       },
       "high_group": "F",
       "low_group": "M",
-      "gap_pp": 3.596040683072621,
-      "disparate_impact_ratio": 0.9557498339289292,
+      "gap_pp": 3.640026580462008,
+      "disparate_impact_ratio": 0.9552171102606642,
       "n_group_missing": 0
     }
   },
@@ -139,23 +147,23 @@
       "tier": "R1",
       "V1_auc": 0.7842533070649939,
       "V1_stability": 0.5279302769678392,
-      "V4_xgb_auc": 0.8676654966651328,
-      "V4_xgb_stability": 0.7124460806605296,
+      "V4_xgb_auc": 0.8677425233020226,
+      "V4_xgb_stability": 0.712637938041881,
       "V1_dir": 0.9896259885425817,
-      "V4_xgb_dir": 0.9620245791456161,
+      "V4_xgb_dir": 0.9631623817966382,
       "V1_gap_pp": 0.8355384789074272,
-      "V4_xgb_gap_pp": 3.079206388747413
+      "V4_xgb_gap_pp": 2.9857363567949657
     },
     "after": {
       "tier": "R2",
       "V1_auc": 0.7842533070649939,
       "V1_stability": 0.5279302769678392,
-      "V4_xgb_auc": 0.8677914133923591,
-      "V4_xgb_stability": 0.7131906446896099,
+      "V4_xgb_auc": 0.8678671056045559,
+      "V4_xgb_stability": 0.7136307902478121,
       "V1_dir": 0.9896259885425817,
-      "V4_xgb_dir": 0.9632963016761161,
+      "V4_xgb_dir": 0.9597517421868346,
       "V1_gap_pp": 0.8355384789074272,
-      "V4_xgb_gap_pp": 2.97473988244763
+      "V4_xgb_gap_pp": 3.2661464526522743
     }
   },
   "scorecard_protected_check": {

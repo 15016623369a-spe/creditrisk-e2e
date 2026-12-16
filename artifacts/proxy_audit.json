@@ -3,7 +3,15 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "experiments/07_proxy_audit.py",
+      "stage_code": "f9f63706335b2c2b"
+    }
   },
   "label": "sex_738L（1 = M，0 = F），person_1 申请人行，仅用于本审计",
   "n": {
@@ -16,14 +24,14 @@
   "candidate_features": 410,
   "champion": "V3",
   "sex_audit_model": {
-    "train_auc": 0.8907929894379205,
-    "valid_auc": 0.8337108178790369,
-    "oot_auc": 0.8168377657854404,
-    "best_iter": 3000,
+    "train_auc": 0.8908656596563488,
+    "valid_auc": 0.8341104895836257,
+    "oot_auc": 0.8166437488112758,
+    "best_iter": 2999,
     "n_features": 410,
-    "seconds": 295.1962690829969
+    "seconds": 373.63977554099984
   },
-  "champion_score_sex_auc": 0.536440700316828,
+  "champion_score_sex_auc": 0.5357218347955457,
   "proxy_auc_flag": 0.6,
   "top_k": 20,
   "n_strong_univariate": 2,
@@ -32,9 +40,9 @@
       "feature": "PER0_incometype_1044T",
       "group": "depth1",
       "univariate_sex_auc": 0.64239644003685,
-      "sex_model_shap": 0.5967448321959238,
+      "sex_model_shap": 0.6023752831735607,
       "sex_shap_rank": 1,
-      "risk_model_shap": 0.2006884957620753,
+      "risk_model_shap": 0.2020184961511059,
       "risk_shap_rank": 1.0,
       "in_champion": true
     },
@@ -42,10 +50,10 @@
       "feature": "CBA_totalamount_6A_mean",
       "group": "depth1",
       "univariate_sex_auc": 0.6023574600002737,
-      "sex_model_shap": 0.09731534154272,
-      "sex_shap_rank": 9,
-      "risk_model_shap": 0.0173597949521039,
-      "risk_shap_rank": 113.0,
+      "sex_model_shap": 0.0974173467776823,
+      "sex_shap_rank": 10,
+      "risk_model_shap": 0.0192817117358196,
+      "risk_shap_rank": 104.0,
       "in_champion": true
     }
   ],
@@ -54,9 +62,9 @@
       "feature": "PER0_incometype_1044T",
       "group": "depth1",
       "univariate_sex_auc": 0.64239644003685,
-      "sex_model_shap": 0.5967448321959238,
+      "sex_model_shap": 0.6023752831735607,
       "sex_shap_rank": 1,
-      "risk_model_shap": 0.2006884957620753,
+      "risk_model_shap": 0.2020184961511059,
       "risk_shap_rank": 1.0,
       "in_champion": true
     },
@@ -64,140 +72,140 @@
       "feature": "PER0_birth_259_DAYS",
       "group": "depth1",
       "univariate_sex_auc": 0.5967429568380366,
-      "sex_model_shap": 0.4978006815600447,
+      "sex_model_shap": 0.5091528013465241,
       "sex_shap_rank": 2,
-      "risk_model_shap": 0.0721461110477654,
-      "risk_shap_rank": 14.0,
-      "in_champion": true
-    },
-    {
-      "feature": "CBA_totalamount_6A_max",
-      "group": "depth1",
-      "univariate_sex_auc": 0.5967722644375377,
-      "sex_model_shap": 0.1324261000158691,
-      "sex_shap_rank": 3,
-      "risk_model_shap": 0.0124843372062609,
-      "risk_shap_rank": 151.0,
+      "risk_model_shap": 0.063423449591016,
+      "risk_shap_rank": 17.0,
       "in_champion": true
     },
     {
       "feature": "dateofbirth_337_DAYS",
       "group": "static",
       "univariate_sex_auc": 0.5977252411262376,
-      "sex_model_shap": 0.1320553103240708,
-      "sex_shap_rank": 4,
-      "risk_model_shap": 0.0337065929422933,
+      "sex_model_shap": 0.13372976784329288,
+      "sex_shap_rank": 3,
+      "risk_model_shap": 0.0350473778961871,
       "risk_shap_rank": 50.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_totalamount_6A_max",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5967722644375377,
+      "sex_model_shap": 0.13162439296348938,
+      "sex_shap_rank": 4,
+      "risk_model_shap": 0.0133961817266537,
+      "risk_shap_rank": 138.0,
       "in_champion": true
     },
     {
       "feature": "APP_mainoccupationinc_437A_mean",
       "group": "depth1",
       "univariate_sex_auc": 0.5478648455991347,
-      "sex_model_shap": 0.12831130119414738,
+      "sex_model_shap": 0.1263385473250077,
       "sex_shap_rank": 5,
-      "risk_model_shap": 0.014659926141331,
-      "risk_shap_rank": 138.0,
-      "in_champion": true
-    },
-    {
-      "feature": "APP_employedfrom_700_DAYS_min",
-      "group": "depth1",
-      "univariate_sex_auc": 0.5466122677218398,
-      "sex_model_shap": 0.12151760324690826,
-      "sex_shap_rank": 6,
-      "risk_model_shap": 0.0404129244845263,
-      "risk_shap_rank": 35.0,
+      "risk_model_shap": 0.0122100511073988,
+      "risk_shap_rank": 147.0,
       "in_champion": true
     },
     {
       "feature": "APP_employedfrom_700_DAYS_max",
       "group": "depth1",
       "univariate_sex_auc": 0.5484877917746716,
-      "sex_model_shap": 0.11463392116340212,
-      "sex_shap_rank": 7,
-      "risk_model_shap": 0.01906058069101,
+      "sex_model_shap": 0.12252900757280485,
+      "sex_shap_rank": 6,
+      "risk_model_shap": 0.0195858220337126,
       "risk_shap_rank": 102.0,
       "in_champion": true
     },
     {
-      "feature": "TAXC_pmtamount_36A_mean",
+      "feature": "APP_employedfrom_700_DAYS_min",
       "group": "depth1",
-      "univariate_sex_auc": 0.5,
-      "sex_model_shap": 0.10763582506791468,
-      "sex_shap_rank": 8,
-      "risk_model_shap": 0.005072671413032,
-      "risk_shap_rank": 267.0,
-      "in_champion": true
-    },
-    {
-      "feature": "CBA_totalamount_6A_mean",
-      "group": "depth1",
-      "univariate_sex_auc": 0.6023574600002737,
-      "sex_model_shap": 0.09731534154272,
-      "sex_shap_rank": 9,
-      "risk_model_shap": 0.0173597949521039,
-      "risk_shap_rank": 113.0,
-      "in_champion": true
-    },
-    {
-      "feature": "CBA_instlamount_768A_sum",
-      "group": "depth1",
-      "univariate_sex_auc": 0.5214507250029857,
-      "sex_model_shap": 0.0949636244888633,
-      "sex_shap_rank": 10,
-      "risk_model_shap": 0.0076117582647045,
-      "risk_shap_rank": 216.0,
-      "in_champion": true
-    },
-    {
-      "feature": "CBA_refreshdate_3813885_DAYS_max",
-      "group": "depth1",
-      "univariate_sex_auc": 0.5082125708187971,
-      "sex_model_shap": 0.09331869545781135,
-      "sex_shap_rank": 11,
-      "risk_model_shap": 0.0423326103907074,
-      "risk_shap_rank": 33.0,
+      "univariate_sex_auc": 0.5466122677218398,
+      "sex_model_shap": 0.11673933249207302,
+      "sex_shap_rank": 7,
+      "risk_model_shap": 0.0418032762009791,
+      "risk_shap_rank": 37.0,
       "in_champion": true
     },
     {
       "feature": "DOM_PRICE_CREDIT_RATIO",
       "group": "static",
       "univariate_sex_auc": 0.5343595739636994,
-      "sex_model_shap": 0.09033410874455758,
+      "sex_model_shap": 0.10178059430871639,
+      "sex_shap_rank": 8,
+      "risk_model_shap": 0.015985926029714,
+      "risk_shap_rank": 123.0,
+      "in_champion": true
+    },
+    {
+      "feature": "TAXC_pmtamount_36A_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5,
+      "sex_model_shap": 0.09983418979124978,
+      "sex_shap_rank": 9,
+      "risk_model_shap": 0.0024688953828611,
+      "risk_shap_rank": 313.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_totalamount_6A_mean",
+      "group": "depth1",
+      "univariate_sex_auc": 0.6023574600002737,
+      "sex_model_shap": 0.0974173467776823,
+      "sex_shap_rank": 10,
+      "risk_model_shap": 0.0192817117358196,
+      "risk_shap_rank": 104.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_refreshdate_3813885_DAYS_max",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5082125708187971,
+      "sex_model_shap": 0.09546867897919607,
+      "sex_shap_rank": 11,
+      "risk_model_shap": 0.0586754809782643,
+      "risk_shap_rank": 20.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_instlamount_768A_sum",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5214507250029857,
+      "sex_model_shap": 0.09328178001346368,
       "sex_shap_rank": 12,
-      "risk_model_shap": 0.0160409988102635,
-      "risk_shap_rank": 126.0,
+      "risk_model_shap": 0.0093887174173265,
+      "risk_shap_rank": 183.0,
       "in_champion": true
     },
     {
       "feature": "TAXA_amount_4527230A_mean",
       "group": "depth1",
       "univariate_sex_auc": 0.501185015168864,
-      "sex_model_shap": 0.08895676516363155,
+      "sex_model_shap": 0.08816907449709788,
       "sex_shap_rank": 13,
-      "risk_model_shap": 0.0076139730717611,
-      "risk_shap_rank": 215.0,
+      "risk_model_shap": 0.0061521791286495,
+      "risk_shap_rank": 252.0,
       "in_champion": true
     },
     {
       "feature": "PER0_language1_981M",
       "group": "depth1",
       "univariate_sex_auc": 0.5019894565119044,
-      "sex_model_shap": 0.08150807601761334,
+      "sex_model_shap": 0.08447097832012569,
       "sex_shap_rank": 14,
-      "risk_model_shap": 0.055932997356221,
-      "risk_shap_rank": 20.0,
+      "risk_model_shap": 0.0601642056370834,
+      "risk_shap_rank": 19.0,
       "in_champion": true
     },
     {
       "feature": "APP_childnum_21L_mean",
       "group": "depth1",
       "univariate_sex_auc": 0.5404712475186413,
-      "sex_model_shap": 0.07755993061283753,
+      "sex_model_shap": 0.07696321682440195,
       "sex_shap_rank": 15,
-      "risk_model_shap": 0.0362683358614496,
-      "risk_shap_rank": 44.0,
+      "risk_model_shap": 0.039705809122233,
+      "risk_shap_rank": 41.0,
       "in_champion": true
     }
   ],
@@ -206,9 +214,9 @@
       "feature": "PER0_incometype_1044T",
       "group": "depth1",
       "univariate_sex_auc": 0.64239644003685,
-      "sex_model_shap": 0.5967448321959238,
+      "sex_model_shap": 0.6023752831735607,
       "sex_shap_rank": 1,
-      "risk_model_shap": 0.2006884957620753,
+      "risk_model_shap": 0.2020184961511059,
       "risk_shap_rank": 1.0,
       "in_champion": true
     },
@@ -216,20 +224,30 @@
       "feature": "PER0_birth_259_DAYS",
       "group": "depth1",
       "univariate_sex_auc": 0.5967429568380366,
-      "sex_model_shap": 0.4978006815600447,
+      "sex_model_shap": 0.5091528013465241,
       "sex_shap_rank": 2,
-      "risk_model_shap": 0.0721461110477654,
-      "risk_shap_rank": 14.0,
+      "risk_model_shap": 0.063423449591016,
+      "risk_shap_rank": 17.0,
+      "in_champion": true
+    },
+    {
+      "feature": "CBA_refreshdate_3813885_DAYS_max",
+      "group": "depth1",
+      "univariate_sex_auc": 0.5082125708187971,
+      "sex_model_shap": 0.09546867897919607,
+      "sex_shap_rank": 11,
+      "risk_model_shap": 0.0586754809782643,
+      "risk_shap_rank": 20.0,
       "in_champion": true
     },
     {
       "feature": "PER0_language1_981M",
       "group": "depth1",
       "univariate_sex_auc": 0.5019894565119044,
-      "sex_model_shap": 0.08150807601761334,
+      "sex_model_shap": 0.08447097832012569,
       "sex_shap_rank": 14,
-      "risk_model_shap": 0.055932997356221,
-      "risk_shap_rank": 20.0,
+      "risk_model_shap": 0.0601642056370834,
+      "risk_shap_rank": 19.0,
       "in_champion": true
     }
   ],
@@ -265,7 +283,7 @@
         "equalitydataagreement_891L"
       ],
       "max_univariate_sex_auc": 0.5042094138622503,
-      "best_sex_shap_rank": 384,
+      "best_sex_shap_rank": 391,
       "in_champion": []
     },
     "relatedpersons_role_762T": {
@@ -274,7 +292,7 @@
         "D2PER_relatedpersons_role_762T_nuniq"
       ],
       "max_univariate_sex_auc": 0.5091962325022829,
-      "best_sex_shap_rank": 183,
+      "best_sex_shap_rank": 212,
       "in_champion": [
         "D2PER_relatedpersons_role_762T_nuniq"
       ]

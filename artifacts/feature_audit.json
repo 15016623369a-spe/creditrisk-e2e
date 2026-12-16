@@ -3,7 +3,15 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "experiments/02_duckdb_feature_eng.py",
+      "stage_code": "1d100dac4cc22a32"
+    }
   },
   "n_features": {
     "static": 162,
@@ -17,7 +25,7 @@
       "n_features": 219,
       "customers": 1526659,
       "coverage": 1.0,
-      "seconds": 11.342267333999189
+      "seconds": 11.529102916996635
     },
     {
       "sql": "02_applprev_features.sql",
@@ -25,7 +33,7 @@
       "n_features": 82,
       "customers": 1208039,
       "coverage": 0.7912958951540586,
-      "seconds": 4.241904499998782
+      "seconds": 4.287339209004131
     },
     {
       "sql": "03_credit_bureau_features.sql",
@@ -33,7 +41,7 @@
       "n_features": 229,
       "customers": 1388889,
       "coverage": 0.909757188736974,
-      "seconds": 19.795022958001937
+      "seconds": 21.248849957999482
     },
     {
       "sql": "04_tax_person_features.sql",
@@ -41,7 +49,7 @@
       "n_features": 57,
       "customers": 1526659,
       "coverage": 1.0,
-      "seconds": 8.38227525000184
+      "seconds": 8.863371583000117
     },
     {
       "sql": "05_other_depth1_features.sql",
@@ -49,7 +57,7 @@
       "n_features": 36,
       "customers": 140965,
       "coverage": 0.0923356165325721,
-      "seconds": 3.3633877499996743
+      "seconds": 4.115631749999011
     },
     {
       "sql": "06_depth2_features.sql",
@@ -57,7 +65,7 @@
       "n_features": 45,
       "customers": 1523523,
       "coverage": 0.9979458412127397,
-      "seconds": 18.20125891600037
+      "seconds": 19.74960141700285
     }
   ],
   "domain_log": {
@@ -101,14 +109,14 @@
         "table": "credit_bureau_a_2",
         "level": "full",
         "rows_in_cohort": 188298452,
-        "rows_kept": 186031760,
-        "rows_excluded": 2266692,
+        "rows_kept": 175328567,
+        "rows_excluded": 12969885,
         "raw_active_period_rows": 66129816,
-        "raw_active_future_rows": 7572976,
-        "raw_active_same_or_unparsed_rows": 17052495,
+        "raw_active_future_rows": 15924897,
+        "raw_active_same_or_unparsed_rows": 2655452,
         "raw_closed_period_rows": 158729472,
-        "raw_closed_future_rows": 1006044,
-        "raw_closed_same_or_unparsed_rows": 10150259,
+        "raw_closed_future_rows": 3357316,
+        "raw_closed_same_or_unparsed_rows": 928293,
         "masked_active_rows_kept": 6069614,
         "masked_closed_rows_kept": 100390
       },
@@ -455,12 +463,12 @@
       {
         "feature": "D2CBA_pmts_overdue_1140A_max",
         "kept": "CBA_overdueamountmax_155A_max",
-        "abs_r": 0.9999861707122271
+        "abs_r": 0.9999373303864799
       },
       {
         "feature": "D2CBA_pmts_dpd_1073P_max",
         "kept": "CBA_dpdmax_139P_max",
-        "abs_r": 0.9987887790857705
+        "abs_r": 0.9987623028021653
       },
       {
         "feature": "CBA_totaldebtoverduevalue_718A_mean",
@@ -565,12 +573,12 @@
       {
         "feature": "D2CBA_pmts_overdue_1152A_max",
         "kept": "CBA_overdueamountmax2_398A_max",
-        "abs_r": 0.9867696065765765
+        "abs_r": 0.9867696066986705
       },
       {
         "feature": "D2CBA_pmts_dpd_303P_max",
         "kept": "CBA_dpdmax_757P_max",
-        "abs_r": 0.9999997474548267
+        "abs_r": 0.9999997049521958
       },
       {
         "feature": "CBA_residualamount_856A_sum",
@@ -671,17 +679,17 @@
       "PER0_contaddr_zipcode_807M": 0.6710547371952374,
       "PER0_empladdr_zipcode_114M": 0.3389892157129986,
       "avgdpdtolclosure24_3658938P": 0.32213131454544586,
-      "D2CBA_pmts_dpd_303P_mean": 0.3088594105455938,
+      "D2CBA_pmts_dpd_303P_mean": 0.3089956401747526,
       "pctinstlsallpaidlate1d_3546856L": 0.3004046958557071,
       "CBA_dpdmax_757P_mean": 0.2979233006845396,
       "CBA_numberofoverdueinstlmax_1151L_mean": 0.2907774818627672,
-      "D2CBA_pmts_overdue_1152A_mean": 0.28686789229870663,
-      "D2CBA_pmts_dpd_1073P_mean": 0.2847070208930667,
-      "D2CBA_pmts_overdue_1140A_mean": 0.28115287015043666,
+      "D2CBA_pmts_overdue_1152A_mean": 0.2871124929271478,
+      "D2CBA_pmts_dpd_1073P_mean": 0.28530492817656755,
+      "D2CBA_pmts_overdue_1140A_mean": 0.282447142254881,
       "APP_maxdpdtolerance_577P_mean": 0.2803560888624611,
       "pctinstlsallpaidlate4d_3546849L": 0.26647431451508535,
       "CBA_dpdmax_139P_max": 0.2581620740374517,
-      "D2CBA_pmts_overdue_1140A_sum": 0.25466616778424095,
+      "D2CBA_pmts_overdue_1140A_sum": 0.2550424609709776,
       "CBA_dpdmax_757P_max": 0.2517003535584421,
       "maxdbddpdtollast12m_3658940P": 0.24848320556142942,
       "pctinstlsallpaidlate6d_3546844L": 0.24781114504868865,
@@ -927,8 +935,18 @@
     },
     {
       "feature": "D2CBA_pmts_dpd_303P_mean",
-      "train_missing": 0.3833647145814386,
+      "train_missing": 0.38337953422635995,
       "other_missing": 0.10014568353776024
+    },
+    {
+      "feature": "D2CBA_pmts_overdue_1152A_sum",
+      "train_missing": 0.3833202556466747,
+      "other_missing": 0.10012218619296019
+    },
+    {
+      "feature": "D2CBA_pmts_overdue_1152A_mean",
+      "train_missing": 0.3833202556466747,
+      "other_missing": 0.10012218619296019
     },
     {
       "feature": "CBA_dpdmax_757P_max",
@@ -939,16 +957,6 @@
       "feature": "CBA_dpdmax_757P_mean",
       "train_missing": 0.38328827641289714,
       "other_missing": 0.10009868884816016
-    },
-    {
-      "feature": "D2CBA_pmts_overdue_1152A_sum",
-      "train_missing": 0.3833054360017534,
-      "other_missing": 0.10012218619296019
-    },
-    {
-      "feature": "D2CBA_pmts_overdue_1152A_mean",
-      "train_missing": 0.3833054360017534,
-      "other_missing": 0.10012218619296019
     },
     {
       "feature": "D2CBA_collater_valueofguarantee_876L_mean",
@@ -1254,7 +1262,7 @@
   "missing_jump_note": "Train vs Valid，仅告警，不参与特征决策",
   "mean_missing_rate_train": {
     "static": 0.31143535319412263,
-    "depth1": 0.3835286099272334,
-    "depth2": 0.14139465004132787
+    "depth1": 0.38359692919939453,
+    "depth2": 0.14159931156620914
   }
 }

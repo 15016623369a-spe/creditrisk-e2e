@@ -335,6 +335,22 @@ def _bb_x(s: dict[str, Any]) -> bool:
     return bool(s["block_bootstrap"]["auc"]["crosses_zero"])
 
 
+def _av_direction(deltas: dict[str, float], U: dict[str, Any] | None) -> str:
+    """修正口径后 GBDT 的 OOT AUC 变化方向：not_down = 都没有下降；down = 都下降，且每个模型的两种配对区间都不含 0；
+    mixed = 有升有降；weak_down = 都下降，但没有区间或至少一种区间跨零，不足以判断方向。"""
+    v = list(deltas.values())
+    if all(x >= 0 for x in v):
+        return "not_down"
+    if any(x >= 0 for x in v):
+        return "mixed"
+    comps = [s for s in _av_intervals(U)[0] if s["model_a"].split("@")[0] in deltas]
+    return "down" if len(comps) == len(deltas) and not any(_dl_x(s) or _bb_x(s) for s in comps) else "weak_down"
+
+
+_AV_UNCLEAR = {"mixed": "GBDT 的 OOT AUC 有升有降，不能据此判断修正口径的净影响方向。",
+               "weak_down": "GBDT 的 OOT AUC 小幅下降，但现有区间不足以判断方向，不能据此认定旧口径的数字偏乐观。"}
+
+
 def _av_ci_text(U: dict[str, Any] | None) -> str:
     comps, Lb = _av_intervals(U)
     if not comps:
@@ -355,17 +371,18 @@ def _av_ci_text(U: dict[str, Any] | None) -> str:
 
 def _av_summary_tail(r: dict[tuple[str, str], Any], main: str, U: dict[str, Any] | None) -> str:
     """摘要中可用性一条的结论：按 GBDT 的 OOT AUC 变化方向与配对区间是否跨零分别措辞。"""
-    d = [r[(main, m)]["oot_auc"] - r[("old", m)]["oot_auc"] for m in ("V2", "V3") if ("old", m) in r]
+    d = {m: r[(main, m)]["oot_auc"] - r[("old", m)]["oot_auc"] for m in ("V2", "V3") if ("old", m) in r}
     comps = _av_intervals(U)[0]
     out = ""
     if comps:
         cross = all(_dl_x(s) or _bb_x(s) for s in comps)
         out = "每个模型至少有一种配对区间跨零（第 3 节）；" if cross else "部分模型的两种配对区间都不含 0（第 3 节）；"
-    if d and all(x >= 0 for x in d):
+    if not d:
+        return out
+    way = _av_direction(d, U)
+    if way == "not_down":
         return out + "GBDT 的 OOT AUC 没有下降，修正口径没有带来可见的性能损失，但也不能说明带来了提升。"
-    if d and all(x < 0 for x in d):
-        return out + "GBDT 的 OOT AUC 下降，旧口径的数字偏乐观。"
-    return out + "GBDT 的 OOT AUC 有升有降，不能据此判断修正口径的净影响方向。"
+    return out + ("GBDT 的 OOT AUC 下降，旧口径的数字偏乐观。" if way == "down" else _AV_UNCLEAR[way])
 
 
 def _availability_reading(AV: dict[str, Any], U: dict[str, Any] | None = None) -> list[str]:
@@ -379,14 +396,16 @@ def _availability_reading(AV: dict[str, Any], U: dict[str, Any] | None = None) -
     gb = [m for m in ("V2", "V3") if m in dl]
     if gb and (AV.get("post_decision_payments") or {}).get("by_split"):
         d_main = {m: dl[m][main] for m in gb}
-        if all(v >= 0 for v in d_main.values()):
+        way = _av_direction(d_main, U)
+        if way == "not_down":
             L.append(f"- 下方诊断中的审批后逾期记录与违约强相关，但 `{main}` 级剔除或遮罩审批后记录后，GBDT 的 OOT AUC 没有下降（"
                      + "，".join(f"{m} {sg(v)}" for m, v in d_main.items())
                      + "）：旧口径下审批后才出现的记录整体上没有抬高 OOT 排序指标。这不能说明这些记录在审批时可见，主流程仍按不可见处理。")
         else:
             L.append(f"- `{main}` 级剔除或遮罩审批后记录后，GBDT 的 OOT AUC 变化 "
                      + "，".join(f"{m} {sg(v)}" for m, v in d_main.items())
-                     + "：旧口径下审批后才出现的记录抬高了 OOT 排序指标，旧口径的数字偏乐观。")
+                     + ("：旧口径下审批后才出现的记录抬高了 OOT 排序指标，旧口径的数字偏乐观。" if way == "down"
+                        else "。" + _AV_UNCLEAR[way] + "下方诊断中的审批后逾期记录与违约强相关，但这不能说明它们在审批时可见，主流程仍按不可见处理。"))
     return L
 
 
@@ -1166,14 +1185,17 @@ def _negatives(da: dict[str, Any], fa: dict[str, Any], s4: dict[str, Any], ab: d
         mn_, dl, pdp = AV_["main_level"], _availability_deltas(AV_), AV_.get("post_decision_payments") or {}
         txt = (f"审批时可用性（第 3 节）：按 `{mn_}` 级规则剔除或遮罩审批后才出现的记录后，冻结参数重训的 OOT AUC 变化为 "
                + "、".join(f"{m} {sg(v[mn_])}" for m, v in dl.items()) + "。")
-        gb = [dl[m][mn_] for m in ("V2", "V3") if m in dl]
+        gb = {m: dl[m][mn_] for m in ("V2", "V3") if m in dl}
+        U_av = load_json(art / "uncertainty_summary.json") if (art / "uncertainty_summary.json").exists() else None
         if "by_split" in pdp and gb:
             bs, dr = pdp["by_split"], pdp["default_rate"]
             lead = (f"审批后才出现逾期记录的申请违约率 {pct(dr['future_dpd_positive'])}（其余 {pct(dr['others'])}），且含这类记录的申请占比 "
                     f"Train {pct(bs['train']['share_with_future_dpd_obs'], 1)}、OOT {pct(bs['oot']['share_with_future_dpd_obs'], 1)}，"
                     "看上去可能抬高 OOT 指标；")
-            txt += lead + ("但剔除后 GBDT 的 OOT AUC 没有下降，这一推测不成立。修正的价值在于口径正确，而不是指标变化。" if all(v >= 0 for v in gb)
-                           else "剔除后 GBDT 的 OOT AUC 下降，旧口径的 OOT 数字偏乐观。")
+            way = _av_direction(gb, U_av)
+            txt += lead + ("但剔除后 GBDT 的 OOT AUC 没有下降，这一推测不成立。修正的价值在于口径正确，而不是指标变化。" if way == "not_down"
+                           else "剔除后 GBDT 的 OOT AUC 下降，旧口径的 OOT 数字偏乐观。" if way == "down"
+                           else "但剔除后 " + _AV_UNCLEAR[way] + "修正的价值在于口径正确，而不是指标变化。")
         txt += f"另有 {len(AV_['unverified'])} 个来源（征信主表、税务表与静态快照，见第 3 节）仍无法按行验证可用性。"
         neg.append(txt)
 

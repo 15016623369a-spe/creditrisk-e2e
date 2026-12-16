@@ -3,56 +3,67 @@
     "data_source": "kaggle",
     "mode": "full",
     "dataset": "home_credit_2024",
-    "seed": 42
+    "seed": 42,
+    "lineage": {
+      "config": "c5eafa11e099f3b2",
+      "availability_rules": "03ff086f3286590e",
+      "raw_data": "2022250dd296df1c",
+      "shared_code": "77f154a2c8cacecc",
+      "stage": "experiments/13_scoring_replay.py",
+      "stage_code": "2e5c4a630d4cf5a6"
+    }
   },
   "package": {
-    "version": 1,
+    "version": 2,
     "dir": "data/processed/scoring_package",
     "files": {
       "V3.lgb.txt": {
-        "bytes": 3812234,
-        "sha256_16": "54e36997d7a4bba3"
+        "bytes": 3477454,
+        "sha256_16": "857ce2c5e18cbd5c"
       },
       "V3.meta.json": {
-        "bytes": 10117,
-        "sha256_16": "2a1f98a1488abbd4"
+        "bytes": 10694,
+        "sha256_16": "bfa85c8067ce8d91"
       },
       "category_encoder.json": {
         "bytes": 198908,
         "sha256_16": "46002a58eca9fb9e"
       },
+      "delivery.json": {
+        "bytes": 743,
+        "sha256_16": "8c55784fef50ddba"
+      },
       "manifest.json": {
-        "bytes": 24707,
-        "sha256_16": "ac886f9d31a44bb4"
+        "bytes": 25773,
+        "sha256_16": "2fc9cecfecbc753b"
       },
       "scorecard.json": {
         "bytes": 6266,
         "sha256_16": "726e8fd77263454c"
       }
     },
-    "n_input_features": 310,
-    "n_numeric": 290,
+    "n_input_features": 328,
+    "n_numeric": 308,
     "n_categorical": 20,
     "scorecard_features": 18,
     "champion": {
       "key": "V3",
       "kind": "lgb",
       "file": "V3.lgb.txt",
-      "best_iter": 1243,
-      "n_features": 310,
-      "encoder": "category_encoder.json",
-      "sha256_16": "54e36997d7a4bba3"
+      "best_iter": 1378,
+      "n_features": 328,
+      "encoder": "category_encoder.json"
     },
     "calibration": {
       "method": "platt",
       "fit_split": "valid",
-      "slope": 1.0358772335595594,
-      "intercept": -0.49831763371713095,
+      "slope": 1.0394424767875665,
+      "intercept": -0.8219468826708088,
       "applies_to": "冠军原始概率"
     },
     "thresholds": {
       "base_cut": 0.046471118957827844,
-      "challenger_cut": 0.11262481433118368,
+      "challenger_cut": 0.14888500750097391,
       "rate": 0.8,
       "target_bad_rate": 0.012791329505235486,
       "fit_split": "valid",
@@ -73,29 +84,48 @@
       "mode": "full",
       "data_source": "kaggle",
       "sha256_16": {
-        "config.yaml": "682a2ead8c61c907",
-        "feature_availability.yaml": "e23765cabfedd5ed",
+        "config.yaml": "61d31c2de502fdd6",
+        "feature_availability.yaml": "5a0f5125b52cd869",
         "feature_groups.json": "cd8014f9ff566706",
-        "policy_thresholds.json": "7a586cd79bcd4c82",
-        "gbdt_metrics.json": "1050e8c6d46fd06b",
-        "scorecard_metrics.json": "6f223e43414ef02a"
+        "policy_thresholds.json": "4d4404592391d7ff",
+        "gbdt_metrics.json": "ed0669e1778f69a0",
+        "scorecard_metrics.json": "2768eafa699cae69"
       }
     },
     "input_boundary": "特征表的一行（DuckDB 特征层之后）；数值列可为空，类别列取原始字符串，未见过的类别按缺失 / 末位编码处理"
+  },
+  "integrity": {
+    "delivery_sha256": "8c55784fef50ddba89b2ae909ce7117021c4954b8e1cf01dbbedd75cd57ef6cd",
+    "files_sha256_16": {
+      "scorecard.json": "726e8fd77263454c",
+      "V3.lgb.txt": "857ce2c5e18cbd5c",
+      "V3.meta.json": "bfa85c8067ce8d91",
+      "category_encoder.json": "46002a58eca9fb9e"
+    },
+    "tamper_rejected": {
+      "scorecard_intercept_plus_0.1": true,
+      "threshold_changed": true,
+      "calibration_changed": true,
+      "encoder_changed": true,
+      "model_file_changed": true,
+      "model_meta_changed": true,
+      "manifest_version_changed": true,
+      "wrong_expected_digest": true
+    }
   },
   "checks": {
     "V1_refit_max_abs_diff_pd": 0.0,
     "V1_refit_max_abs_diff_points": 0.0,
     "champion_saved_model_max_abs_diff_oot": 0.0,
     "platt_oot_mean_diff_vs_06": 0.0,
-    "V1_refit_seconds": 87.52524162500049
+    "V1_refit_seconds": 84.37362787500024
   },
   "decision_replay_full_oot": {
     "n_oot": 159461,
     "lr_approved_package": 125459,
     "lr_approved_06": 125459,
-    "gbdt_approved_package": 143718,
-    "gbdt_approved_06": 143718,
+    "gbdt_approved_package": 143789,
+    "gbdt_approved_06": 143789,
     "equal": true,
     "max_abs_diff_vs_pipeline": {
       "v1_pd": 3.885780586188048e-16,
@@ -144,16 +174,16 @@
         "champion_approve": 0
       }
     },
-    "batch_rows_per_second": 19562.463719619627,
-    "single_row_ms": 49.89209083333359,
-    "full_oot_seconds": 5.064336167000874
+    "batch_rows_per_second": 19485.654456257478,
+    "single_row_ms": 49.892360833327984,
+    "full_oot_seconds": 5.484206374996575
   },
   "robustness": {
     "rows": 200,
     "categorical_features_set_unseen": 20,
-    "numeric_cells_set_missing": 17401,
+    "numeric_cells_set_missing": 18436,
     "max_abs_diff_vs_training_objects": {
-      "v1_pd": 5.551115123125783e-17,
+      "v1_pd": 6.938893903907228e-17,
       "v1_points": 1.1368683772161603e-13,
       "champion_pd_raw": 0.0,
       "champion_pd_platt": 0.0
@@ -170,8 +200,8 @@
     "quota": 0.8,
     "shared_rows": 1500,
     "batch_rows": 3000,
-    "rank_avg_max_abs_diff_shared": 0.01577777777777778,
-    "quota_decision_flips_shared": 12,
+    "rank_avg_max_abs_diff_shared": 0.015888888888888952,
+    "quota_decision_flips_shared": 11,
     "package_max_abs_diff_shared": {
       "v1_pd": 0.0,
       "v1_points": 0.0,
